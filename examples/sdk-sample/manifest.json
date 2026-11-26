@@ -1,0 +1,44 @@
+{
+  "id": "com.example.sdk-sample",
+  "name": "SDK 样板",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "engines": { "glossa": ">=0.1 <1" },
+  "license": "MIT",
+  "entry": "dist/main.js",
+  "execution": "iframe",
+  "ui": { "entry": "index.html" },
+  "provides": [],
+  "contributes": {
+    "tools": [
+      {
+        "id": "sample.summarize",
+        "displayName": "样板摘要",
+        "description": "把选中的段落压缩成一句话摘要",
+        "module": "learning",
+        "scope": "book",
+        "cost": "slow",
+        "sideEffects": "none",
+        "dataScopes": ["data:read:content", "ai:complete"],
+        "exposure": "manual",
+        "inputSchema": {
+          "type": "object",
+          "required": ["text"],
+          "properties": { "text": { "type": "string" } }
+        },
+        "whenToUse": ["用户想快速概括当前章节"],
+        "whenNotToUse": ["需要逐字引用原文时"]
+      }
+    ]
+  },
+  "permissions": {
+    "required": [
+      "data:read:content",
+      "ai:complete",
+      "data:read:artifacts",
+      "data:write:artifacts",
+      "events:subscribe"
+    ],
+    "optional": ["storage:plugin"]
+  }
+}

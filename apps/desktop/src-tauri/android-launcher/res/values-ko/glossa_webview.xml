@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossa_webview_required">Android WebView를 사용할 수 없습니다</string>
+    <string name="glossa_webview_resolution">Glossa에서 책을 열려면 WebView가 필요합니다. Android 시스템 WebView 또는 Chrome을 사용 설정하거나 업데이트한 후 다시 시도하세요.</string>
+    <string name="glossa_open_application_settings">앱 설정</string>
+    <string name="glossa_retry_launch">다시 시도</string>
+</resources>

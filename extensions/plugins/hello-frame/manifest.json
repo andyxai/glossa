@@ -1,0 +1,182 @@
+{
+  "id": "com.example.hello-frame",
+  "name": "你好，沙箱",
+  "type": "capability",
+  "version": "1.4.0",
+  "apiVersion": 1,
+  "engines": {
+    "glossa": ">=0.1 <1"
+  },
+  "license": "MIT",
+  "execution": "iframe",
+  "platforms": [
+    "macos",
+    "windows",
+    "linux"
+  ],
+  "entry": "dist/index.js",
+  "ui": {
+    "entry": "dist/frame.html"
+  },
+  "catalog": {
+    "categories": [
+      "language.dictionary",
+      "ui.panel",
+      "tool"
+    ]
+  },
+  "provides": [
+    {
+      "slot": "action.lookup",
+      "id": "hello.dictionary",
+      "contract": 1,
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "slot": "action.quiz",
+      "id": "hello.quiz",
+      "contract": 1
+    },
+    {
+      "slot": "export.target",
+      "id": "hello.markdown",
+      "contract": 1,
+      "exportTarget": {
+        "label": "示例标注 Markdown",
+        "extension": "md"
+      }
+    }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "hello.open-dictionary",
+        "title": "打开本地词典",
+        "action": "reader.dictionary",
+        "keywords": [
+          "hello",
+          "dictionary",
+          "词典"
+        ]
+      }
+    ],
+    "ui": [
+      {
+        "slot": "settings.sections",
+        "id": "hello.panel",
+        "title": "你好，沙箱",
+        "order": 900,
+        "mount": "frame",
+        "entry": "dist/frame.html"
+      }
+    ],
+    "tools": [
+      {
+        "id": "hello.count-chars",
+        "displayName": "统计字数",
+        "description": "统计一段文字去掉空白后的字符数",
+        "module": "reader",
+        "scope": "book",
+        "cost": "instant",
+        "sideEffects": "none",
+        "exposure": "assistant",
+        "whenToUse": [
+          "用户想知道选中或某段文字有多少字时"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "hello.lookup",
+        "displayName": "你好词典",
+        "description": "查询英文单词在示例词典里的释义",
+        "module": "reader",
+        "scope": "book",
+        "cost": "instant",
+        "sideEffects": "none",
+        "exposure": "assistant",
+        "whenToUse": [
+          "用户询问英文单词释义，且示例词典已启用时"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "term": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "term"
+          ],
+          "additionalProperties": false
+        },
+        "provider": {
+          "slot": "action.lookup",
+          "id": "hello.dictionary"
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "hello.read-passage",
+        "displayName": "读段并查词",
+        "description": "先统计选中文字的字数，再查询其中的英文单词",
+        "module": "reader",
+        "exposure": "assistant",
+        "whenToUse": [
+          "用户想同时了解一段文字的长度和其中英文词的含义时"
+        ],
+        "whenNotToUse": [
+          "用户只要求翻译整段文字时"
+        ],
+        "tools": [
+          "hello.count-chars",
+          "hello.lookup"
+        ]
+      }
+    ]
+  },
+  "resources": [
+    {
+      "id": "hello.panel",
+      "kind": "contribution"
+    },
+    {
+      "id": "hello.dictionary",
+      "kind": "provider"
+    },
+    {
+      "id": "hello.quiz",
+      "kind": "provider"
+    },
+    {
+      "id": "hello.markdown",
+      "kind": "provider"
+    }
+  ],
+  "permissions": {
+    "required": [
+      "storage:plugin",
+      "data:read:library",
+      "data:read:annotations",
+      "data:read:notes",
+      "data:read:wiki",
+      "data:read:entities",
+      "data:read:mastery",
+      "data:read:review",
+      "events:subscribe"
+    ]
+  }
+}

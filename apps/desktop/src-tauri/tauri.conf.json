@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Glossa",
+  "version": "0.1.0",
+  "identifier": "com.glossa.reader",
+  "build": {
+    "beforeDevCommand": "node ../../scripts/sync-licenses.mjs && npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "node ../../scripts/sync-licenses.mjs && npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Glossa",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 860,
+        "minHeight": 560,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline' blob:; font-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' blob: glossa-plugin: http://glossa-plugin.localhost; object-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "category": "Education",
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "android": {
+      "minSdkVersion": 26
+    },
+    "linux": {
+      "deb": {
+        "depends": ["xdg-utils"]
+      },
+      "rpm": {
+        "depends": ["xdg-utils"]
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "本地优先的学习型阅读器",
+    "longDescription": "Glossa：以阅读为输入的个人学习系统。当前版本支持本地书库与 EPUB / TXT / PDF 阅读。",
+    "resources": ["resources/dicts/*", "resources/licenses/*"]
+  }
+}

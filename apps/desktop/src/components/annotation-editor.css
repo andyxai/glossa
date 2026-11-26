@@ -1,0 +1,245 @@
+/* ---------- 标注编辑弹窗 ---------- */
+
+.annotation-editor-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 33;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.annotation-editor-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: color-mix(in srgb, var(--scrim) 32%, transparent);
+  cursor: default;
+  animation: fade-in 160ms ease-out;
+}
+
+.annotation-editor {
+  position: relative;
+  width: min(460px, 92vw);
+  max-height: min(560px, 86vh);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow: auto;
+}
+
+.annotation-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.annotation-editor-head h2 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.annotation-editor-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.annotation-editor-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.annotation-editor-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.annotation-editor-quote {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--warm);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-family: var(--serif);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.annotation-editor-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.annotation-editor-label {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  margin-right: 4px;
+}
+
+.annotation-editor-chip {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.annotation-editor-chip:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.annotation-editor-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.annotation-editor-color {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.annotation-editor-color[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.annotation-editor-color:focus-visible,
+.annotation-editor-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.annotation-editor-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--scrim) 18%, transparent);
+}
+
+.annotation-editor-note {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.annotation-editor-note:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.annotation-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.annotation-editor-hint {
+  flex: 1 1 auto;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
+.annotation-editor-hint.is-error {
+  color: var(--danger);
+}
+
+.annotation-editor-delete,
+.annotation-editor-cancel,
+.annotation-editor-save {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.annotation-editor-delete {
+  border-color: transparent;
+  color: var(--danger);
+}
+
+.annotation-editor-delete:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.annotation-editor-cancel:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.annotation-editor-save {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.annotation-editor-save:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.annotation-editor-delete:disabled,
+.annotation-editor-save:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.annotation-editor-delete:focus-visible,
+.annotation-editor-cancel:focus-visible,
+.annotation-editor-save:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

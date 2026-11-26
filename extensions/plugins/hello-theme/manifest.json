@@ -1,0 +1,34 @@
+{
+  "id": "com.example.hello-theme",
+  "name": "墨绿夜间",
+  "type": "theme",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "engines": { "glossa": ">=0.1 <1" },
+  "license": "MIT",
+  "execution": "data",
+  "platforms": ["macos", "windows", "linux"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "hello.forest-night",
+        "name": "墨绿夜间",
+        "dark": true,
+        "palette": {
+          "bg": "#0f1512",
+          "surface": "#16201a",
+          "ink": "#e4efe6",
+          "inkMuted": "#9aae9f",
+          "line": "rgba(228, 239, 230, 0.14)",
+          "accent": "#6fb98f",
+          "warm": "#d2a35f",
+          "contentBg": "#16201a",
+          "contentInk": "#e4efe6",
+          "contentLink": "#6fb98f"
+        }
+      }
+    ]
+  },
+  "resources": [{ "id": "hello.forest-night", "kind": "contribution" }],
+  "permissions": { "required": [] }
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "description": "50 条检索查询。expect.paths 必须全部命中；expect.prefixes 每组前缀至少命中一条；expect.none 表示应无结果；expect.notPaths 用于作用域隔离断言。",
+  "queries": [
+    { "id": "q01", "scope": "library", "query": "贝叶斯定理", "tags": ["zh"], "expect": { "paths": ["books/book_stats/concepts/e-bayes.md"] } },
+    { "id": "q02", "scope": "library", "query": "条件概率", "tags": ["zh"], "expect": { "paths": ["books/book_stats/concepts/e-conditional-probability.md"] } },
+    { "id": "q03", "scope": "library", "query": "梯度下降", "tags": ["zh", "cross-book"], "expect": { "paths": ["books/book_ml/concepts/e-gradient-descent.md", "books/book_pr/concepts/e-gradient-descent.md"] } },
+    { "id": "q04", "scope": "library", "query": "损失函数", "tags": ["zh"], "expect": { "paths": ["books/book_ml/concepts/e-loss.md"] } },
+    { "id": "q05", "scope": "library", "query": "逻辑回归", "tags": ["zh"], "expect": { "paths": ["books/book_ml/concepts/e-logistic.md"] } },
+    { "id": "q06", "scope": "library", "query": "交叉验证", "tags": ["zh"], "expect": { "paths": ["books/book_stats/concepts/e-cross-validation.md"] } },
+    { "id": "q07", "scope": "library", "query": "混淆矩阵", "tags": ["zh"], "expect": { "paths": ["books/book_stats/concepts/e-confusion-matrix.md"] } },
+    { "id": "q08", "scope": "library", "query": "偏差方差权衡", "tags": ["zh"], "expect": { "paths": ["books/book_stats/concepts/e-bias-variance.md"] } },
+    { "id": "q09", "scope": "library", "query": "分类边界", "tags": ["zh"], "expect": { "paths": ["books/book_ml/concepts/e-boundary.md"] } },
+    { "id": "q10", "scope": "library", "query": "正则化", "tags": ["zh"], "expect": { "paths": ["books/book_stats/concepts/e-regularization.md", "books/book_ml/concepts/e-regularization.md"] } },
+
+    { "id": "q11", "scope": "library", "query": "贝叶斯公式", "tags": ["zh", "alias"], "expect": { "paths": ["books/book_stats/concepts/e-bayes.md"] } },
+    { "id": "q12", "scope": "library", "query": "决策边界", "tags": ["zh", "alias"], "expect": { "paths": ["books/book_ml/concepts/e-boundary.md"] } },
+    { "id": "q13", "scope": "library", "query": "偏差-方差", "tags": ["zh", "alias"], "expect": { "paths": ["books/book_stats/concepts/e-bias-variance.md"] } },
+    { "id": "q14", "scope": "library", "query": "或然率", "tags": ["zh", "alias"], "expect": { "paths": ["books/book_stats/concepts/e-probability.md"] } },
+    { "id": "q15", "scope": "library", "query": "过度拟合", "tags": ["zh", "alias"], "expect": { "paths": ["books/book_stats/concepts/e-overfitting.md"] } },
+    { "id": "q16", "scope": "library", "query": "代价函数", "tags": ["zh", "alias"], "expect": { "paths": ["books/book_ml/concepts/e-loss.md"] } },
+    { "id": "q17", "scope": "library", "query": "K-means", "tags": ["en", "alias"], "expect": { "paths": ["books/book_ml/concepts/e-kmeans.md", "books/book_pr/concepts/e-kmeans.md"] } },
+    { "id": "q18", "scope": "library", "query": "交叉检验", "tags": ["zh", "alias"], "expect": { "paths": ["books/book_stats/concepts/e-cross-validation.md"] } },
+    { "id": "q19", "scope": "library", "query": "regularization", "tags": ["en", "alias"], "expect": { "paths": ["books/book_stats/concepts/e-regularization.md", "books/book_ml/concepts/e-regularization.md"] } },
+
+    { "id": "q20", "scope": "library", "query": "probability", "tags": ["en", "cross-book"], "expect": { "paths": ["books/book_stats/concepts/e-probability.md", "books/book_pr/concepts/e-probability.md"] } },
+    { "id": "q21", "scope": "library", "query": "gradient descent", "tags": ["en", "cross-book"], "expect": { "paths": ["books/book_ml/concepts/e-gradient-descent.md", "books/book_pr/concepts/e-gradient-descent.md"] } },
+    { "id": "q22", "scope": "library", "query": "learning rate", "tags": ["en"], "expect": { "paths": ["books/book_pr/concepts/e-learning-rate.md"] } },
+    { "id": "q23", "scope": "library", "query": "clustering", "tags": ["en", "cross-book"], "expect": { "paths": ["books/book_ml/concepts/e-clustering.md", "books/book_pr/concepts/e-clustering.md"] } },
+    { "id": "q24", "scope": "library", "query": "random variable", "tags": ["en", "cross-book"], "expect": { "paths": ["books/book_stats/concepts/e-random-variable.md", "books/book_pr/concepts/e-random-variable.md"] } },
+
+    { "id": "q25", "scope": "library", "query": "概率", "tags": ["zh", "cross-book"], "expect": { "paths": ["books/book_stats/concepts/e-probability.md", "books/book_pr/concepts/e-probability.md"] } },
+    { "id": "q26", "scope": "library", "query": "过拟合", "tags": ["zh", "cross-book"], "expect": { "paths": ["books/book_stats/concepts/e-overfitting.md", "books/book_ml/concepts/e-overfitting.md", "domains/machine-learning/index.md"] } },
+    { "id": "q27", "scope": "library", "query": "梯度下降", "tags": ["zh", "cross-book"], "expect": { "paths": ["books/book_ml/concepts/e-gradient-descent.md", "books/book_pr/concepts/e-gradient-descent.md"] } },
+    { "id": "q28", "scope": "library", "query": "聚类", "tags": ["zh", "cross-book"], "expect": { "paths": ["books/book_ml/concepts/e-clustering.md", "books/book_pr/concepts/e-clustering.md"] } },
+    { "id": "q29", "scope": "library", "query": "随机变量", "tags": ["zh", "cross-book"], "expect": { "paths": ["books/book_stats/concepts/e-random-variable.md", "books/book_pr/concepts/e-random-variable.md"] } },
+    { "id": "q30", "scope": "library", "query": "k均值", "tags": ["zh", "cross-book"], "expect": { "paths": ["books/book_ml/concepts/e-kmeans.md", "books/book_pr/concepts/e-kmeans.md"] } },
+    { "id": "q31", "scope": "library", "query": "线性回归", "tags": ["zh"], "expect": { "paths": ["books/book_ml/concepts/e-linear-regression.md", "domains/machine-learning/index.md"] } },
+    { "id": "q32", "scope": "library", "query": "机器学习", "tags": ["zh"], "expect": { "paths": ["books/book_ml/index.md", "domains/machine-learning/index.md"] } },
+
+    { "id": "q33", "scope": "domain", "ownerId": "machine-learning", "query": "机器学习", "tags": ["zh", "domain"], "expect": { "paths": ["domains/machine-learning/index.md"] } },
+    { "id": "q34", "scope": "domain", "ownerId": "machine-learning", "query": "偏差方差权衡", "tags": ["zh", "domain"], "expect": { "paths": ["books/book_stats/concepts/e-bias-variance.md", "domains/machine-learning/index.md"] } },
+    { "id": "q35", "scope": "domain", "ownerId": "machine-learning", "query": "开放问题", "tags": ["zh", "domain"], "expect": { "paths": ["domains/machine-learning/open-questions.md"] } },
+    { "id": "q36", "scope": "domain", "ownerId": "machine-learning", "query": "差异点", "tags": ["zh", "domain"], "expect": { "prefixes": ["domains/machine-learning/comparisons/"] } },
+    { "id": "q37", "scope": "domain", "ownerId": "machine-learning", "query": "主题地图", "tags": ["zh", "domain"], "expect": { "paths": ["domains/machine-learning/index.md"] } },
+    { "id": "q38", "scope": "domain", "ownerId": "machine-learning", "query": "k均值", "tags": ["zh", "domain"], "expect": { "paths": ["books/book_ml/concepts/e-kmeans.md", "domains/machine-learning/index.md"] } },
+    { "id": "q39", "scope": "domain", "ownerId": "machine-learning", "query": "逻辑回归", "tags": ["zh", "domain"], "expect": { "paths": ["books/book_ml/concepts/e-logistic.md"], "prefixes": ["domains/machine-learning/topics/"] } },
+    { "id": "q40", "scope": "domain", "ownerId": "machine-learning", "query": "贝叶斯定理", "tags": ["zh", "domain"], "expect": { "paths": ["books/book_stats/concepts/e-bayes.md", "domains/machine-learning/index.md"] } },
+    { "id": "q41", "scope": "domain", "ownerId": "machine-learning", "query": "概率", "tags": ["zh", "domain"], "expect": { "paths": ["books/book_stats/concepts/e-probability.md"], "notPaths": ["books/book_pr/concepts/e-probability.md"] } },
+
+    { "id": "q42", "scope": "book", "ownerId": "book_ml", "query": "贝叶斯定理", "tags": ["zh", "isolation"], "expect": { "none": true } },
+    { "id": "q43", "scope": "book", "ownerId": "book_stats", "query": "聚类", "tags": ["zh", "isolation"], "expect": { "none": true } },
+    { "id": "q44", "scope": "book", "ownerId": "book_pr", "query": "梯度下降", "tags": ["zh", "isolation"], "expect": { "paths": ["books/book_pr/concepts/e-gradient-descent.md"], "notPaths": ["books/book_ml/concepts/e-gradient-descent.md"] } },
+
+    { "id": "q45", "scope": "library", "query": "贝叶斯网络", "tags": ["zh", "no-result"], "expect": { "none": true } },
+    { "id": "q46", "scope": "library", "query": "强化学习", "tags": ["zh", "no-result"], "expect": { "none": true } },
+    { "id": "q47", "scope": "library", "query": "支持向量机", "tags": ["zh", "no-result"], "expect": { "none": true } },
+    { "id": "q48", "scope": "library", "query": "transformer", "tags": ["en", "no-result"], "expect": { "none": true } },
+    { "id": "q49", "scope": "library", "query": "量子计算", "tags": ["zh", "no-result"], "expect": { "none": true } },
+    { "id": "q50", "scope": "library", "query": "区块链", "tags": ["zh", "no-result"], "expect": { "none": true } }
+  ]
+}

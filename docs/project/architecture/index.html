@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>释读 Glossa · 架构图</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f7f9; color: #1f2633;
+         font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  header { padding: 20px 24px 12px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  p { margin: 0; color: #5b6675; font-size: 13px; }
+  nav { display: flex; gap: 8px; padding: 12px 24px; position: sticky; top: 0; background: #f6f7f9; z-index: 1; }
+  nav a { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid #e2e6ec;
+          color: #1f2633; text-decoration: none; font-size: 13px; }
+  nav a:hover { border-color: #2f5fe0; color: #2f5fe0; }
+  main { padding: 0 24px 32px; display: grid; gap: 24px; }
+  figure { margin: 0; background: #fff; border: 1px solid #e2e6ec; border-radius: 12px; overflow: hidden; }
+  figcaption { padding: 12px 16px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #eef1f4; }
+  img { display: block; width: 100%; height: auto; background: #f6f7f9; }
+  figcaption span { font-weight: 400; color: #5b6675; margin-left: 8px; }
+  @media (max-width: 760px) { header, nav, main { padding-left: 12px; padding-right: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>释读 Glossa · 架构图</h1>
+  <p>技术架构与产品功能架构 · 快照 2026-11-06（glossa@0b5b002）· 现行结构见 <a href="../../ARCHITECTURE.md">架构与代码地图</a>。</p>
+</header>
+<nav>
+  <a href="#component">业务组件与插件架构（目标态）</a>
+  <a href="#tech">技术架构</a>
+  <a href="#product">产品功能架构</a>
+  <a href="glossa-component-architecture.svg" target="_blank">目标态图 SVG</a>
+  <a href="glossa-tech-architecture.svg" target="_blank">技术图 SVG</a>
+  <a href="glossa-product-architecture.svg" target="_blank">产品图 SVG</a>
+</nav>
+<main>
+  <figure id="component">
+    <figcaption>业务组件与插件架构（目标态讨论稿） <span>已按真实实现校准：实线为当前已有，虚线 / * 为提案；业务功能 → 组件契约 → 实现来源</span></figcaption>
+    <img src="glossa-component-architecture.svg" alt="释读 Glossa 业务组件与插件架构图">
+  </figure>
+  <figure id="tech">
+    <figcaption>技术架构 <span>分层：外部边界 → React 表现层 → TypeScript 领域包 → 渲染内核 → Rust 宿主 → 本地数据；右侧为插件运行时</span></figcaption>
+    <img src="glossa-tech-architecture.svg" alt="释读 Glossa 技术架构图">
+  </figure>
+  <figure id="product">
+    <figcaption>产品功能架构 <span>主链路：输入 → 阅读 → 加工 → 检验 → 沉淀与复习 → 输出与连接；绿 / 橙 / 灰标交付状态</span></figcaption>
+    <img src="glossa-product-architecture.svg" alt="释读 Glossa 产品功能架构图">
+  </figure>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "dictionaries": [
+    {
+      "id": "wordnet",
+      "title": "WordNet 3.0",
+      "url": "https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz",
+      "archive": "WNdb-3.0.tar.gz",
+      "license": "WordNet License",
+      "license_url": "https://wordnet.princeton.edu/license-and-commercial-use",
+      "source": "Princeton University WordNet 3.0",
+      "output": "wordnet.sqlite3",
+      "sha256": "658b1ba191f5f98c2e9bae3e25c186013158f30ef779f191d2a44e5d25046dc8"
+    },
+    {
+      "id": "cedict",
+      "title": "CC-CEDICT",
+      "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+      "archive": "cedict_1_0_ts_utf-8_mdbg.txt.gz",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "CC-CEDICT",
+      "output": "cedict.sqlite3",
+      "sha256": "2ec9a065cee371c2ee6a75adda056deef979ee336a7ae45b3d25f2ef2e6d427f"
+    }
+  ]
+}

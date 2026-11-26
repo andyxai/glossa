@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <title>SDK 样板</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; color: #1f2328; }
+      h1 { font-size: 16px; margin: 0 0 4px; }
+      p { color: #5c6370; margin: 0 0 12px; }
+      fieldset { border: 1px solid #e2ded3; border-radius: 8px; margin: 0 0 12px; padding: 8px 12px; }
+      legend { font-weight: 600; }
+      input, textarea, button { font: inherit; }
+      input[type='text'], textarea { width: 100%; box-sizing: border-box; margin: 4px 0 8px; }
+      button { padding: 4px 12px; }
+      pre { background: #f1efe8; border-radius: 8px; padding: 12px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>SDK 样板</h1>
+    <p id="status">等待宿主握手…</p>
+
+    <fieldset>
+      <legend>检索</legend>
+      <input id="query" type="text" value="主题" />
+      <button id="search">retrieval.search</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>生成</legend>
+      <input id="question" type="text" value="用一句话概括当前章节的主题" />
+      <button id="ai">ai.generate</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>产物</legend>
+      <textarea id="summary" rows="2">样板摘要</textarea>
+      <button id="save">artifacts.propose → submit</button>
+      <input id="proposal" type="text" placeholder="proposalId" />
+      <button id="check">artifacts.proposal</button>
+    </fieldset>
+
+    <pre id="output"></pre>
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>

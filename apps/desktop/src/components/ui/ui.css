@@ -1,0 +1,242 @@
+/*
+ * WP-C 共享 UI 原语样式（PanelHeader / DialogShell / Toolbar / EmptyState）。
+ * 只消费全局 token：字号 var(--text-*)、颜色 var(--ink/--line/--surface/--accent 等)、
+ * 圆角 var(--radius-input) / var(--radius)、阴影 var(--shadow-panel)、层级 var(--z-dialog/--z-panel) 带 fallback。
+ * 暗色主题随 styles.css 的 token 覆盖自动生效，此处不写死任何颜色。
+ */
+
+/* ---------- PanelHeader ---------- */
+
+.ui-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 滚动面板可选 sticky 头部：className="ui-panel-header--sticky" */
+.ui-panel-header--sticky {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-panel, 40);
+  background: var(--surface);
+}
+
+.ui-panel-header-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ui-panel-header-title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ui-panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ---------- 图标按钮（头部/工具条共用） ---------- */
+
+.ui-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.ui-icon-button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.ui-icon-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ui-icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- DialogShell ---------- */
+
+.ui-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog, 340);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 24px;
+}
+
+.ui-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  cursor: default;
+  animation: ui-dialog-fade 160ms ease-out;
+}
+
+.ui-dialog-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
+  animation: ui-dialog-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-dialog-panel:focus {
+  outline: none;
+}
+
+.ui-dialog-panel .ui-panel-header {
+  flex-shrink: 0;
+  padding: 16px 12px 12px 20px;
+}
+
+.ui-dialog-body {
+  padding: 16px 20px 20px;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 面板滚动条走自身视觉语言 */
+.ui-dialog-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ui-dialog-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ui-dialog-panel::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+.ui-dialog-panel::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+@keyframes ui-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* ---------- Toolbar ---------- */
+
+.ui-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ui-toolbar--center {
+  justify-content: center;
+}
+
+.ui-toolbar--end {
+  justify-content: flex-end;
+}
+
+.ui-toolbar--between {
+  justify-content: space-between;
+}
+
+.ui-toolbar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ui-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- EmptyState ---------- */
+
+.ui-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.ui-empty-state-icon {
+  display: inline-flex;
+  color: var(--ink-faint);
+}
+
+.ui-empty-state-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ui-empty-state-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.ui-empty-state-hint {
+  margin: 0;
+  max-width: 320px;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.ui-empty-state-action {
+  margin-top: 8px;
+}

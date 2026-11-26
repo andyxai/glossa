@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="772" viewBox="0 0 1380 772" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#5f6368"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#00838f"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1380" height="772" fill="#ffffff"/>
+  <text x="690" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Glossa AI 目标架构：能力层 + LangChain 生态统一 + 过程数据横切</text>
+  <text x="690" y="56" text-anchor="middle" font-size="12" fill="#5f6368">助手编排层 → 能力层 → 模型层 → @langchain providers（删 AI SDK，一套框架）｜ 过程数据横切三层，复用框架引擎做效果优化</text>
+
+  <!-- ===== Band A: 入口 / UI ===== -->
+  <rect x="20" y="80" width="130" height="64" rx="8" fill="#f1f3f4" stroke="#9aa0a6" stroke-width="1"/>
+  <text x="85" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#3c4043">入口 / UI</text>
+  <text x="85" y="126" text-anchor="middle" font-size="10" fill="#5f6368">同一内核</text>
+  <rect x="170" y="80" width="850" height="64" rx="8" fill="#f8f9fa" stroke="#9aa0a6" stroke-width="1"/>
+  <rect x="190" y="96" width="190" height="32" rx="6" fill="#ffffff" stroke="#9aa0a6" stroke-width="1"/>
+  <text x="285" y="116" text-anchor="middle" font-size="12" fill="#3c4043">助手面板（带记忆）</text>
+  <rect x="392" y="96" width="190" height="32" rx="6" fill="#ffffff" stroke="#9aa0a6" stroke-width="1"/>
+  <text x="487" y="116" text-anchor="middle" font-size="12" fill="#3c4043">划线快问（无会话）</text>
+  <rect x="594" y="96" width="190" height="32" rx="6" fill="#ffffff" stroke="#9aa0a6" stroke-width="1"/>
+  <text x="689" y="116" text-anchor="middle" font-size="12" fill="#3c4043">学习工作台</text>
+  <rect x="796" y="96" width="204" height="32" rx="6" fill="#ffffff" stroke="#9aa0a6" stroke-width="1"/>
+  <text x="898" y="116" text-anchor="middle" font-size="12" fill="#3c4043">知识面板 / 编译</text>
+
+  <line x1="595" y1="144" x2="595" y2="162" stroke="#5f6368" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ===== Band B: 助手编排层 ===== -->
+  <rect x="20" y="164" width="130" height="104" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1"/>
+  <text x="85" y="208" text-anchor="middle" font-size="13" font-weight="700" fill="#1a73e8">助手编排层</text>
+  <text x="85" y="226" text-anchor="middle" font-size="10" fill="#1a73e8">LangGraph</text>
+  <rect x="170" y="164" width="850" height="104" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="190" y="186" font-size="13" font-weight="700" fill="#1a73e8">createAgent（循环 / 工具路由 / 审批 / 步数预算归框架）</text>
+  <rect x="190" y="198" width="260" height="56" rx="6" fill="#ffffff" stroke="#4285f4" stroke-width="1"/>
+  <text x="320" y="220" text-anchor="middle" font-size="12" font-weight="600" fill="#3c4043">记忆</text>
+  <text x="320" y="240" text-anchor="middle" font-size="10" fill="#5f6368">会话 / 模式进度 / 能力状态</text>
+  <rect x="462" y="198" width="260" height="56" rx="6" fill="#ffffff" stroke="#4285f4" stroke-width="1"/>
+  <text x="592" y="220" text-anchor="middle" font-size="12" font-weight="600" fill="#3c4043">能力感知</text>
+  <text x="592" y="240" text-anchor="middle" font-size="10" fill="#5f6368">descriptor → bindTools</text>
+  <rect x="734" y="198" width="266" height="56" rx="6" fill="#ffffff" stroke="#4285f4" stroke-width="1"/>
+  <text x="867" y="220" text-anchor="middle" font-size="12" font-weight="600" fill="#3c4043">混合路由</text>
+  <text x="867" y="240" text-anchor="middle" font-size="10" fill="#5f6368">考察=状态机 / 查询=tool</text>
+
+  <line x1="595" y1="268" x2="595" y2="286" stroke="#5f6368" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ===== Band C: 能力层 ===== -->
+  <rect x="20" y="288" width="130" height="160" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1"/>
+  <text x="85" y="360" text-anchor="middle" font-size="13" font-weight="700" fill="#188038">能力层</text>
+  <text x="85" y="378" text-anchor="middle" font-size="10" fill="#188038">纯内核</text>
+  <rect x="170" y="288" width="850" height="160" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="190" y="310" font-size="13" font-weight="700" fill="#188038">纯内核 + descriptor（learning / knowledge，框架无关；一份内核两种投影）</text>
+  <rect x="190" y="322" width="156" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="268" y="339" text-anchor="middle" font-size="11" fill="#3c4043">ask / explain</text>
+  <rect x="354" y="322" width="156" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="432" y="339" text-anchor="middle" font-size="11" fill="#3c4043">socratic（共享）</text>
+  <rect x="518" y="322" width="156" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="596" y="339" text-anchor="middle" font-size="11" fill="#3c4043">feynman（共享）</text>
+  <rect x="682" y="322" width="156" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="760" y="339" text-anchor="middle" font-size="11" fill="#3c4043">quiz（暴露）</text>
+  <rect x="846" y="322" width="154" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="923" y="339" text-anchor="middle" font-size="11" fill="#3c4043">grade（暴露）</text>
+  <rect x="190" y="354" width="156" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="268" y="371" text-anchor="middle" font-size="11" fill="#3c4043">translate</text>
+  <rect x="354" y="354" width="156" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="432" y="371" text-anchor="middle" font-size="11" fill="#3c4043">compile</text>
+  <rect x="518" y="354" width="156" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="596" y="371" text-anchor="middle" font-size="11" fill="#3c4043">embedding</text>
+  <rect x="682" y="354" width="318" height="26" rx="5" fill="#ffffff" stroke="#34a853" stroke-width="1"/>
+  <text x="841" y="371" text-anchor="middle" font-size="11" fill="#3c4043">knowledge query / change（tool 路由）</text>
+  <rect x="190" y="392" width="400" height="44" rx="6" fill="#ffffff" stroke="#34a853" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="390" y="410" text-anchor="middle" font-size="11" font-weight="600" fill="#188038">投影 1 · 对话引导</text>
+  <text x="390" y="427" text-anchor="middle" font-size="10" fill="#5f6368">助手：自然语言适配 + 不打分</text>
+  <rect x="600" y="392" width="400" height="44" rx="6" fill="#ffffff" stroke="#34a853" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="800" y="410" text-anchor="middle" font-size="11" font-weight="600" fill="#188038">投影 2 · 打分证据</text>
+  <text x="800" y="427" text-anchor="middle" font-size="10" fill="#5f6368">learning 工作台：喂掌握度</text>
+
+  <line x1="595" y1="448" x2="595" y2="466" stroke="#5f6368" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ===== Band D: 模型层 ===== -->
+  <rect x="20" y="468" width="130" height="118" rx="8" fill="#fef7e0" stroke="#f9ab00" stroke-width="1"/>
+  <text x="85" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#e37400">模型层</text>
+  <text x="85" y="538" text-anchor="middle" font-size="10" fill="#e37400">唯一自研</text>
+  <rect x="170" y="468" width="850" height="118" rx="8" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.5"/>
+  <text x="190" y="490" font-size="13" font-weight="700" fill="#e37400">GlossaChatModel extends BaseChatModel · 原生 .stream / .invoke / .bindTools</text>
+  <rect x="190" y="502" width="640" height="72" rx="6" fill="#ffffff" stroke="#f9ab00" stroke-width="1"/>
+  <text x="200" y="520" font-size="11" font-weight="600" fill="#3c4043">11 项定制能力（传输无关，仍自研）</text>
+  <text x="200" y="538" font-size="10" fill="#5f6368">三级超时 · 预算守卫 · 钥匙串 · thinking 开关 · usage 记账 · 错误映射</text>
+  <text x="200" y="554" font-size="10" fill="#5f6368">离线检查 · fetch 包装 · Anthropic 浏览器头 · 流式 usage · missingFinish</text>
+  <text x="200" y="570" font-size="10" fill="#5f6368">角色路由（补齐 §6.2 九角色，分档选模型）</text>
+  <rect x="842" y="502" width="158" height="72" rx="6" fill="#ffffff" stroke="#f9ab00" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="921" y="528" text-anchor="middle" font-size="11" font-weight="600" fill="#3c4043">薄 Gateway 适配</text>
+  <text x="921" y="546" text-anchor="middle" font-size="10" fill="#5f6368">供非 agent 消费方</text>
+  <text x="921" y="562" text-anchor="middle" font-size="10" fill="#5f6368">翻译 / 编译 / 测验</text>
+
+  <line x1="595" y1="586" x2="595" y2="604" stroke="#5f6368" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ===== Band E: providers ===== -->
+  <rect x="20" y="606" width="130" height="84" rx="8" fill="#f3e8fd" stroke="#a142f4" stroke-width="1"/>
+  <text x="85" y="642" text-anchor="middle" font-size="13" font-weight="700" fill="#8430ce">传输</text>
+  <text x="85" y="660" text-anchor="middle" font-size="10" fill="#8430ce">新增</text>
+  <rect x="170" y="606" width="850" height="84" rx="8" fill="#f3e8fd" stroke="#a142f4" stroke-width="1.5"/>
+  <text x="190" y="628" font-size="13" font-weight="700" fill="#8430ce">@langchain providers（WebView 同构 = G0 硬门）</text>
+  <rect x="190" y="640" width="320" height="38" rx="6" fill="#ffffff" stroke="#a142f4" stroke-width="1"/>
+  <text x="350" y="657" text-anchor="middle" font-size="11" font-weight="600" fill="#3c4043">ChatOpenAI</text>
+  <text x="350" y="672" text-anchor="middle" font-size="9" fill="#5f6368">百炼 / 方舟 / Ollama / LM Studio</text>
+  <rect x="522" y="640" width="230" height="38" rx="6" fill="#ffffff" stroke="#a142f4" stroke-width="1"/>
+  <text x="637" y="657" text-anchor="middle" font-size="11" font-weight="600" fill="#3c4043">ChatAnthropic</text>
+  <text x="637" y="672" text-anchor="middle" font-size="9" fill="#5f6368">浏览器直连头</text>
+  <rect x="764" y="640" width="236" height="38" rx="6" fill="#ffffff" stroke="#a142f4" stroke-width="1"/>
+  <text x="882" y="657" text-anchor="middle" font-size="11" font-weight="600" fill="#3c4043">ChatGoogleGenerativeAI</text>
+  <text x="882" y="672" text-anchor="middle" font-size="9" fill="#5f6368">Gemini</text>
+
+  <!-- ===== 横切：callbacks 采集总线（B/C/D 三层汇入） ===== -->
+  <text x="1042" y="172" text-anchor="middle" font-size="9" fill="#00838f">callbacks</text>
+  <line x1="1042" y1="180" x2="1042" y2="560" stroke="#00838f" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="1020" y1="216" x2="1042" y2="216" stroke="#00838f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowTeal)"/>
+  <line x1="1020" y1="368" x2="1042" y2="368" stroke="#00838f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowTeal)"/>
+  <line x1="1020" y1="527" x2="1042" y2="527" stroke="#00838f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowTeal)"/>
+  <line x1="1042" y1="247" x2="1080" y2="247" stroke="#00838f" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
+
+  <!-- ===== 横切列：过程数据 + 效果闭环 ===== -->
+  <rect x="1060" y="164" width="300" height="526" rx="8" fill="#e0f7fa" stroke="#00838f" stroke-width="1.5"/>
+  <text x="1210" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#006064">过程数据 + 效果闭环</text>
+  <text x="1210" y="205" text-anchor="middle" font-size="10" fill="#00838f">横切三层 · 复用框架 trace / checkpoint 引擎</text>
+
+  <rect x="1080" y="216" width="260" height="62" rx="6" fill="#ffffff" stroke="#00838f" stroke-width="1"/>
+  <text x="1210" y="236" text-anchor="middle" font-size="11" font-weight="600" fill="#006064">① 框架回调采集</text>
+  <text x="1210" y="252" text-anchor="middle" font-size="9.5" fill="#5f6368">RunCollector 子类 · callbacks 挂三层</text>
+  <text x="1210" y="266" text-anchor="middle" font-size="9.5" fill="#5f6368">BaseTracer 自动 span 树 + 计时 + usage</text>
+  <line x1="1210" y1="278" x2="1210" y2="292" stroke="#00838f" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
+
+  <rect x="1080" y="292" width="260" height="62" rx="6" fill="#ffffff" stroke="#00838f" stroke-width="1"/>
+  <text x="1210" y="312" text-anchor="middle" font-size="11" font-weight="600" fill="#006064">② run 树落本地</text>
+  <text x="1210" y="328" text-anchor="middle" font-size="9.5" fill="#5f6368">assistant_runs / assistant_run_events</text>
+  <text x="1210" y="342" text-anchor="middle" font-size="9.5" fill="#5f6368">runId = trace_id · 白名单收敛 + 脱敏</text>
+  <line x1="1210" y1="354" x2="1210" y2="368" stroke="#00838f" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
+
+  <rect x="1080" y="368" width="260" height="76" rx="6" fill="#ffffff" stroke="#00838f" stroke-width="1"/>
+  <text x="1210" y="388" text-anchor="middle" font-size="11" font-weight="600" fill="#006064">③ 效果分析（方案 §7 指标）</text>
+  <text x="1210" y="404" text-anchor="middle" font-size="9.5" fill="#5f6368">成功率 · 工具错误 · 自愈 · 冗余</text>
+  <text x="1210" y="418" text-anchor="middle" font-size="9.5" fill="#5f6368">空召回 · 无依据 · 引用保留率</text>
+  <text x="1210" y="432" text-anchor="middle" font-size="9.5" fill="#5f6368">p50/p95 · 样本 &lt;30 只给计数</text>
+  <line x1="1210" y1="444" x2="1210" y2="458" stroke="#00838f" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
+
+  <rect x="1080" y="458" width="260" height="96" rx="6" fill="#ffffff" stroke="#00838f" stroke-width="1"/>
+  <text x="1210" y="478" text-anchor="middle" font-size="11" font-weight="600" fill="#006064">④ L2 优化闭环（人批）</text>
+  <text x="1210" y="494" text-anchor="middle" font-size="9.5" fill="#5f6368">诊断→提案→评测→人批</text>
+  <text x="1210" y="508" text-anchor="middle" font-size="9.5" fill="#5f6368">→时间窗灰度→自动回滚</text>
+  <text x="1210" y="524" text-anchor="middle" font-size="9.5" fill="#5f6368">只调提示 / 描述 / 上下文 / 路由 / 阈值</text>
+  <text x="1210" y="540" text-anchor="middle" font-size="9.5" fill="#5f6368">禁改权限 · 写路径 · 库结构 · 代码</text>
+
+  <text x="1080" y="578" font-size="9.5" fill="#006064">checkpoint：复用 BaseCheckpointSaver</text>
+  <text x="1080" y="596" font-size="9.5" fill="#5f6368">自研收窄：落库适配 + 隐私白名单 + 效果信号</text>
+  <text x="1080" y="614" font-size="9.5" fill="#5f6368">不用 LangSmith 云后端 · 默认本地不上传</text>
+  <text x="1080" y="648" font-size="10" font-weight="600" fill="#006064">验证门：G5 trace 接线 · G6 效果基线</text>
+
+  <!-- ===== footer ===== -->
+  <rect x="20" y="708" width="1340" height="48" rx="8" fill="#fce8e6" stroke="#ea4335" stroke-width="1"/>
+  <text x="36" y="728" font-size="11" font-weight="700" fill="#c5221f">删除：ai@7 + @ai-sdk/* + GatewayChatModel 双重包装</text>
+  <text x="36" y="746" font-size="11" fill="#3c4043">保留：SqliteCheckpointSaver · 审批 / 步数中间件 · presets · budget · ai-policy ｜ 验证门：G0 WebView 同构 · G1 provider parity · G2 编译对齐 · G5 trace 接线 · G6 效果基线</text>
+</svg>

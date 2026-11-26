@@ -1,0 +1,37 @@
+.reader-tools-fields,
+.reader-tools-fields label {
+  display: grid;
+  gap: 8px;
+}
+
+.reader-tools-fields {
+  margin-block: 12px;
+}
+
+.reader-tools-fields textarea,
+.reader-tools-fields select,
+.reader-tools-fields blockquote {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+}
+
+.reader-tools-fields blockquote {
+  max-height: 9rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reader-tools-fields > button {
+  justify-self: start;
+}
+
+.reader-import-files {
+  max-height: 40vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}

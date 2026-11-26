@@ -1,0 +1,45 @@
+{
+  "name": "@glossa/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri",
+    "tauri:dev": "node ../../scripts/tauri-profile.mjs desktop dev",
+    "tauri:build": "node ../../scripts/tauri-profile.mjs desktop build",
+    "tauri:android:init": "tauri android init --ci && node ../../scripts/configure-android.mjs",
+    "tauri:android:dev": "node ../../scripts/tauri-profile.mjs android dev",
+    "tauri:android:build": "node ../../scripts/tauri-profile.mjs android build",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@glossa/core": "0.1.0",
+    "@glossa/knowledge": "0.1.0",
+    "@glossa/learning": "0.1.0",
+    "@glossa/plugin-api": "0.1.0",
+    "@glossa/plugins-system": "0.1.0",
+    "@glossa/reader": "0.1.0",
+    "@glossa/text-flow": "0.1.0",
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-dialog": "^2.0.0",
+    "3d-force-graph": "^1.80.2",
+    "lucide-react": "^1.69.0",
+    "markdown-it": "^15.0.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

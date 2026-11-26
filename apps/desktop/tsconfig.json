@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@glossa/plugin-api": ["../../packages/plugin-api/src/index.ts"],
+      "@glossa/plugin-api/*": ["../../packages/plugin-api/src/*"],
+      "@glossa/core": ["../../packages/core/src/index.ts"],
+      "@glossa/learning": ["../../packages/learning/src/index.ts"],
+      "@glossa/reader": ["../../packages/reader/src/index.ts"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

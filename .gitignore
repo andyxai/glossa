@@ -1,0 +1,64 @@
+node_modules/
+dist/
+# 此 iframe 示例的 manifest 直接引用手写文件，无构建步骤。
+!/extensions/plugins/hello-frame/dist/
+/extensions/plugins/hello-frame/dist/*
+!/extensions/plugins/hello-frame/dist/frame.html
+!/extensions/plugins/hello-frame/dist/frame.js
+!/extensions/plugins/hello-frame/dist/index.js
+target/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pem
+*.mobileprovision
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/plugins/*/android/.tauri/
+apps/desktop/src-tauri/plugins/*/android/build/
+
+# 词典数据（构建期生成，不入库）
+apps/desktop/src-tauri/resources/dicts/*.sqlite3
+scripts/dicts/cache/
+
+# 随包许可副本（构建前由 scripts/sync-licenses.mjs 从源文件生成）
+apps/desktop/src-tauri/resources/licenses/
+
+# 测试工装产物（fixture 与大体积合成书不入库）
+tools/e2e/out/
+tools/fixtures/out/
+tools/evolve/out/
+
+# 运行证据（验收/评测/UI 走查报告默认落仓内 runs/，体积大且按日期堆积，不入库）
+runs/
+
+# 插件打包产物（样例源码在 extensions/plugins/<id>/，zip 由 plugin-pack 生成，不入库）
+extensions/plugins/*.glossa.zip
+
+# 发布产物（scripts/release.mjs 从 target/ 复制出的版本化交付物，体积大，不入库）
+/releases/
+
+# 打包产物（安装包走 GitLab Release 附件分发，不入库）
+*.app
+*.dmg
+*.apk
+*.aab
+*.apks
+*.idsig
+*.msi
+*.exe
+*.deb
+*.rpm
+*.AppImage
+*.app.zip
+*.iso
+*.qcow2
+*.ipsw
+
+# Python 缓存
+__pycache__/
+*.pyc

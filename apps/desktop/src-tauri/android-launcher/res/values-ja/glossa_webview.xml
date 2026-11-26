@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossa_webview_required">Android WebView を利用できません</string>
+    <string name="glossa_webview_resolution">Glossa のリーダーを開くには WebView が必要です。Android システムの WebView または Chrome を有効にするか更新してから、もう一度お試しください。</string>
+    <string name="glossa_open_application_settings">アプリの設定</string>
+    <string name="glossa_retry_launch">再試行</string>
+</resources>
