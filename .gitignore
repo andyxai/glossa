@@ -7,16 +7,33 @@ dist/
 !/extensions/plugins/hello-frame/dist/frame.js
 !/extensions/plugins/hello-frame/dist/index.js
 target/
+coverage/
+*.tsbuildinfo
 .DS_Store
 *.log
 .env
 .env.*
 !.env.example
+!.env.*.example
+
+# 签名密钥及本地签名配置
 *.keystore
 *.jks
 *.p12
+*.pfx
 *.pem
 *.mobileprovision
+*.provisionprofile
+keystore.properties
+key.properties
+signing.properties
+*-signing.properties
+
+# Android Studio 和 Gradle 本地文件
+.gradle/
+.idea/
+*.iml
+local.properties
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/plugins/*/android/.tauri/
 apps/desktop/src-tauri/plugins/*/android/build/
@@ -42,7 +59,7 @@ extensions/plugins/*.glossa.zip
 # 发布产物（scripts/release.mjs 从 target/ 复制出的版本化交付物，体积大，不入库）
 /releases/
 
-# 打包产物（安装包走 GitLab Release 附件分发，不入库）
+# 安装包作为发布附件分发，不入库
 *.app
 *.dmg
 *.apk
@@ -59,6 +76,8 @@ extensions/plugins/*.glossa.zip
 *.qcow2
 *.ipsw
 
-# Python 缓存
+# Python 本地环境和缓存
+.venv/
+.pytest_cache/
 __pycache__/
 *.pyc
