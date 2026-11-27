@@ -1857,6 +1857,9 @@ export const ptBR: Catalog = {
   知识编译: 'Compilação de conhecimentos',
   '恢复网络后再试；离线时不排队、不重放。':
     'Reconectar e tentar novamente. As solicitações não estão em fila nem são reproduzidas enquanto estiver offline.',
+  '未设置 API Key': 'Nenhuma chave de API configurada',
+  '在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。':
+    'Configure um provedor online e a chave de API em Configurações → IA e modelos e tente novamente.',
   '在「设置 → AI 服务」填写服务商与 API Key 后再试；本地模型可勾选「无需 Key」。':
     'Configure o provedor e a chave API em Configurações → Serviços de IA e tente novamente. Modelos locais podem usar "Nenhuma chave necessária".',
   '今日调用次数已达上限，可在「设置 → AI 服务」调高或设为不限。':

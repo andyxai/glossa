@@ -287,7 +287,12 @@ export const GATE_MESSAGES: Record<AiGateCode, string> = {
 }
 
 /** 闸门提示最终显示给用户，取值时按当前界面语言翻译。 */
-export const gateMessage = (code: AiGateCode): string => translate(GATE_MESSAGES[code])
+export const gateMessage = (code: AiGateCode): string =>
+  translate(
+    code === 'missing_key' && !platformProfile().aiSources.includes('local')
+      ? '未设置 API Key'
+      : GATE_MESSAGES[code],
+  )
 
 interface LedgerUsage {
   spentTodayCny: number

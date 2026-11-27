@@ -172,7 +172,8 @@ export const AssistantPanel = ({
   const previewSource = !localSource
     ? (focusedSource ?? (!profile.assistantAdvanced ? activeSource : undefined))
     : undefined
-  const offlineHint = profile.aiSources.includes('local')
+  const supportsLocalModels = profile.aiSources.includes('local')
+  const offlineHint = supportsLocalModels
     ? t('离线，可选用已配置的本地模型')
     : t('离线：AI 需要网络，阅读与本地检索不受影响。')
   const sourceOption = ai?.options.find((item) => item.id === activeSource)
@@ -270,6 +271,29 @@ export const AssistantPanel = ({
     const viewport = scrollRef.current
     if (viewport) viewport.scrollTop = viewport.scrollHeight
   }, [messages])
+
+  useLayoutEffect(() => {
+    const layer = panelRef.current?.parentElement
+    const viewport = window.visualViewport
+    if (profile.assistantAdvanced || !layer || !viewport) return
+
+    const fitPanel = () => {
+      const bounds = layer.getBoundingClientRect()
+      const top = Math.max(0, viewport.offsetTop - bounds.top)
+      const bottom = Math.max(0, bounds.bottom - viewport.offsetTop - viewport.height)
+      layer.style.setProperty('--assistant-viewport-top', `${top}px`)
+      layer.style.setProperty('--assistant-viewport-bottom', `${bottom}px`)
+    }
+    fitPanel()
+    viewport.addEventListener('resize', fitPanel)
+    viewport.addEventListener('scroll', fitPanel)
+    window.addEventListener('resize', fitPanel)
+    return () => {
+      viewport.removeEventListener('resize', fitPanel)
+      viewport.removeEventListener('scroll', fitPanel)
+      window.removeEventListener('resize', fitPanel)
+    }
+  }, [profile.assistantAdvanced])
 
   const applyEvent = useCallback(
     (id: string, event: AssistantEvent) => {
@@ -1054,7 +1078,7 @@ export const AssistantPanel = ({
           {gate && (
             <div className="assistant-gate" role="alert">
               <strong>{t(gate.message ?? '暂时无法发起请求')}</strong>
-              <span>{gateHint(gate)}</span>
+              <span>{gateHint(gate, supportsLocalModels)}</span>
               {onOpenSettings && gate.code !== 'offline' && gate.code !== 'not_desktop' && (
                 <button type="button" className="assistant-gate-action" onClick={onOpenSettings}>
                   {t('打开设置')}
@@ -1081,7 +1105,7 @@ export const AssistantPanel = ({
                       className="assistant-suggestion"
                       disabled={!online}
                       onClick={() => {
-                        setInput(suggestion)
+                        setInput(t(suggestion))
                         inputRef.current?.focus()
                       }}
                     >

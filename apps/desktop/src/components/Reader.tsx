@@ -1014,12 +1014,14 @@ export const Reader = ({
           { bookId: book.id, title: book.title, format, fraction: next.fraction },
           { bookId: book.id },
         )
-        try {
-          if (!window.localStorage.getItem(`glossa.learning.map.${book.id}`)) {
+        if (platform.learning) {
+          try {
+            if (!window.localStorage.getItem(`glossa.learning.map.${book.id}`)) {
+              setMapPrompt('offer')
+            }
+          } catch {
             setMapPrompt('offer')
           }
-        } catch {
-          setMapPrompt('offer')
         }
       }
       locationRef.current = next
@@ -1615,6 +1617,7 @@ export const Reader = ({
     format,
     flush,
     stablePageFor,
+    platform.learning,
     syncStablePage,
     showToast,
     reloadKey,

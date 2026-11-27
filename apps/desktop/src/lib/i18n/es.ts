@@ -1857,6 +1857,9 @@ export const es: Catalog = {
   知识编译: 'Recopilación de conocimientos',
   '恢复网络后再试；离线时不排队、不重放。':
     'Reconectar e intentar de nuevo. Las solicitudes no son apagadas ni repetidas mientras están fuera de línea.',
+  '未设置 API Key': 'No hay una clave de API configurada',
+  '在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。':
+    'Configura un proveedor en línea y su clave de API en Ajustes → IA y modelos y vuelve a intentarlo.',
   '在「设置 → AI 服务」填写服务商与 API Key 后再试；本地模型可勾选「无需 Key」。':
     'Configura el proveedor y la clave de API en Configuración → Servicio de IA y vuelve a intentarlo. Si usas un modelo local, marca «Sin clave de API».',
   '今日调用次数已达上限，可在「设置 → AI 服务」调高或设为不限。':

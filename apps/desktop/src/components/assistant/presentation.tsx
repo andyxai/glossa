@@ -256,15 +256,15 @@ export const auditTime = (ms: number): string => {
   return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-export const gateHint = (gate: AiGateResult): string => {
+export const gateHint = (gate: AiGateResult, supportsLocalModels: boolean): string => {
   switch (gate.code) {
     case 'offline':
       return translate('恢复网络后再试；离线时不排队、不重放。')
     case 'not_configured':
     case 'missing_key':
-      return translate(
-        '在「设置 → AI 服务」填写服务商与 API Key 后再试；本地模型可勾选「无需 Key」。',
-      )
+      return supportsLocalModels
+        ? translate('在「设置 → AI 服务」填写服务商与 API Key 后再试；本地模型可勾选「无需 Key」。')
+        : translate('在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。')
     case 'daily_limit':
       return translate('今日调用次数已达上限，可在「设置 → AI 服务」调高或设为不限。')
     case 'not_desktop':

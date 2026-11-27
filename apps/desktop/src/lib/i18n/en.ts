@@ -2441,6 +2441,9 @@ export const en: Record<string, string> = {
   知识编译: 'Knowledge compilation',
   '恢复网络后再试；离线时不排队、不重放。':
     'Reconnect and try again. Requests are neither queued nor replayed while offline.',
+  '未设置 API Key': 'No API key is set',
+  '在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。':
+    'Set up an online provider and API key in Settings → AI & models, then try again.',
   '在「设置 → AI 服务」填写服务商与 API Key 后再试；本地模型可勾选「无需 Key」。':
     'Set the provider and API key under Settings → AI services, then try again. Local models can use “No key required”.',
   '今日调用次数已达上限，可在「设置 → AI 服务」调高或设为不限。':

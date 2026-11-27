@@ -2090,6 +2090,48 @@ export const scenarios = [
     ],
   },
   {
+    name: 'assistant-android-composer',
+    title: 'Android 英文建议、在线模型配置提示及软键盘后的发送区域',
+    viewport: { width: 412, height: 900 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36',
+    seed: {
+      ...locale,
+      locale: 'en',
+      books: [LONG_BOOK],
+      settings: { global: { ...locale.settings.global, 'ui.locale': 'en' } },
+    },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: 'Library' } },
+      { waitFor: '.book-card-open' },
+      { click: '.book-card-open' },
+      { waitFor: '[aria-label="Ask assistant"]' },
+      { click: '[aria-label="Ask assistant"]' },
+      { clickText: { selector: '.assistant-suggestion', text: 'What are the core concepts of this book?' } },
+      { assert: [{ id: 'AS-AND-03', kind: 'custom', code: `(() => {
+        const input = document.querySelector('.assistant-composer textarea')
+        return { ok: input.value === 'What are the core concepts of this book?', detail: input.value }
+      })()` }] },
+      { assert: [{ id: 'AS-AND-VIEWPORT', kind: 'custom', code: `(() => {
+        const viewport = window.visualViewport
+        Object.defineProperty(viewport, 'height', { configurable: true, value: 520 })
+        viewport.dispatchEvent(new Event('resize'))
+        const bottom = document.querySelector('.assistant-send').getBoundingClientRect().bottom
+        delete viewport.height
+        viewport.dispatchEvent(new Event('resize'))
+        return { ok: bottom <= 520, detail: 'send button bottom ' + bottom }
+      })()` }] },
+      { click: '.assistant-send' },
+      { waitFor: { expr: "document.querySelector('.assistant-panel')?.textContent.includes('Set up an online provider')" } },
+    ],
+    checks: [
+      { id: 'AS-AND-04', kind: 'custom', code: `(() => {
+        const panel = document.querySelector('.assistant-panel')
+        const text = panel.textContent
+        return { ok: text.includes('Settings → AI & models') && !text.includes('Local models can use'), detail: text }
+      })()` },
+    ],
+  },
+  {
     name: 'assistant-android-profile',
     title: 'Android AI 仅列出在线来源，发送前预览，保留应用内只读工具',
     viewport: { width: 412, height: 900 },
