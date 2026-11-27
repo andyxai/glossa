@@ -1,14 +1,14 @@
 # Glossa（释读）
 
-Glossa 是本地优先的阅读与学习应用。导入 EPUB、PDF 或文本后，可以阅读和标注、整理知识，并用带来源的问答和练习复习。应用基于 Tauri、React 和 Rust。桌面提供完整能力，Android 聚焦阅读、翻译和轻量问答。
+Glossa 是面向多国用户的 AI 辅助阅读工具，帮助你用更少的时间读懂原文。导入 EPUB、PDF 或文本后，可以翻译选段、就正文提问，并从带出处的回答回到原文核对。书库、阅读进度和标注以本地存储为主。
 
-**繁體中文** · Glossa 是以本機資料為主的閱讀與學習工具。匯入 EPUB、PDF 或文字檔後，可以閱讀、畫重點、整理筆記，並透過附有原文出處的問答和練習複習。Android 版著重閱讀、翻譯和簡易問答。
+**繁體中文** · Glossa 是面向各國讀者的 AI 輔助閱讀工具，幫助你更快讀懂原文。匯入 EPUB、PDF 或文字檔後，可以翻譯選取的段落、針對文章提問，並從附有出處的回答回到原文核對。書庫、閱讀進度與標註以本機儲存為主。
 
-**English** · Glossa is a local-first app for reading and studying. Import EPUBs, PDFs, or plain text, highlight passages, organize notes, and review with exercises or answers that cite the source. The Android app focuses on reading, translation, and quick Q&A.
+**English** · Glossa helps readers around the world understand what they read faster with AI. Import EPUBs, PDFs, or plain text, translate selected passages, and ask questions about the text. Answers cite the source so you can check the original. Your library, reading progress, and annotations are stored locally.
 
-**日本語** · Glossa は、データを端末に保存する読書・学習アプリです。EPUB、PDF、テキストを取り込み、本文にマーカーを引いたり、ノートを整理したりできます。出典付きの回答や練習問題で復習でき、Android 版は読書・翻訳・手軽な質問に対応します。
+**日本語** · Glossa は、世界中の読者が AI を使って原文をより効率よく読み解くためのアプリです。EPUB、PDF、テキストを取り込み、選んだ箇所を翻訳したり、本文について質問したりできます。回答には出典が示され、原文を確認できます。書庫、読書の進捗、注釈は端末に保存されます。
 
-**한국어** · Glossa는 기기에 데이터를 저장하는 독서·학습 앱입니다. EPUB, PDF, 텍스트 파일을 가져와 읽고, 중요한 부분을 표시하고, 노트를 정리할 수 있습니다. 출처가 표시된 답변과 연습 문제로 복습할 수 있으며, Android 버전은 읽기, 번역, 간단한 질의응답에 초점을 맞춥니다.
+**한국어** · Glossa는 전 세계 독자가 AI를 활용해 원문을 더 빠르게 이해하도록 돕는 독서 앱입니다. EPUB, PDF, 텍스트 파일을 가져와 선택한 문단을 번역하거나 본문에 대해 질문할 수 있습니다. 답변에 표시된 출처를 통해 원문을 확인할 수 있으며, 서재와 읽기 진행 상황, 주석은 기기에 저장됩니다.
 
 当前版本为 **0.1.0**。版本范围和验收记录见[版本基线](docs/releases/v0.1.0.md)，后续版本按[发版规范](docs/releases/README.md)交付。
 
