@@ -7,6 +7,7 @@
 | 试用、启动桌面应用、接手第一项改动 | [仓库入口](../README.md) · [协作与接手指南](HANDOFF.md) · [开发与验证](DEVELOPMENT.md) |
 | 理解模块、调用和数据边界 | [架构与代码地图](ARCHITECTURE.md) · [11 月 18 日代码质量复核](QUALITY_REVIEW.md) |
 | 确认支持范围、验证与发布缺口 | [0.1 定版基线](releases/v0.1.0.md) · [本仓交接验证](releases/v0.1.0.md#本仓交接验证) · [发版规范](releases/README.md) · [打包交付](DEVELOPMENT.md#打包交付流程) |
+| 验收 macOS 和 Android 安装包、功能及 UI | [双端测试方案](releases/TEST_PLAN.md) |
 | 编写或调试插件 | [插件架构](PLUGIN_ARCHITECTURE.md) · [插件开发指南](PLUGIN_DEVELOPER_GUIDE.md) · [SDK 样板](../examples/sdk-sample/README.md) |
 | 理解为什么这样做，查产品需求或以前的结论 | [产品与设计](project/README.md) · [决策、迭代与复盘](history/README.md) |
 | 了解助手、知识和学习的设计 | [助手技能与记忆](assistant-skill-memory-v2.md) · [反馈与诊断](evolution/README.md) · [学习与知识设计](learning-knowledge-design.md) |
