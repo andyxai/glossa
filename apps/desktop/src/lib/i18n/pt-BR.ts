@@ -134,6 +134,8 @@ export const ptBR: Catalog = {
   无法读取选中的文件: 'Não foi possível ler o arquivo selecionado',
   无法打开文件选择器: 'Não foi possível abrir o seletor de arquivos',
   没有可导入的文件: 'Nenhum arquivo a importar',
+  首页: 'Início',
+  筛选: 'Filtros',
   书房: 'Espaço de leitura',
   书库: 'Biblioteca',
   学习: 'Aprendizado',

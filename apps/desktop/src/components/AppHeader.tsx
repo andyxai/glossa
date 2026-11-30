@@ -2,10 +2,10 @@ import { FeatureHint } from './FeatureHint'
 import { createContext, useContext, type ReactNode } from 'react'
 import { useI18n } from '../lib/i18n'
 import { platformCapabilities } from '../lib/capabilities'
+import { isAndroidShell } from '../lib/api'
 import {
   AssistantIcon,
   BookIcon,
-  BrandIcon,
   HomeIcon,
   KnowledgeGraphIcon,
   LearningIcon,
@@ -40,14 +40,15 @@ export const AppHeader = ({ active, subtitle, onNavigate, children }: Props) => 
   const { t } = useI18n()
   const onAskAssistant = useContext(AssistantLauncherContext)
   const caps = platformCapabilities()
+  const android = isAndroidShell()
   const nav = NAV.filter((item) => item.id !== 'learning' || caps.learning)
 
   return (
-    <header className="app-header">
+    <header className={android ? 'app-header app-header-android' : 'app-header'}>
       <div className="app-header-inner">
         <div className="brand app-brand">
           <div className="brand-mark">
-            <BrandIcon width={26} height={26} strokeWidth={1.6} />
+            <img width={24} height={24} src="/glossa-icon.svg" alt="" />
           </div>
           <div>
             <h1>Glossa</h1>
@@ -75,7 +76,7 @@ export const AppHeader = ({ active, subtitle, onNavigate, children }: Props) => 
               }}
             >
               <Icon width={16} height={16} />
-              {t(label)}
+              <span>{t(android && id === 'home' ? '首页' : label)}</span>
             </FeatureHint>
           ))}
         </nav>

@@ -131,6 +131,8 @@ export const es: Catalog = {
   无法读取选中的文件: 'No podía leer el archivo seleccionado',
   无法打开文件选择器: 'No se pudo abrir el selector de archivos',
   没有可导入的文件: 'No hay archivos para importar',
+  首页: 'Inicio',
+  筛选: 'Filtros',
   书房: 'Espacio de lectura',
   书库: 'Biblioteca',
   学习: 'Aprendizaje',

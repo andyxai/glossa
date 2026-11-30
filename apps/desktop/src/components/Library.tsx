@@ -673,9 +673,15 @@ export const Library = ({
             },
           ]}
         />
-        <button type="button" className="primary-button" onClick={onImport} disabled={importing}>
+        <button
+          type="button"
+          className="primary-button app-header-import"
+          onClick={onImport}
+          disabled={importing}
+          aria-label={importing ? t('导入中…') : t('导入书籍')}
+        >
           <PlusIcon width={17} height={17} />
-          {importing ? t('导入中…') : t('导入书籍')}
+          <span>{importing ? t('导入中…') : t(isAndroidShell() ? '导入' : '导入书籍')}</span>
         </button>
       </AppHeader>
 

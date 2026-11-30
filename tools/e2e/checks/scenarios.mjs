@@ -2182,6 +2182,59 @@ export const scenarios = [
     })()` }],
   },
   {
+    name: 'android-library-compact',
+    title: 'Android 窄屏顶栏保持两行；书库筛选折叠并显示启用数量',
+    viewport: { width: 320, height: 680 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36',
+    seed: { ...locale, books: BOOKS },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { waitFor: '.library-filter-toggle' },
+      { assert: [
+        { id: 'LIB-AND-01', kind: 'contained', selector: '.app-header-actions', container: '.app-header-inner' },
+        { id: 'LIB-AND-02', kind: 'custom', code: `(() => {
+          const brand = document.querySelector('.app-brand').getBoundingClientRect()
+          const actions = document.querySelector('.app-header-actions').getBoundingClientRect()
+          const panel = document.querySelector('.library-filter-options')
+          const book = document.querySelector('.book-card-open')?.getBoundingClientRect()
+          return {
+            ok: Math.abs((brand.top + brand.bottom) / 2 - (actions.top + actions.bottom) / 2) <= 1 &&
+              panel.hidden && book?.top < innerHeight / 2,
+            detail: 'first book top ' + book?.top
+          }
+        })()` },
+      ] },
+      { click: '.library-filter-toggle' },
+      { clickText: { selector: '.library-filter-options .toolbar-chip', text: 'PDF' } },
+      { click: '.library-filter-toggle' },
+      { waitFor: { selector: '.book-card-open', min: 1 } },
+    ],
+    checks: [
+      { id: 'LIB-AND-03', kind: 'text', selector: '.library-filter-count', expect: { includes: '1' } },
+      { id: 'LIB-AND-04', kind: 'count', selector: '.book-card-open', expect: { min: 1, max: 1 } },
+      { id: 'LIB-AND-05', kind: 'pageNoOverflow' },
+    ],
+  },
+  {
+    name: 'android-home-empty',
+    title: 'Android 首页空库聚焦首次导入，布局编辑仍可从菜单进入',
+    viewport: { width: 360, height: 720 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36',
+    seed: { ...locale, books: [] },
+    steps: [
+      { waitFor: '.home-shell-android' },
+      { assert: [
+        { id: 'HOME-AND-01', kind: 'count', selector: '.home-pages .home-empty', expect: { min: 1, max: 1 } },
+        { id: 'HOME-AND-02', kind: 'count', selector: '.home-toolbar', expect: { min: 0, max: 0 } },
+      ] },
+      { click: '.app-header-actions [aria-label="更多操作"]' },
+      { clickText: { selector: '.header-menu-item', text: '编辑布局' } },
+    ],
+    checks: [
+      { id: 'HOME-AND-03', kind: 'count', selector: '.home-shell.is-editing .home-edit-toggle', expect: { min: 1 } },
+    ],
+  },
+  {
     name: 'library-edge-data',
     title: '边界数据：80 字书名、无作者、特殊字符不撑破行（D9）',
     viewport: { width: 1280, height: 900 },

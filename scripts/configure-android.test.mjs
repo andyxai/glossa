@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { test } from 'node:test'
 import {
   androidDataExtractionRules,
   configureAndroidGradle,
   configureAndroidLauncher,
   configureAndroidManifest,
+  syncAndroidIcons,
 } from './configure-android.mjs'
 
 const generated = `plugins {}
@@ -37,10 +41,11 @@ test('Android overlay rejects an unsupported generated template', () => {
   assert.throws(() => configureAndroidGradle(generated, undefined), /minSdkVersion/)
 })
 
-test('Android manifest overlay replaces backup defaults without changing the other attributes', () => {
+test('Android manifest overlay sets backup rules and the Glossa launcher icon', () => {
   const source = `<manifest>
     <application android:allowBackup="true" android:fullBackupContent='@xml/original'
-        android:dataExtractionRules = "@xml/original" android:label="@string/app_name">
+        android:dataExtractionRules = "@xml/original" android:label="@string/app_name"
+        android:icon="@drawable/default_icon" android:roundIcon='@drawable/default_round'>
     </application>
 </manifest>`
   const result = configureAndroidManifest(source)
@@ -49,7 +54,9 @@ test('Android manifest overlay replaces backup defaults without changing the oth
   assert.match(result, /android:dataExtractionRules="@xml\/glossa_data_extraction_rules"/)
   assert.match(result, /android:supportsRtl="true"/)
   assert.match(result, /android:label="@string\/app_name"/)
-  assert.doesNotMatch(result, /@xml\/original|allowBackup="true"/)
+  assert.match(result, /android:icon="@mipmap\/ic_launcher"/)
+  assert.match(result, /android:roundIcon="@mipmap\/ic_launcher"/)
+  assert.doesNotMatch(result, /@xml\/original|allowBackup="true"|@drawable\/default_/)
   assert.equal(configureAndroidManifest(result), result)
   assert.throws(() => configureAndroidManifest('<manifest />'), /模板已变化/)
 })
@@ -76,6 +83,34 @@ test('Android manifest overlay keeps the mobile launcher and removes the templat
   assert.match(result, /android\.intent\.action\.MAIN/)
   assert.match(result, /android\.intent\.category\.LAUNCHER/)
   assert.equal(configureAndroidManifest(result), result)
+})
+
+test('Android overlay refreshes launcher artwork in an existing generated project', (t) => {
+  const resources = fs.mkdtempSync(path.join(os.tmpdir(), 'glossa-android-icons-'))
+  t.after(() => fs.rmSync(resources, { recursive: true }))
+  const tauri = path.resolve(import.meta.dirname, '../apps/desktop/src-tauri')
+  const legacy = 'mipmap-mdpi/ic_launcher.png'
+  const existingIcon = path.join(resources, legacy)
+  fs.mkdirSync(path.dirname(existingIcon))
+  fs.writeFileSync(existingIcon, 'default template icon')
+  const unrelated = path.join(resources, 'values/strings.xml')
+  fs.mkdirSync(path.dirname(unrelated))
+  fs.writeFileSync(unrelated, '<resources/>')
+
+  syncAndroidIcons(tauri, resources)
+  for (const file of [
+    legacy,
+    'mipmap-mdpi/ic_launcher_foreground.png',
+    'mipmap-mdpi/ic_launcher_monochrome.png',
+    'mipmap-anydpi-v26/ic_launcher.xml',
+    'values/ic_launcher_background.xml',
+  ]) {
+    assert.deepEqual(
+      fs.readFileSync(path.join(resources, file)),
+      fs.readFileSync(path.join(tauri, 'icons/android', file)),
+    )
+  }
+  assert.equal(fs.readFileSync(unrelated, 'utf8'), '<resources/>')
 })
 
 test('Android launches through MainActivity while the WebView activity is private', () => {

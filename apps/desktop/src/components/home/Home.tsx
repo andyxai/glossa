@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { HomeEditor } from './HomeEditor'
 import { AppHeader, type AppView } from '../AppHeader'
+import { HeaderMenu } from '../HeaderMenu'
+import { isAndroidShell } from '../../lib/api'
 import { BookIcon, HomeIcon, LayoutIcon, PlusIcon, SettingsIcon } from '../icons'
 import type { Book } from '../../lib/types'
 import { createPage, getScreenLayout, withScreenLayout } from '../../lib/home/config'
@@ -68,6 +70,7 @@ export const Home = ({
   onReload,
 }: Props) => {
   const { t } = useI18n()
+  const android = isAndroidShell()
   const [editing, setEditing] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const [pageIndex, setPageIndex] = useState(0)
@@ -186,9 +189,16 @@ export const Home = ({
     setPageIndex(target)
   }
 
+  const hideEmptyRecent =
+    android && !editing && books.length === 0 && page?.modules.includes('continue')
+  const showHomeToolbar =
+    !android || editing || config.screens.length > 0 || layout.pages.length > 1
+
   const rows = page
     ? pageRows(
-        page.modules.filter((id) => homeModule(id) !== undefined),
+        page.modules.filter(
+          (id) => homeModule(id) !== undefined && !(hideEmptyRecent && id === 'recent'),
+        ),
         layout.spans,
       )
     : []
@@ -237,7 +247,9 @@ export const Home = ({
   }
 
   return (
-    <div className={`home-shell${editing ? ' is-editing' : ''}`}>
+    <div
+      className={`home-shell${android ? ' home-shell-android' : ''}${editing ? ' is-editing' : ''}`}
+    >
       <AppHeader active="home" subtitle={t('可自定义的阅读首页')} onNavigate={onNavigate}>
         <button
           type="button"
@@ -248,6 +260,21 @@ export const Home = ({
         >
           <SettingsIcon />
         </button>
+        {android && (
+          <HeaderMenu
+            label={t('更多操作')}
+            items={[
+              {
+                label: t(editing ? '退出编辑' : '编辑布局'),
+                icon: <LayoutIcon width={17} height={17} />,
+                onSelect: () => {
+                  setEditing(!editing)
+                  setSelected(null)
+                },
+              },
+            ]}
+          />
+        )}
         <button type="button" className="primary-button" onClick={onImport}>
           <PlusIcon width={17} height={17} />
           {t('导入')}
@@ -255,52 +282,56 @@ export const Home = ({
       </AppHeader>
 
       <div className="home-content">
-        <div className="home-toolbar">
-          {config.screens.length > 0 && (
-            <label className="home-screen-picker">
-              <HomeIcon width={16} height={16} />
-              <select
-                value={screenId}
-                aria-label={t('选择屏')}
-                onChange={(event) => onScreenChange(event.target.value)}
-              >
-                <option value="home">{t('书房')}</option>
-                {config.screens.map((screen) => (
-                  <option key={screen.id} value={screen.id}>
-                    {screen.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {(layout.pages.length > 1 || editing) && (
-            <div className="home-page-tabs" role="tablist" aria-label={t('书房页面')}>
-              {layout.pages.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={index === pageIndex}
-                  className="home-page-tab"
-                  onClick={() => setPageIndex(index)}
+        {showHomeToolbar && (
+          <div className="home-toolbar">
+            {config.screens.length > 0 && (
+              <label className="home-screen-picker">
+                <HomeIcon width={16} height={16} />
+                <select
+                  value={screenId}
+                  aria-label={t('选择屏')}
+                  onChange={(event) => onScreenChange(event.target.value)}
                 >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-          )}
-          <button
-            type="button"
-            className={`ghost-button home-edit-toggle${editing ? ' is-active' : ''}`}
-            onClick={() => {
-              setEditing((value) => !value)
-              setSelected(null)
-            }}
-          >
-            <LayoutIcon width={17} height={17} />
-            {editing ? t('退出编辑') : t('编辑布局')}
-          </button>
-        </div>
+                  <option value="home">{t('书房')}</option>
+                  {config.screens.map((screen) => (
+                    <option key={screen.id} value={screen.id}>
+                      {screen.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {(layout.pages.length > 1 || editing) && (
+              <div className="home-page-tabs" role="tablist" aria-label={t('书房页面')}>
+                {layout.pages.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === pageIndex}
+                    className="home-page-tab"
+                    onClick={() => setPageIndex(index)}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {(!android || editing) && (
+              <button
+                type="button"
+                className={`ghost-button home-edit-toggle${editing ? ' is-active' : ''}`}
+                onClick={() => {
+                  setEditing((value) => !value)
+                  setSelected(null)
+                }}
+              >
+                <LayoutIcon width={17} height={17} />
+                {editing ? t('退出编辑') : t('编辑布局')}
+              </button>
+            )}
+          </div>
+        )}
 
         {error && <div className="error-banner">{error}</div>}
         {notice && (

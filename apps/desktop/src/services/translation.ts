@@ -197,7 +197,9 @@ export async function resolveTranslationEngine(
       ok: false,
       code: 'engine_unavailable',
       message: translate(
-        '尚未配置 AI 服务：请在设置 → AI 服务中添加云端服务商，或接入本地 Ollama / LM Studio',
+        isDesktopShell()
+          ? '尚未配置 AI 服务：请在设置 → AI 服务中添加云端服务商，或接入本地 Ollama / LM Studio'
+          : '在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。',
       ),
     }
   }
@@ -214,7 +216,11 @@ export async function resolveTranslationEngine(
     return {
       ok: false,
       code: 'engine_unavailable',
-      message: translate('AI 服务尚未填写 API Key；本地模型可在服务商里勾选「无需 Key」'),
+      message: translate(
+        isDesktopShell()
+          ? 'AI 服务尚未填写 API Key；本地模型可在服务商里勾选「无需 Key」'
+          : '在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。',
+      ),
     }
   }
 

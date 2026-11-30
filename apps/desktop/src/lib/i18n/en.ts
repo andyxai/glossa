@@ -749,6 +749,8 @@ export const en: Record<string, string> = {
   无法读取选中的文件: 'Could not read the selected file',
   无法打开文件选择器: 'Could not open the file picker',
   没有可导入的文件: 'No files to import',
+  首页: 'Home',
+  筛选: 'Filters',
   书房: 'Study',
   书库: 'Library',
   学习: 'Learning',

@@ -299,9 +299,71 @@
   height: 17px;
 }
 
-.annotation-external-app {
+.annotation-toolbar-compact {
+  width: min(440px, calc(100vw - 16px));
+}
+
+.annotation-toolbar-compact .annotation-row-actions {
+  padding-top: 0;
+  border-top: none;
+}
+
+.annotation-primary-actions {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 4px;
+}
+
+.annotation-toolbar-compact .annotation-primary-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 44px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 2px;
+  font-size: var(--text-xs);
+  line-height: 1.15;
+  text-align: center;
   white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.annotation-toolbar-compact .annotation-close {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+.annotation-toolbar-compact .annotation-apply,
+.annotation-toolbar-compact .annotation-action,
+.annotation-toolbar-compact .annotation-icon-button,
+.annotation-toolbar-compact .annotation-close {
+  min-height: 44px;
+}
+
+.annotation-toolbar-compact .annotation-icon-button,
+.annotation-toolbar-compact .annotation-close {
+  min-width: 44px;
+}
+
+.annotation-toolbar-compact .annotation-action {
+  padding-inline: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.annotation-toolbar-compact .annotation-styles {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.annotation-toolbar-compact .annotation-actions .annotation-reading-action {
+  gap: 4px;
+}
+
+.annotation-toolbar-compact .annotation-reading-action svg {
+  flex: none;
 }
 
 html[data-layout='phone'] .annotation-actions {

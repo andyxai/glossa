@@ -5,7 +5,6 @@ import {
   ArrowRight,
   BookA,
   BookOpen,
-  BookOpenText,
   Bookmark,
   BookmarkPlus,
   BrainCircuit,
@@ -57,7 +56,6 @@ const icon = (Glyph: LucideIcon) => (props: IconProps) => (
 )
 
 export const BookIcon = icon(BookOpen)
-export const BrandIcon = icon(BookOpenText)
 export const PlusIcon = icon(Plus)
 export const HomeIcon = icon(House)
 export const LayoutIcon = icon(PanelsTopLeft)

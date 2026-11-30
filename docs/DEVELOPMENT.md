@@ -136,6 +136,16 @@ node scripts/build-windows-cross.mjs \
 
 输出目录包含未签名的 NSIS 安装程序、安装包 SHA-256 和解包后各运行库的校验记录。在装有 WebView2 与 x64 Visual C++ v14 运行库的 Windows 11 上验证安装、覆盖升级及阅读功能。 [LLVM-MinGW 下载](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261117) · [ONNX Runtime NuGet 下载](https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.31.0/microsoft.ml.onnxruntime.1.31.0.nupkg) · [WebView2 分发](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) · [Visual C++ 运行库](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 
+### 应用图标
+
+应用内标识和桌面图标共用 [Glossa 图标源文件](../apps/desktop/public/glossa-icon.svg)。调整图案时同步更新 [Android 自适应前景](../apps/desktop/src-tauri/app-icon-foreground.svg)。从仓库根目录重新生成各端资源。
+
+```bash
+npm run tauri -w @glossa/desktop -- icon src-tauri/app-icon.json --output "$PWD/apps/desktop/src-tauri/icons"
+```
+
+Android 初始化与打包会把已入库的图标资源同步到生成工程。macOS 打包使用同次生成的 `icon.icns`。
+
 ### Android AAB
 
 安装 Android SDK、NDK、与生成工程兼容的 JDK，以及 Rust 交叉编译目标。在项目根运行 Android 初始化和打包命令。已有初始化工程可直接打包。界面文案和格式配置随同一 AAB 打包，应用内切换语言可离线完成。

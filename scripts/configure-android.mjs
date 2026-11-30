@@ -56,9 +56,11 @@ export function configureAndroidManifest(source) {
       'android:fullBackupContent="false"',
       `android:dataExtractionRules="@xml/${BACKUP_RULES}"`,
       'android:supportsRtl="true"',
+      'android:icon="@mipmap/ic_launcher"',
+      'android:roundIcon="@mipmap/ic_launcher"',
     ]
     const original = tag.replace(
-      /\s+android:(?:allowBackup|fullBackupContent|dataExtractionRules|supportsRtl)\s*=\s*(?:"[^"]*"|'[^']*')/g,
+      /\s+android:(?:allowBackup|fullBackupContent|dataExtractionRules|supportsRtl|icon|roundIcon)\s*=\s*(?:"[^"]*"|'[^']*')/g,
       '',
     )
     return original.replace(
@@ -142,6 +144,10 @@ export function configureAndroidGradle(source, minSdkVersion) {
   )
 }
 
+export function syncAndroidIcons(tauri, resources) {
+  fs.cpSync(path.join(tauri, 'icons/android'), resources, { recursive: true })
+}
+
 function updateGeneratedProject() {
   const tauri = path.resolve(import.meta.dirname, '../apps/desktop/src-tauri')
   const app = path.join(tauri, 'gen/android/app')
@@ -171,6 +177,7 @@ function updateGeneratedProject() {
   if (manifestResult !== manifestSource) fs.writeFileSync(manifest, manifestResult)
   if (gradleResult !== gradleSource) fs.writeFileSync(gradle, gradleResult)
   fs.cpSync(path.join(tauri, 'android-launcher'), path.join(app, 'src/main'), { recursive: true })
+  syncAndroidIcons(tauri, path.join(app, 'src/main/res'))
 }
 
 if (import.meta.main) updateGeneratedProject()

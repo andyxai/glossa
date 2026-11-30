@@ -26,6 +26,7 @@ import {
   QuizIcon,
   QuoteIcon,
 } from './icons'
+import { MoreIcon } from './library-icons'
 import './annotation-toolbar.css'
 
 export interface AnnotationDraft {
@@ -56,7 +57,6 @@ interface Props {
   separateFromSystemSelection?: boolean
   onSearchWeb?(): void
   onAskExternal?(): void
-  showAskExternal?: boolean
   onLookupExternal?(): void
   onSavePassage?(): void
   onReadAloud?(): void
@@ -95,7 +95,6 @@ export const AnnotationToolbar = ({
   separateFromSystemSelection = false,
   onSearchWeb,
   onAskExternal,
-  showAskExternal = false,
   onLookupExternal,
   onSavePassage,
   onReadAloud,
@@ -106,12 +105,14 @@ export const AnnotationToolbar = ({
   const [color, setColor] = useState<AnnotationColor>('yellow')
   const [noteOpen, setNoteOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const compact = separateFromSystemSelection
+  const primaryActions = compact
+    ? ['action.translate', 'action.ask'].flatMap((id) =>
+        actions.filter((action) => action.id === id),
+      )
+    : []
   const hasMore =
-    onSearchWeb ||
-    (!showAskExternal && onAskExternal) ||
-    onLookupExternal ||
-    onSavePassage ||
-    onReadAloud
+    compact || onSearchWeb || onAskExternal || onLookupExternal || onSavePassage || onReadAloud
   const [note, setNote] = useState('')
   const [noteError, setNoteError] = useState(false)
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null)
@@ -214,10 +215,164 @@ export const AnnotationToolbar = ({
     setNoteOpen((open) => !open)
   }
 
+  const renderAction = (action: SelectionActionView, labelled = false) => {
+    const Icon = ACTION_ICONS[action.id]
+    const label = t(action.label)
+    const title = t(action.title ?? action.label)
+    const remember = action.id === 'action.remember'
+    const hint =
+      action.id === 'action.quiz'
+        ? t('用选中原文出题，检查读懂了多少。')
+        : action.id === 'action.explain'
+          ? t('用自己的话讲选区对应的概念，找出遗漏。')
+          : remember
+            ? t('把选中原文对应的本书概念加入回顾。')
+            : undefined
+    if (Icon) {
+      return (
+        <FeatureHint
+          as="button"
+          message={hint}
+          key={action.id}
+          type="button"
+          className={
+            labelled ? 'annotation-action annotation-reading-action' : 'annotation-icon-button'
+          }
+          onClick={action.onRun}
+          disabled={busy || action.disabled || (remember && learningFeedback?.pending)}
+          aria-disabled={action.disabled || undefined}
+          aria-label={label}
+          title={hint ? undefined : title}
+        >
+          <Icon width={17} height={17} />
+          {labelled && label}
+        </FeatureHint>
+      )
+    }
+    return (
+      <button
+        key={action.id}
+        type="button"
+        className="annotation-action"
+        onClick={action.onRun}
+        disabled={busy || action.disabled}
+        aria-disabled={action.disabled || undefined}
+        title={title}
+      >
+        {label}
+      </button>
+    )
+  }
+
+  const markAction = (
+    <button
+      type="button"
+      className="annotation-apply"
+      onClick={createMark}
+      disabled={busy}
+      title={t('用当前样式和颜色标记选中文字')}
+    >
+      <HighlighterIcon width={15} height={15} />
+      {t('标记')}
+    </button>
+  )
+
+  const markOptions = (
+    <div className="annotation-row">
+      <div className="annotation-styles" role="group" aria-label={t('标注样式')}>
+        {ANNOTATION_STYLES.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className="annotation-style"
+            aria-pressed={style === option.value}
+            onClick={() => setStyle(option.value)}
+          >
+            {t(option.label)}
+          </button>
+        ))}
+      </div>
+
+      <span className="annotation-separator" aria-hidden="true" />
+
+      <div className="annotation-colors" role="group" aria-label={t('标注颜色')}>
+        {ANNOTATION_COLORS.map((option, index) => (
+          <button
+            key={option.value}
+            ref={index === 0 ? firstColorRef : undefined}
+            type="button"
+            className="annotation-color"
+            aria-label={t(option.label)}
+            title={t(option.label)}
+            aria-pressed={color === option.value}
+            onClick={() => setColor(option.value)}
+          >
+            <span className="annotation-color-dot" style={{ background: option.css }}>
+              {color === option.value && <CheckIcon width={12} height={12} strokeWidth={2.6} />}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+
+  const secondaryActions = (
+    <div className="annotation-actions" role="group" aria-label={t('选中文字动作')}>
+      <button
+        type="button"
+        className={
+          compact ? 'annotation-action annotation-reading-action' : 'annotation-icon-button'
+        }
+        onClick={toggleNote}
+        disabled={busy}
+        aria-expanded={noteOpen}
+        aria-label={t('批注')}
+        title={t('为选中文字写批注')}
+      >
+        <NotesIcon width={17} height={17} />
+        {compact && t('批注')}
+      </button>
+      {excerptable && (
+        <FeatureHint
+          as="button"
+          message={t('保存选中的文字，方便你以后回看。')}
+          type="button"
+          className={
+            compact ? 'annotation-action annotation-reading-action' : 'annotation-icon-button'
+          }
+          onClick={createExcerpt}
+          disabled={busy}
+          aria-label={t('摘录')}
+        >
+          <QuoteIcon width={17} height={17} />
+          {compact && t('摘录')}
+        </FeatureHint>
+      )}
+      {copyable && (
+        <button
+          type="button"
+          className={
+            compact ? 'annotation-action annotation-reading-action' : 'annotation-icon-button'
+          }
+          onClick={copyQuote}
+          disabled={busy}
+          aria-label={t('复制')}
+          title={t('复制选中文字')}
+        >
+          <CopyIcon width={17} height={17} />
+          {compact && t('复制')}
+        </button>
+      )}
+      {actions
+        .filter((action) => !primaryActions.includes(action))
+        .map((action) => renderAction(action, compact))}
+    </div>
+  )
+
   return (
     <div
       ref={toolbarRef}
-      className="annotation-toolbar"
+      className={compact ? 'annotation-toolbar annotation-toolbar-compact' : 'annotation-toolbar'}
       role="toolbar"
       aria-label={t('标注工具条')}
       style={{
@@ -227,42 +382,7 @@ export const AnnotationToolbar = ({
       }}
       onPointerDown={keepSelection}
     >
-      <div className="annotation-row">
-        <div className="annotation-styles" role="group" aria-label={t('标注样式')}>
-          {ANNOTATION_STYLES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className="annotation-style"
-              aria-pressed={style === option.value}
-              onClick={() => setStyle(option.value)}
-            >
-              {t(option.label)}
-            </button>
-          ))}
-        </div>
-
-        <span className="annotation-separator" aria-hidden="true" />
-
-        <div className="annotation-colors" role="group" aria-label={t('标注颜色')}>
-          {ANNOTATION_COLORS.map((option, index) => (
-            <button
-              key={option.value}
-              ref={index === 0 ? firstColorRef : undefined}
-              type="button"
-              className="annotation-color"
-              aria-label={t(option.label)}
-              title={t(option.label)}
-              aria-pressed={color === option.value}
-              onClick={() => setColor(option.value)}
-            >
-              <span className="annotation-color-dot" style={{ background: option.css }}>
-                {color === option.value && <CheckIcon width={12} height={12} strokeWidth={2.6} />}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
+      {(!compact || moreOpen) && markOptions}
 
       {noteOpen && (
         <div className="annotation-note">
@@ -312,123 +432,29 @@ export const AnnotationToolbar = ({
       )}
 
       <div className="annotation-row annotation-row-actions">
-        <button
-          type="button"
-          className="annotation-apply"
-          onClick={createMark}
-          disabled={busy}
-          title={t('用当前样式和颜色标记选中文字')}
-        >
-          <HighlighterIcon width={15} height={15} />
-          {t('标记')}
-        </button>
-
-        <span className="annotation-separator" aria-hidden="true" />
-
-        <div className="annotation-actions" role="group" aria-label={t('选中文字动作')}>
-          <button
-            type="button"
-            className="annotation-icon-button"
-            onClick={toggleNote}
-            disabled={busy}
-            aria-expanded={noteOpen}
-            aria-label={t('批注')}
-            title={t('为选中文字写批注')}
-          >
-            <NotesIcon width={17} height={17} />
-          </button>
-          {excerptable && (
-            <FeatureHint
-              as="button"
-              message={t('保存选中的文字，方便你以后回看。')}
-              type="button"
-              className="annotation-icon-button"
-              onClick={createExcerpt}
-              disabled={busy}
-              aria-label={t('摘录')}
-            >
-              <QuoteIcon width={17} height={17} />
-            </FeatureHint>
-          )}
-          {copyable && (
-            <button
-              type="button"
-              className="annotation-icon-button"
-              onClick={copyQuote}
-              disabled={busy}
-              aria-label={t('复制')}
-              title={t('复制选中文字')}
-            >
-              <CopyIcon width={17} height={17} />
-            </button>
-          )}
-          {actions.map((action) => {
-            const Icon = ACTION_ICONS[action.id]
-            const label = t(action.label)
-            const title = t(action.title ?? action.label)
-            const remember = action.id === 'action.remember'
-            const hint =
-              action.id === 'action.quiz'
-                ? t('用选中原文出题，检查读懂了多少。')
-                : action.id === 'action.explain'
-                  ? t('用自己的话讲选区对应的概念，找出遗漏。')
-                  : remember
-                    ? t('把选中原文对应的本书概念加入回顾。')
-                    : undefined
-            if (Icon) {
-              return (
-                <FeatureHint
-                  as="button"
-                  message={hint}
-                  key={action.id}
-                  type="button"
-                  className="annotation-icon-button"
-                  onClick={action.onRun}
-                  disabled={busy || action.disabled || (remember && learningFeedback?.pending)}
-                  aria-disabled={action.disabled || undefined}
-                  aria-label={label}
-                  title={hint ? undefined : title}
-                >
-                  <Icon width={17} height={17} />
-                </FeatureHint>
-              )
-            }
-            return (
-              <button
-                key={action.id}
-                type="button"
-                className="annotation-action"
-                onClick={action.onRun}
-                disabled={busy || action.disabled}
-                aria-disabled={action.disabled || undefined}
-                title={title}
-              >
-                {label}
-              </button>
-            )
-          })}
-        </div>
-
-        {showAskExternal && onAskExternal && (
-          <button
-            type="button"
-            className="annotation-action is-primary annotation-external-app"
-            onClick={onAskExternal}
-            disabled={busy}
-          >
-            {t('去其他 App 提问')}
-          </button>
+        {compact ? (
+          <div className="annotation-primary-actions">
+            {markAction}
+            {primaryActions.map((action) => renderAction(action, true))}
+          </div>
+        ) : (
+          <>
+            {markAction}
+            <span className="annotation-separator" aria-hidden="true" />
+            {secondaryActions}
+          </>
         )}
 
         {hasMore && (
           <button
             type="button"
-            className="annotation-action"
+            className={compact ? 'annotation-icon-button' : 'annotation-action'}
+            aria-label={compact ? t('更多操作') : undefined}
             aria-expanded={moreOpen}
             disabled={busy}
             onClick={() => setMoreOpen((open) => !open)}
           >
-            {t('更多操作')}
+            {compact ? <MoreIcon width={17} height={17} /> : t('更多操作')}
           </button>
         )}
 
@@ -469,7 +495,8 @@ export const AnnotationToolbar = ({
         </div>
       )}
       {moreOpen && hasMore && (
-        <div className="annotation-row">
+        <div className="annotation-row annotation-more-actions">
+          {compact && secondaryActions}
           {onReadAloud && (
             <button
               type="button"
@@ -500,7 +527,7 @@ export const AnnotationToolbar = ({
               {t('网页搜索')}
             </button>
           )}
-          {!showAskExternal && onAskExternal && (
+          {onAskExternal && (
             <button
               type="button"
               className="annotation-action"

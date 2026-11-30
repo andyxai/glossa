@@ -3694,7 +3694,6 @@ export const Reader = ({
             copyable={selection.selectionKind !== 'region'}
             excerptable={selection.selectionKind !== 'region'}
             separateFromSystemSelection={android && selection.selectionKind !== 'region'}
-            showAskExternal={android}
             onCreate={createFromSelection}
             onCopy={copySelection}
             onReadAloud={

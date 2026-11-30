@@ -1,6 +1,8 @@
+import { useId, useState } from 'react'
+import { isAndroidShell } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 import { GridIcon } from './library-icons'
-import { ListIcon } from './icons'
+import { ChevronDownIcon, ListIcon } from './icons'
 import type { BookShelfFlag } from '../lib/types'
 
 export type LibraryView = 'grid' | 'list'
@@ -70,9 +72,19 @@ export const LibraryToolbar = ({
 }: Props) => {
   const { t, formattingLocale } = useI18n()
   const numbers = new Intl.NumberFormat(formattingLocale)
+  const android = isAndroidShell()
+  const filterId = useId()
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const activeFilters = [
+    status !== 'all',
+    format !== 'all',
+    favoriteOnly,
+    readLaterOnly,
+    author !== null,
+  ].filter(Boolean).length
 
-  return (
-    <div className="library-toolbar">
+  const filters = (
+    <>
       <div className="toolbar-group" role="group" aria-label={t('按阅读状态筛选')}>
         {STATUS_OPTIONS.map((option) => (
           <button
@@ -136,7 +148,28 @@ export const LibraryToolbar = ({
           </button>
         ))}
       </div>
+    </>
+  )
 
+  return (
+    <div className={android ? 'library-toolbar library-toolbar-android' : 'library-toolbar'}>
+      {android ? (
+        <button
+          type="button"
+          className="ghost-button library-filter-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls={filterId}
+          onClick={() => setFiltersOpen(!filtersOpen)}
+        >
+          {t('筛选')}
+          {activeFilters > 0 && (
+            <span className="library-filter-count">{numbers.format(activeFilters)}</span>
+          )}
+          <ChevronDownIcon width={16} height={16} />
+        </button>
+      ) : (
+        filters
+      )}
       <label className="toolbar-sort">
         <span>{t('排序')}</span>
         <select
@@ -174,6 +207,11 @@ export const LibraryToolbar = ({
           <ListIcon />
         </button>
       </div>
+      {android && (
+        <div id={filterId} className="library-filter-options" hidden={!filtersOpen}>
+          {filters}
+        </div>
+      )}
     </div>
   )
 }

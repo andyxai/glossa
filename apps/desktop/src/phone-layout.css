@@ -158,3 +158,121 @@ html[data-layout='phone'] .bookmarks-panel {
     display: none;
   }
 }
+
+@media (max-width: 760px) {
+  .app-header-android .app-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: calc(6px + var(--safe-top)) calc(12px + var(--safe-right)) 6px
+      calc(12px + var(--safe-left));
+  }
+
+  .app-header-android .app-brand {
+    gap: 6px;
+  }
+
+  .app-header-android .app-brand .brand-mark {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .app-header-android .app-brand h1 {
+    font-size: var(--text-lg);
+  }
+
+  .app-header-android .app-brand p,
+  .app-header-android .header-divider {
+    display: none;
+  }
+
+  .app-header-android .app-header-actions {
+    gap: 2px;
+  }
+
+  .app-header-android .app-header-actions .icon-button,
+  .app-header-android .app-header-actions .primary-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-header-android .app-nav {
+    grid-column: 1 / -1;
+  }
+
+  .app-header-android .app-nav-item {
+    gap: 4px;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 4px;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .app-header-android .app-nav-item svg {
+    flex: none;
+  }
+
+  .home-shell-android .home-empty {
+    min-height: 0;
+    padding-block: 8px;
+  }
+}
+
+@media (max-width: 390px) {
+  .app-header-android .app-nav-item {
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--text-xs);
+    text-align: center;
+  }
+
+  .app-header-android .app-header-import {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .app-header-android .app-header-import span {
+    display: none;
+  }
+
+  .library-toolbar-android {
+    gap: 6px;
+  }
+
+  .library-toolbar-android > .toolbar-sort,
+  .library-toolbar-android .library-filter-toggle {
+    padding-inline: 6px;
+  }
+
+  .library-toolbar-android > .toolbar-sort {
+    margin-left: 0;
+    margin-inline-start: auto;
+  }
+
+  .library-toolbar-android > .toolbar-sort > span {
+    display: none;
+  }
+}
+
+.library-toolbar-android .library-filter-toggle {
+  min-height: 44px;
+}
+
+.library-filter-count {
+  min-width: 20px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  text-align: center;
+}
+
+.library-filter-options:not([hidden]) {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
