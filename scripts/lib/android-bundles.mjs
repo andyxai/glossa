@@ -28,6 +28,9 @@ export function parseAndroidManifest(xml) {
 
 export function expectedAndroidVersion(config, explicit) {
   const code = explicit ?? config.bundle?.android?.versionCode
+  if (typeof code === 'string' && !/^[1-9]\d*$/.test(code)) {
+    throw new Error('Android versionCode 必须是 1 到 2,100,000,000 的整数。')
+  }
   const [major, minor, patch] = config.version.split('.').map(Number)
   const version = code === undefined ? major * 1_000_000 + minor * 1000 + patch : Number(code)
   if (!Number.isSafeInteger(version) || version < 1 || version > 2_100_000_000) {

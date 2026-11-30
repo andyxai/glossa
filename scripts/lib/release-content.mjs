@@ -13,6 +13,34 @@ export const macArchitectures = {
   'universal-apple-darwin': ['arm64', 'x86_64'],
 }
 
+export const appVersionPattern = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/
+
+export function releaseVersionOf(version, releaseId) {
+  if (!appVersionPattern.test(version)) throw new Error('应用版本必须是 X.Y.Z')
+  if (releaseId === undefined) return version
+  if (
+    releaseId.length > 48 ||
+    !/^(?:rc\.[1-9]\d*|local\.[a-z0-9]+(?:[.-][a-z0-9]+)*)$/.test(releaseId)
+  )
+    throw new Error('--release-id 支持 rc.N 或 local.<构建标识>')
+  return `${version}-${releaseId}`
+}
+
+export function releaseArtifactName(plan, extension) {
+  const base = `glossa-v${plan.releaseVersion}-${plan.platform}`
+  const dictionaries = `dicts-${plan.dictionaries}`
+  if (plan.macos && extension === '.dmg') {
+    const architecture = plan.architectures.length === 2 ? 'universal' : plan.architectures[0]
+    return `${base}-${architecture}-${dictionaries}.dmg`
+  }
+  if (plan.android && (extension === '.apk' || extension === '.aab')) {
+    const channel = extension === '.apk' ? 'direct' : 'play'
+    const architecture = plan.architectures.length === 1 ? plan.architectures[0] : 'multi-abi'
+    return `${base}-${channel}-${architecture}-vc${plan.versionCode}-${dictionaries}${extension}`
+  }
+  return null
+}
+
 const dictionaries = {
   all: ['cedict.sqlite3', 'wordnet.sqlite3'],
   en: ['wordnet.sqlite3'],

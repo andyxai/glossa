@@ -29,6 +29,9 @@ test('Android release checks the manifest and Tauri version code', () => {
   )
   assert.equal(expectedAndroidVersion({ version: '1.4.2' }, '43'), 43)
   assert.throws(() => expectedAndroidVersion({ version: '1.4.2' }, '-1'), /versionCode/)
+  for (const invalid of ['1e3', '0x10', ' 1000', '2.0']) {
+    assert.throws(() => expectedAndroidVersion({ version: '1.4.2' }, invalid), /versionCode/)
+  }
 })
 
 test('a successful jarsigner status cannot pass an unsigned Android bundle', () => {

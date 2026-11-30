@@ -21,6 +21,8 @@ import {
   macArchitectures,
   macContents,
   packageResources,
+  releaseArtifactName,
+  releaseVersionOf,
   sameEntries,
 } from './lib/release-content.mjs'
 
@@ -72,6 +74,8 @@ function planRelease() {
     options: {
       help: { type: 'boolean' },
       platform: { type: 'string' },
+      'release-id': { type: 'string' },
+      'dry-run': { type: 'boolean' },
       'android-package': { type: 'string' },
       'android-version-code': { type: 'string' },
       'previous-android-version-code': { type: 'string' },
@@ -87,6 +91,8 @@ function planRelease() {
   if (flags.help) {
     console.log(`用法：npm run release -- [选项]
   --platform macos|android|windows|linux
+  --release-id rc.N|local.<构建标识>
+  --dry-run
   --macos-target aarch64-apple-darwin|x86_64-apple-darwin|universal-apple-darwin
   --android-package all|direct|play
   --android-version-code <编号> [--previous-android-version-code <编号>]
@@ -97,6 +103,9 @@ function planRelease() {
   --force`)
     return null
   }
+  const rootVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version
+  if (version !== rootVersion) throw new Error('Tauri 应用版本与根 package.json 不一致')
+  const releaseVersion = releaseVersionOf(version, flags['release-id'])
   const platform = flags.platform ?? host
   if (!Object.hasOwn(platforms, platform)) throw new Error(`不支持的平台 ${platform}`)
   const android = platform === 'android'
@@ -172,6 +181,8 @@ function planRelease() {
     android,
     macos,
     profile,
+    releaseVersion,
+    dryRun: Boolean(flags['dry-run']),
     architectures,
     dictionaries,
     expectedDictionaries,
@@ -183,7 +194,7 @@ function planRelease() {
     sizeLimit,
     skipBuild: Boolean(flags['skip-build']),
     force: Boolean(flags.force),
-    releaseDir: path.join(root, 'releases', version, ...variant),
+    releaseDir: path.join(root, 'releases', releaseVersion, ...variant),
   }
 }
 
@@ -325,12 +336,9 @@ async function packageRelease(plan, stage) {
   fs.writeFileSync(log, result.out)
   if (!result.ok) throw new Error(`构建失败（exit ${result.status}）。详见 ${relative(log)}`)
   const artifacts = []
-  const downloadName = `${product}_${version}_${plan.architectures?.join('-') ?? plan.platform}`
   for (const file of collect(plan, startedAt)) {
     const ext = path.extname(file).toLowerCase()
-    const name = plan.android
-      ? `${product}_${version}_${plan.versionCode}_${plan.architectures.length === 1 ? plan.architectures[0] : 'multi-abi'}${ext}`
-      : path.basename(file)
+    const name = releaseArtifactName(plan, ext) ?? path.basename(file)
     const dest = path.join(stage, name)
     fs.cpSync(file, dest, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true })
     const metadata = plan.android
@@ -347,7 +355,7 @@ async function packageRelease(plan, stage) {
     })
     if (plan.macos) {
       const imageSource = fs.mkdtempSync(path.join(stage, '.dmg-source-'))
-      const dmgName = `${downloadName}.dmg`
+      const dmgName = releaseArtifactName(plan, '.dmg')
       const dmg = path.join(stage, dmgName)
       try {
         fs.cpSync(dest, path.join(imageSource, name), { recursive: true, verbatimSymlinks: true })
@@ -389,6 +397,7 @@ async function packageRelease(plan, stage) {
   const manifest = {
     product,
     version,
+    releaseVersion: plan.releaseVersion,
     platform: plan.platform,
     versionCode: plan.versionCode,
     outcome: 'ok',
@@ -416,6 +425,25 @@ async function packageRelease(plan, stage) {
 async function main() {
   const plan = planRelease()
   if (!plan) return
+  if (plan.dryRun) {
+    const extensions = plan.macos ? ['.dmg'] : plan.requested
+    console.log(
+      JSON.stringify(
+        {
+          version,
+          releaseVersion: plan.releaseVersion,
+          platform: plan.platform,
+          versionCode: plan.versionCode,
+          directory: relative(plan.releaseDir),
+          downloads: extensions.map((ext) => releaseArtifactName(plan, ext)).filter(Boolean),
+          buildCommand: plan.skipBuild ? null : ['npm', ...plan.buildArgs],
+        },
+        null,
+        2,
+      ),
+    )
+    return
+  }
   const releases = path.join(root, 'releases')
   fs.mkdirSync(releases, { recursive: true })
   const lock = path.join(releases, '.packaging.lock')

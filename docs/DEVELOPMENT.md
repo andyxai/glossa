@@ -107,14 +107,16 @@ GLOSSA_BOOK_CORPUS=/path/to/books node tools/eval/knowledge/run-extraction.mjs -
 
 ### 打包交付流程
 
-从项目根执行 `npm run release -- ...`。命令调用平台构建配置，在临时目录验收产物，通过后再把整份交付移到对应版本的目录。每份交付的 `manifest.json` 记录构建参数、源码状态、架构、签名和体积构成，`SHA256SUMS` 记录可下载文件的完整 SHA-256。可选的 `--max-size-mib` 逐件限制安装包大小。校验失败保留日志和中间目录。需要重发同一规格时使用 `--force`，新包验收通过后保留上一份产物作为备份。
+从项目根执行 `npm run release -- ...`。命令调用平台构建配置，在临时目录验收产物，通过后再把整份交付移到对应版本的目录。每份交付的 `manifest.json` 记录应用版本、发布版本、构建参数、源码状态、架构、签名和体积构成，`SHA256SUMS` 记录可下载文件的完整 SHA-256。可选的 `--max-size-mib` 逐件限制安装包大小。校验失败保留日志和中间目录。可用 `--dry-run` 预览命名和归档路径。`--force` 用于重试尚未分发的同一规格，新包验收通过后保留上一份产物作为备份。文件名与版本规则见[发版规范](releases/README.md#安装包命名)。
+
+目录中的 `<发布版本>` 默认为应用版本。传入 `--release-id rc.N` 或 `--release-id local.<标识>` 时，目录带同样的后缀。
 
 | 交付 | 参数 | 目录 |
 |---|---|---|
-| macOS | `--platform macos` 默认按本机架构，`--macos-target` 可指定 `aarch64-apple-darwin`、`x86_64-apple-darwin` 或 `universal-apple-darwin` | `releases/<版本>/macos/<架构>/dicts-<选项>/` |
-| Android 直接分发 | `--platform android --android-package direct --android-version-code <编号>` 默认 ARM64，可用 `--android-target` 指定单一架构 | `releases/<版本>/android/<编号>/direct-<ABI>/dicts-<选项>/` |
-| Android Play | `--platform android --android-package play --android-version-code <编号>` 生成一个包含各 ABI 的 AAB | `releases/<版本>/android/<编号>/play/dicts-<选项>/` |
-| Android 兼容旧命令 | `--platform android --android-version-code <编号>` 同时交付 APK 和 AAB | `releases/<版本>/android/<编号>/all/dicts-<选项>/` |
+| macOS | `--platform macos` 默认按本机架构，`--macos-target` 可指定 `aarch64-apple-darwin`、`x86_64-apple-darwin` 或 `universal-apple-darwin` | `releases/<发布版本>/macos/<架构>/dicts-<选项>/` |
+| Android 直接分发 | `--platform android --android-package direct --android-version-code <编号>` 默认 ARM64，可用 `--android-target` 指定单一架构 | `releases/<发布版本>/android/<编号>/direct-<ABI>/dicts-<选项>/` |
+| Android Play | `--platform android --android-package play --android-version-code <编号>` 生成一个包含各 ABI 的 AAB | `releases/<发布版本>/android/<编号>/play/dicts-<选项>/` |
+| Android 兼容旧命令 | `--platform android --android-version-code <编号>` 同时交付 APK 和 AAB | `releases/<发布版本>/android/<编号>/all/dicts-<选项>/` |
 
 macOS 的发布入口先校验已签名的 `.app`，再用 `hdiutil` 生成压缩 DMG，Finder 无需参与。开发机可用临时签名。对外分发仍需由版本负责人完成 Developer ID 签名和 Apple 公证。Android 会核对包名、版本、架构、证书和 16 KB 对齐。已生成的产物可用 `--skip-build --bundle-source <产物目录>` 重新验收，新清单把源码来源标为未知。
 

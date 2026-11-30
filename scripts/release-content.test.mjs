@@ -4,6 +4,8 @@ import {
   androidContents,
   dictionaryFiles,
   packageResources,
+  releaseArtifactName,
+  releaseVersionOf,
   sameEntries,
 } from './lib/release-content.mjs'
 
@@ -35,4 +37,41 @@ test('Android inventory groups compressed bytes and reports every packaged ABI',
   })
   assert.equal(sameEntries(info.architectures, ['arm64-v8a']), false)
   assert.equal(sameEntries(info.architectures, ['x86', 'arm64-v8a']), true)
+})
+
+test('release identities keep the numeric app version separate from candidate and local builds', () => {
+  assert.equal(releaseVersionOf('0.1.0'), '0.1.0')
+  assert.equal(releaseVersionOf('0.1.0', 'rc.2'), '0.1.0-rc.2')
+  assert.equal(releaseVersionOf('0.1.0', 'local.20261130.icons'), '0.1.0-local.20261130.icons')
+  assert.throws(() => releaseVersionOf('0.1.0-rc.2'), /X.Y.Z/)
+  for (const invalid of ['rc.0', 'Rc.1', 'local. test', 'local../escape', 'local.foo/bar', '']) {
+    assert.throws(() => releaseVersionOf('0.1.0', invalid), /--release-id/)
+  }
+})
+
+test('attachment names identify platform, architecture, words bundled and Android versionCode', () => {
+  const mac = {
+    releaseVersion: '0.1.0',
+    platform: 'macos',
+    macos: true,
+    dictionaries: 'all',
+    architectures: ['arm64', 'x86_64'],
+  }
+  assert.equal(releaseArtifactName(mac, '.dmg'), 'glossa-v0.1.0-macos-universal-dicts-all.dmg')
+  assert.equal(releaseArtifactName(mac, '.app'), null)
+  const android = {
+    releaseVersion: '0.1.0-rc.1',
+    platform: 'android',
+    android: true,
+    dictionaries: 'none',
+    versionCode: 1061,
+  }
+  assert.equal(
+    releaseArtifactName({ ...android, architectures: ['arm64-v8a'] }, '.apk'),
+    'glossa-v0.1.0-rc.1-android-direct-arm64-v8a-vc1061-dicts-none.apk',
+  )
+  assert.equal(
+    releaseArtifactName({ ...android, architectures: ['arm64-v8a', 'x86_64'] }, '.aab'),
+    'glossa-v0.1.0-rc.1-android-play-multi-abi-vc1061-dicts-none.aab',
+  )
 })
