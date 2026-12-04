@@ -8,6 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ تنزيل Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#لماذا-تبعت-أليس-الأرنب-الأبيض">شاهد Glossa أثناء الاستخدام</a>
   &nbsp; · &nbsp; <a href="#إعداد-الذكاء-الاصطناعي">إعداد الذكاء الاصطناعي</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">الشيفرة المصدرية</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <strong lang="ar" dir="rtl">العربية</strong> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>

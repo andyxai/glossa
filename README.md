@@ -8,6 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Download Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#why-does-alice-follow-the-white-rabbit">See Glossa in action</a>
   &nbsp; · &nbsp; <a href="#set-up-ai">Set up AI</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">Source code</a>
 </p>
 <p align="center" dir="ltr">
   <strong lang="en">English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
