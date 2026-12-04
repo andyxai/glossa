@@ -8,8 +8,8 @@
   &nbsp; · &nbsp; <a href="#الميزات-حسب-المنصة">الميزات</a>
   &nbsp; · &nbsp; <a href="#البنية">البنية</a>
 </p>
-<p align="center" dir="rtl">
-  <a href="README.md">الإنجليزية</a> · <a href="README.zh-CN.md">الصينية المبسطة</a> · <a href="README.zh-TW.md">الصينية التقليدية</a> · <a href="README.ja.md">اليابانية</a> · <a href="README.ko.md">الكورية</a> · <strong>العربية</strong> · <a href="README.es.md">الإسبانية</a> · <a href="README.pt-BR.md">البرتغالية البرازيلية</a>
+<p align="center" dir="ltr">
+  <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <strong lang="ar" dir="rtl">العربية</strong> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
 <div dir="rtl">

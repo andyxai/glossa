@@ -8,8 +8,8 @@
   &nbsp; · &nbsp; <a href="#各平台功能">功能</a>
   &nbsp; · &nbsp; <a href="#功能架構">架構</a>
 </p>
-<p align="center">
-  <a href="README.md">英語</a> · <a href="README.zh-CN.md">簡體中文</a> · <strong>繁體中文</strong> · <a href="README.ja.md">日語</a> · <a href="README.ko.md">韓語</a> · <a href="README.ar.md">阿拉伯語</a> · <a href="README.es.md">西班牙語</a> · <a href="README.pt-BR.md">巴西葡萄牙語</a>
+<p align="center" dir="ltr">
+  <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <strong lang="zh-TW">繁體中文</strong> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
 Glossa 支援匯入自己的電子書、離線閱讀，以及儲存標記和筆記。遇到難懂的段落時，可以選取文字查詞或翻譯，也可以針對書籍提問並點選引文核對原文。桌面版還能將章節整理成知識筆記與練習，使用 FSRS 安排間隔複習。

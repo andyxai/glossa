@@ -8,8 +8,8 @@
   &nbsp; · &nbsp; <a href="#recursos-por-plataforma">Recursos</a>
   &nbsp; · &nbsp; <a href="#arquitetura">Arquitetura</a>
 </p>
-<p align="center">
-  <a href="README.md">Inglês</a> · <a href="README.zh-CN.md">Chinês simplificado</a> · <a href="README.zh-TW.md">Chinês tradicional</a> · <a href="README.ja.md">Japonês</a> · <a href="README.ko.md">Coreano</a> · <a href="README.ar.md">Árabe</a> · <a href="README.es.md">Espanhol</a> · <strong>Português do Brasil</strong>
+<p align="center" dir="ltr">
+  <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <strong lang="pt-BR">Português do Brasil</strong>
 </p>
 
 Importe seus livros, leia off-line e guarde destaques e notas. Você pode selecionar um trecho para consultar o dicionário ou traduzir, fazer perguntas sobre o livro e abrir as citações da resposta para conferir o texto original. No computador, organize capítulos em notas, gere exercícios e faça revisões espaçadas com o FSRS.

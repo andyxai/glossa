@@ -8,8 +8,8 @@
   &nbsp; · &nbsp; <a href="#플랫폼별-기능">기능</a>
   &nbsp; · &nbsp; <a href="#구성">구성</a>
 </p>
-<p align="center">
-  <a href="README.md">영어</a> · <a href="README.zh-CN.md">중국어 간체</a> · <a href="README.zh-TW.md">중국어 번체</a> · <a href="README.ja.md">일본어</a> · <strong>한국어</strong> · <a href="README.ar.md">아랍어</a> · <a href="README.es.md">스페인어</a> · <a href="README.pt-BR.md">브라질 포르투갈어</a>
+<p align="center" dir="ltr">
+  <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <strong lang="ko">한국어</strong> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
 Glossa에서 전자책을 가져와 오프라인으로 읽고 하이라이트와 메모를 저장할 수 있습니다. 어려운 구절을 선택해 단어를 찾거나 번역하고, 책에 대해 질문한 뒤 인용을 눌러 원문을 확인할 수 있습니다. 데스크톱에서는 장별 내용을 학습 노트와 연습 문제로 정리하고 FSRS로 간격을 두고 복습할 수 있습니다.

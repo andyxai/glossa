@@ -8,8 +8,8 @@
   &nbsp; · &nbsp; <a href="#funciones-por-plataforma">Funciones</a>
   &nbsp; · &nbsp; <a href="#arquitectura">Arquitectura</a>
 </p>
-<p align="center">
-  <a href="README.md">Inglés</a> · <a href="README.zh-CN.md">Chino simplificado</a> · <a href="README.zh-TW.md">Chino tradicional</a> · <a href="README.ja.md">Japonés</a> · <a href="README.ko.md">Coreano</a> · <a href="README.ar.md">Árabe</a> · <strong>Español</strong> · <a href="README.pt-BR.md">Portugués de Brasil</a>
+<p align="center" dir="ltr">
+  <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <strong lang="es">Español</strong> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
 Importa tus libros, lee sin conexión y guarda subrayados y notas. Puedes seleccionar un pasaje para consultarlo en el diccionario o traducirlo, preguntar sobre el libro y abrir las citas de una respuesta para comprobar el texto original. En el escritorio puedes organizar capítulos en notas y ejercicios y repasarlos con repetición espaciada mediante FSRS.

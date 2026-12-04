@@ -8,8 +8,8 @@
   &nbsp; · &nbsp; <a href="#features-by-platform">Features</a>
   &nbsp; · &nbsp; <a href="#architecture">Architecture</a>
 </p>
-<p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">Simplified Chinese</a> · <a href="README.zh-TW.md">Traditional Chinese</a> · <a href="README.ja.md">Japanese</a> · <a href="README.ko.md">Korean</a> · <a href="README.ar.md">Arabic</a> · <a href="README.es.md">Spanish</a> · <a href="README.pt-BR.md">Brazilian Portuguese</a>
+<p align="center" dir="ltr">
+  <strong lang="en">English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
 Import your own books, read offline, and save highlights and notes. Look up or translate a passage as you read. Ask questions about the book and follow citations back to the original. On desktop, turn chapters into study notes, practice questions, and spaced reviews.

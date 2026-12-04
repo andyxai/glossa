@@ -8,8 +8,8 @@
   &nbsp; · &nbsp; <a href="#プラットフォーム別の機能">機能</a>
   &nbsp; · &nbsp; <a href="#構成">構成</a>
 </p>
-<p align="center">
-  <a href="README.md">英語</a> · <a href="README.zh-CN.md">中国語（簡体字）</a> · <a href="README.zh-TW.md">中国語（繁体字）</a> · <strong>日本語</strong> · <a href="README.ko.md">韓国語</a> · <a href="README.ar.md">アラビア語</a> · <a href="README.es.md">スペイン語</a> · <a href="README.pt-BR.md">ポルトガル語（ブラジル）</a>
+<p align="center" dir="ltr">
+  <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <strong lang="ja">日本語</strong> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
 Glossa では、手元の電子書籍を取り込んでオフラインで読み、ハイライトやメモを保存できます。難しい箇所は選択して辞書で調べたり翻訳したりできます。本について質問し、回答の引用から原文に戻って確かめることもできます。デスクトップ版では、章を学習ノートや練習問題にまとめ、FSRS で間隔を空けて復習できます。
