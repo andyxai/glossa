@@ -1,0 +1,25 @@
+.concept-graph-3d {
+  /* 标签纹理基准像素尺寸：canvas 渲染参数（非 UI 字号），TSX 运行时 getComputedStyle 读取 */
+  --cg3d-label-px: 26;
+  --cg3d-cluster-label-px: 30;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 58%),
+    var(--surface-2);
+}
+
+.concept-graph-3d canvas {
+  display: block;
+}
+
+.concept-graph-3d-note {
+  margin: 0;
+  padding: 28px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}

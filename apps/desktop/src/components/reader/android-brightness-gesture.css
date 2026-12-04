@@ -1,0 +1,16 @@
+.reader-brightness-gesture {
+  position: absolute;
+  inset-block: 12%;
+  inset-inline-start: 20px;
+  width: 24px;
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+  border-radius: 12px;
+  background: transparent;
+  transition: background 160ms ease;
+}
+
+.reader-brightness-gesture.is-active {
+  background: color-mix(in srgb, var(--reader-content-ink) 14%, transparent);
+}

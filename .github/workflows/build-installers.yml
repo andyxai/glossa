@@ -1,0 +1,85 @@
+name: Build installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Application version (X.Y.Z or patch)
+        type: string
+        required: true
+      android_version_code:
+        description: Android test versionCode, greater than the last distributed test build
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            runner: macos-15
+          - platform: windows
+            runner: windows-2025
+          - platform: linux
+            runner: ubuntu-24.04
+          - platform: android
+            runner: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Prepare Rust
+        shell: bash
+        run: rustup default stable
+      - name: Install Linux dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-java@v5
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK and Rust target
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;29.0.14206865'
+          rustup target add aarch64-linux-android
+      - run: npm ci
+      - name: Build and verify installer
+        shell: bash
+        env:
+          APP_VERSION: ${{ inputs.version }}
+          ANDROID_VERSION_CODE: ${{ inputs.android_version_code }}
+          TARGET_PLATFORM: ${{ matrix.platform }}
+        run: |
+          args=("$APP_VERSION" --platforms "$TARGET_PLATFORM" --release-id "local.ci.$GITHUB_RUN_NUMBER")
+          if [[ "$TARGET_PLATFORM" == android ]]; then
+            args+=(--android-version-code "$ANDROID_VERSION_CODE")
+          fi
+          npm run release:all -- "${args[@]}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: glossa-${{ matrix.platform }}
+          if-no-files-found: error
+          path: |
+            releases/**/*.dmg
+            releases/**/*.deb
+            releases/**/*.exe
+            releases/**/*.apk
+            releases/**/manifest.json
+            releases/**/SHA256SUMS

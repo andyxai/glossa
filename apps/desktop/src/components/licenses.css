@@ -1,0 +1,75 @@
+/* 壳层（宽度/遮罩/头部）由 DialogShell/ui.css 提供；宽度经 width prop 传入。 */
+
+.licenses-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.licenses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.licenses-item {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.licenses-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.licenses-item[aria-pressed='true'] {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.licenses-text {
+  margin: 0;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.licenses-state {
+  margin: 12px 0 4px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 720px) {
+  .licenses-body {
+    grid-template-columns: 1fr;
+  }
+
+  .licenses-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: none;
+  }
+}

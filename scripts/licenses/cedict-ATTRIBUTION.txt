@@ -1,0 +1,16 @@
+CC-CEDICT
+
+Source: https://cc-cedict.org/
+Download: https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+License: Creative Commons Attribution-ShareAlike 4.0 International
+License URL: https://creativecommons.org/licenses/by-sa/4.0/
+
+The CC-CEDICT dictionary data is Copyright (C) MDBG and CC-CEDICT
+contributors, and is licensed under CC BY-SA 4.0.
+
+Modification: at build time the plain-text CC-CEDICT database is
+converted to a SQLite database (cedict.sqlite3) for offline lookup.
+The derived database is distributed under CC BY-SA 4.0. It is bundled
+with the Glossa application and is not stored in the source repository.
+
+No endorsement by MDBG or the CC-CEDICT contributors is implied.

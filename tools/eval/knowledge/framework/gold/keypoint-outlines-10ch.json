@@ -1,0 +1,8 @@
+{
+  "note": "B 线人工金标（§10.1）：10 章的作者要点提纲。一条 outline 是「读者应当带走的一句话」。覆盖率按记录 keyPoints[].text 与提纲条目的字符二元组重合度 ≥0.5 判定。chapters 为空时 B 线报 not-run。",
+  "schema": {
+    "chapter": "记录里的 chapterId，如 c19",
+    "outline": ["作者要点，一句话一条"]
+  },
+  "chapters": []
+}

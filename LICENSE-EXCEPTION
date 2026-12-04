@@ -1,0 +1,24 @@
+Glossa additional permission under GNU AGPL v3 section 7
+
+The copyright holders of Glossa grant you an additional permission to link or
+combine the program, or portions of it, with independent modules that
+communicate with Glossa exclusively through the public plugin API defined by the
+@glossa/plugin-api package, and to copy and distribute the resulting combined
+work under terms of your choice, provided that:
+
+1. the combined work otherwise complies with the GNU Affero General Public
+   License version 3 as applied to the Glossa portions;
+2. you preserve all copyright and license notices for Glossa;
+3. the independent modules are not derived from Glossa kernel code and do not
+   copy or statically bundle Glossa kernel code or modules;
+4. you do not use the Glossa name or trademarks without permission, except as
+   required to describe the origin of the work.
+
+This additional permission does not apply to code outside the public plugin API
+boundary, and it does not change the licensing of Glossa itself. If you modify
+Glossa kernel code, the combined work must be distributed under AGPL-3.0.
+
+This permission is granted under section 7 of the GNU Affero General Public
+License version 3. The Glossa kernel is licensed under AGPL-3.0-only; see
+LICENSE. The plugin API package is licensed separately under MIT; see
+packages/plugin-api/LICENSE.

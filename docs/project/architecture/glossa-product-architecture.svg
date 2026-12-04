@@ -1,0 +1,387 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1180" viewBox="0 0 1500 1180" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#B4BCC8"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="1180" fill="#F6F7F9"/>
+
+  <!-- 标题 -->
+  <text x="30" y="44" font-size="26" font-weight="700" fill="#1F2633">释读 Glossa · 产品功能架构</text>
+  <text x="30" y="68" font-size="12" fill="#5B6675">阅读是工具，学习才是目的　｜　主链路按学习闭环组织：输入 → 阅读 → 加工 → 检验 → 沉淀与复习 → 输出与连接</text>
+  <text x="1470" y="40" font-size="12" font-weight="600" fill="#1F2633" text-anchor="end">一～三期已实现 · 四期为纲要</text>
+  <text x="1470" y="62" font-size="11" fill="#5B6675" text-anchor="end">2026-11-06 · 以代码与 docs/iterations 为准</text>
+
+  <!-- ============ 列 1 输入 ============ -->
+  <rect x="30" y="104" width="228" height="700" rx="12" fill="#F4F6FF" stroke="#DDE3F8"/>
+  <text x="42" y="128" font-size="11" font-weight="700" fill="#4B6BFB">01</text>
+  <text x="68" y="129" font-size="15" font-weight="700" fill="#1F2633">输入</text>
+  <text x="42" y="146" font-size="10" fill="#5B6675">把书与既有记录带进来</text>
+
+  <g>
+    <rect x="40" y="156" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="40" y="156" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="52" y="178" font-size="12.5" font-weight="700" fill="#1F2633">书籍导入</text>
+    <text x="52" y="198" font-size="10.5" fill="#5B6675">EPUB / PDF / TXT</text>
+    <text x="52" y="216" font-size="10.5" fill="#5B6675">拖拽 · 批量 · 哈希去重</text>
+
+    <rect x="40" y="248" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="40" y="248" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="52" y="270" font-size="12.5" font-weight="700" fill="#1F2633">外部标注导入</text>
+    <text x="52" y="290" font-size="10.5" fill="#5B6675">Readwise / foliate / 微信读书</text>
+    <text x="52" y="308" font-size="10.5" fill="#5B6675">按原文重定位 · 冲突可见</text>
+
+    <rect x="40" y="340" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="40" y="340" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="52" y="362" font-size="12.5" font-weight="700" fill="#1F2633">本地词典</text>
+    <text x="52" y="382" font-size="10.5" fill="#5B6675">StarDict 导入 · 优先级</text>
+    <text x="52" y="400" font-size="10.5" fill="#5B6675">即点即查 · 查询历史</text>
+
+    <rect x="40" y="432" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="40" y="432" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="52" y="454" font-size="12.5" font-weight="700" fill="#1F2633">插件安装</text>
+    <text x="52" y="474" font-size="10.5" fill="#5B6675">离线 zip · 清单校验</text>
+    <text x="52" y="492" font-size="10.5" fill="#5B6675">锁文件 · 可回滚</text>
+
+    <rect x="40" y="524" width="208" height="84" rx="8" fill="#FFF8EF" stroke="#E8C48E" stroke-dasharray="5 4"/>
+    <rect x="40" y="524" width="3" height="84" rx="1.5" fill="#C77A11"/>
+    <text x="52" y="546" font-size="12.5" font-weight="700" fill="#1F2633">文档转 EPUB</text>
+    <text x="52" y="566" font-size="10.5" fill="#5B6675">md / docx → EPUB</text>
+    <text x="52" y="584" font-size="10.5" fill="#C77A11">二期欠账，入口未开放</text>
+
+    <rect x="40" y="616" width="208" height="84" rx="8" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="5 4"/>
+    <rect x="40" y="616" width="3" height="84" rx="1.5" fill="#9AA4B2"/>
+    <text x="52" y="638" font-size="12.5" font-weight="700" fill="#5B6675">PDF 图文重排</text>
+    <text x="52" y="658" font-size="10.5" fill="#6B7686">桌面端版面分析</text>
+    <text x="52" y="676" font-size="10.5" fill="#6B7686">二期 P2，未开工</text>
+
+    <rect x="40" y="708" width="208" height="84" rx="8" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="5 4"/>
+    <rect x="40" y="708" width="3" height="84" rx="1.5" fill="#9AA4B2"/>
+    <text x="52" y="730" font-size="12.5" font-weight="700" fill="#5B6675">外部源导入</text>
+    <text x="52" y="750" font-size="10.5" fill="#6B7686">Git 仓库 / 网盘</text>
+    <text x="52" y="768" font-size="10.5" fill="#6B7686">已记录，未排期</text>
+  </g>
+
+  <!-- ============ 列 2 阅读 ============ -->
+  <rect x="268" y="104" width="228" height="700" rx="12" fill="#F1FAFA" stroke="#D3EBEB"/>
+  <text x="280" y="128" font-size="11" font-weight="700" fill="#0E8A8A">02</text>
+  <text x="306" y="129" font-size="15" font-weight="700" fill="#1F2633">阅读</text>
+  <text x="280" y="146" font-size="10" fill="#5B6675">读得舒服，划线即存</text>
+
+  <g>
+    <rect x="278" y="156" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="278" y="156" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="290" y="178" font-size="12.5" font-weight="700" fill="#1F2633">三种格式</text>
+    <text x="290" y="198" font-size="10.5" fill="#5B6675">EPUB · PDF · TXT</text>
+    <text x="290" y="216" font-size="10.5" fill="#5B6675">foliate-js · pdf.js · worker</text>
+
+    <rect x="278" y="248" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="278" y="248" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="290" y="270" font-size="12.5" font-weight="700" fill="#1F2633">排版与翻页</text>
+    <text x="290" y="290" font-size="10.5" fill="#5B6675">分页 / 滚动 · 横屏双页</text>
+    <text x="290" y="308" font-size="10.5" fill="#5B6675">字号 · 行距 · 页边距</text>
+
+    <rect x="278" y="340" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="278" y="340" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="290" y="362" font-size="12.5" font-weight="700" fill="#1F2633">导航</text>
+    <text x="290" y="382" font-size="10.5" fill="#5B6675">目录 · 书签 · 前进后退</text>
+    <text x="290" y="400" font-size="10.5" fill="#5B6675">命令面板 · 快捷键</text>
+
+    <rect x="278" y="432" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="278" y="432" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="290" y="454" font-size="12.5" font-weight="700" fill="#1F2633">书内搜索</text>
+    <text x="290" y="474" font-size="10.5" fill="#5B6675">全文命中 · 正则 / 邻近词</text>
+    <text x="290" y="492" font-size="10.5" fill="#5B6675">命中高亮 · 跳转</text>
+
+    <rect x="278" y="524" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="278" y="524" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="290" y="546" font-size="12.5" font-weight="700" fill="#1F2633">标注与笔记</text>
+    <text x="290" y="566" font-size="10.5" fill="#5B6675">划线 · 批注 · 笔记</text>
+    <text x="290" y="584" font-size="10.5" fill="#5B6675">CFI + 文本回退锚定</text>
+
+    <rect x="278" y="616" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="278" y="616" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="290" y="638" font-size="12.5" font-weight="700" fill="#1F2633">查词与翻译</text>
+    <text x="290" y="658" font-size="10.5" fill="#5B6675">本地词典 · 划词翻译</text>
+    <text x="290" y="676" font-size="10.5" fill="#5B6675">术语表 · 目标语言</text>
+
+    <rect x="278" y="708" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="278" y="708" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="290" y="730" font-size="12.5" font-weight="700" fill="#1F2633">阅读现场</text>
+    <text x="290" y="750" font-size="10.5" fill="#5B6675">脚注 · 图片 · 进度</text>
+    <text x="290" y="768" font-size="10.5" fill="#5B6675">离线置灰 · 崩溃恢复</text>
+  </g>
+
+  <!-- ============ 列 3 加工 ============ -->
+  <rect x="506" y="104" width="228" height="700" rx="12" fill="#F7F3FF" stroke="#E3DAF8"/>
+  <text x="518" y="128" font-size="11" font-weight="700" fill="#7A4BD6">03</text>
+  <text x="544" y="129" font-size="15" font-weight="700" fill="#1F2633">加工</text>
+  <text x="518" y="146" font-size="10" fill="#5B6675">书 → 可检索、可追溯的知识</text>
+
+  <g>
+    <rect x="516" y="156" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="516" y="156" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="528" y="178" font-size="12.5" font-weight="700" fill="#1F2633">单书编译</text>
+    <text x="528" y="198" font-size="10.5" fill="#5B6675">深度选择 · 增量 · 可回退</text>
+    <text x="528" y="216" font-size="10.5" fill="#5B6675">编译报告 · 丢弃原因</text>
+
+    <rect x="516" y="248" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="516" y="248" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="528" y="270" font-size="12.5" font-weight="700" fill="#1F2633">Wiki 页</text>
+    <text x="528" y="290" font-size="10.5" fill="#5B6675">AI 生成 · 可编辑</text>
+    <text x="528" y="308" font-size="10.5" fill="#5B6675">版本历史 · 待确认队列</text>
+
+    <rect x="516" y="340" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="516" y="340" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="528" y="362" font-size="12.5" font-weight="700" fill="#1F2633">概念卡与实体</text>
+    <text x="528" y="382" font-size="10.5" fill="#5B6675">别名合并 · 撤销合并</text>
+    <text x="528" y="400" font-size="10.5" fill="#5B6675">跨书概念 · 来源锚点</text>
+
+    <rect x="516" y="432" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="516" y="432" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="528" y="454" font-size="12.5" font-weight="700" fill="#1F2633">书内问答</text>
+    <text x="528" y="474" font-size="10.5" fill="#5B6675">长上下文直问</text>
+    <text x="528" y="492" font-size="10.5" fill="#5B6675">回答必带 CFI 可跳回原文</text>
+
+    <rect x="516" y="524" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="516" y="524" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="528" y="546" font-size="12.5" font-weight="700" fill="#1F2633">统一助手</text>
+    <text x="528" y="566" font-size="10.5" fill="#5B6675">工具调用 · 流式回答</text>
+    <text x="528" y="584" font-size="10.5" fill="#5B6675">写操作确认 · 撤销 · 审计</text>
+
+    <rect x="516" y="616" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="516" y="616" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="528" y="638" font-size="12.5" font-weight="700" fill="#1F2633">知识图谱</text>
+    <text x="528" y="658" font-size="10.5" fill="#5B6675">2D 聚焦 / 3D 主题成簇</text>
+    <text x="528" y="676" font-size="10.5" fill="#5B6675">局部邻域 + 全库概览</text>
+
+    <rect x="516" y="708" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="516" y="708" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="528" y="730" font-size="12.5" font-weight="700" fill="#1F2633">稳定页码与全库搜索</text>
+    <text x="528" y="750" font-size="10.5" fill="#5B6675">跨版本引用 · FTS5</text>
+    <text x="528" y="768" font-size="10.5" fill="#5B6675">索引健康 · 一键重建</text>
+  </g>
+
+  <!-- ============ 列 4 检验 ============ -->
+  <rect x="744" y="104" width="228" height="700" rx="12" fill="#FFF8F0" stroke="#F3E1CB"/>
+  <text x="756" y="128" font-size="11" font-weight="700" fill="#C2721A">04</text>
+  <text x="782" y="129" font-size="15" font-weight="700" fill="#1F2633">检验</text>
+  <text x="756" y="146" font-size="10" fill="#5B6675">用输出倒逼理解</text>
+
+  <g>
+    <rect x="754" y="156" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="754" y="156" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="766" y="178" font-size="12.5" font-weight="700" fill="#1F2633">章末关卡</text>
+    <text x="766" y="198" font-size="10.5" fill="#5B6675">读后理解地图</text>
+    <text x="766" y="216" font-size="10.5" fill="#5B6675">每章一次检验</text>
+
+    <rect x="754" y="248" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="754" y="248" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="766" y="270" font-size="12.5" font-weight="700" fill="#1F2633">选择题 / 简答</text>
+    <text x="766" y="290" font-size="10.5" fill="#5B6675">生成题集 · 作答</text>
+    <text x="766" y="308" font-size="10.5" fill="#5B6675">错题跳回不丢题号</text>
+
+    <rect x="754" y="340" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="754" y="340" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="766" y="362" font-size="12.5" font-weight="700" fill="#1F2633">费曼讲述</text>
+    <text x="766" y="382" font-size="10.5" fill="#5B6675">你讲，它问</text>
+    <text x="766" y="400" font-size="10.5" fill="#5B6675">rubric 评分 · 讲述入库</text>
+
+    <rect x="754" y="432" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="754" y="432" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="766" y="454" font-size="12.5" font-weight="700" fill="#1F2633">苏格拉底</text>
+    <text x="766" y="474" font-size="10.5" fill="#5B6675">只反问，不给答案</text>
+    <text x="766" y="492" font-size="10.5" fill="#5B6675">卡住降级 · 三步封顶</text>
+
+    <rect x="754" y="524" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="754" y="524" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="766" y="546" font-size="12.5" font-weight="700" fill="#1F2633">检验证据</text>
+    <text x="766" y="566" font-size="10.5" fill="#5B6675">答错 / 讲漏回写掌握度</text>
+    <text x="766" y="584" font-size="10.5" fill="#5B6675">证据链可查</text>
+
+    <rect x="754" y="616" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="754" y="616" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="766" y="638" font-size="12.5" font-weight="700" fill="#1F2633">中断恢复</text>
+    <text x="766" y="658" font-size="10.5" fill="#5B6675">费曼 / 苏格拉底会话</text>
+    <text x="766" y="676" font-size="10.5" fill="#5B6675">kill -9 后可继续</text>
+  </g>
+
+  <!-- ============ 列 5 沉淀与复习 ============ -->
+  <rect x="982" y="104" width="228" height="700" rx="12" fill="#F1FAF5" stroke="#D5EBDF"/>
+  <text x="994" y="128" font-size="11" font-weight="700" fill="#1E8E5A">05</text>
+  <text x="1020" y="129" font-size="15" font-weight="700" fill="#1F2633">沉淀与复习</text>
+  <text x="994" y="146" font-size="10" fill="#5B6675">让理解随时间不衰减</text>
+
+  <g>
+    <rect x="992" y="156" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="992" y="156" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1004" y="178" font-size="12.5" font-weight="700" fill="#1F2633">掌握度</text>
+    <text x="1004" y="198" font-size="10.5" fill="#5B6675">多类证据加权 + 衰减</text>
+    <text x="1004" y="216" font-size="10.5" fill="#5B6675">状态机 · 手动覆盖 / 重置</text>
+
+    <rect x="992" y="248" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="992" y="248" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1004" y="270" font-size="12.5" font-weight="700" fill="#1F2633">今日回顾</text>
+    <text x="1004" y="290" font-size="10.5" fill="#5B6675">FSRS 排队 · 自评三档</text>
+    <text x="1004" y="308" font-size="10.5" fill="#5B6675">想起来 / 模糊 / 忘了</text>
+
+    <rect x="992" y="340" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="992" y="340" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1004" y="362" font-size="12.5" font-weight="700" fill="#1F2633">学习产出</text>
+    <text x="1004" y="382" font-size="10.5" fill="#5B6675">讲稿 · 文章大纲</text>
+    <text x="1004" y="400" font-size="10.5" fill="#5B6675">观点对照表 · 读书会提纲</text>
+
+    <rect x="992" y="432" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="992" y="432" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1004" y="454" font-size="12.5" font-weight="700" fill="#1F2633">学习统计</text>
+    <text x="1004" y="474" font-size="10.5" fill="#5B6675">掌握度概览 · 漏洞</text>
+    <text x="1004" y="492" font-size="10.5" fill="#5B6675">待检验章节 · 趋势</text>
+
+    <rect x="992" y="524" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="992" y="524" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1004" y="546" font-size="12.5" font-weight="700" fill="#1F2633">笔记入图</text>
+    <text x="1004" y="566" font-size="10.5" fill="#5B6675">笔记是一等节点</text>
+    <text x="1004" y="584" font-size="10.5" fill="#5B6675">区分书里说的 / 自己记的</text>
+
+    <rect x="992" y="616" width="208" height="84" rx="8" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="5 4"/>
+    <rect x="992" y="616" width="3" height="84" rx="1.5" fill="#9AA4B2"/>
+    <text x="1004" y="638" font-size="12.5" font-weight="700" fill="#5B6675">弱知识提醒</text>
+    <text x="1004" y="658" font-size="10.5" fill="#6B7686">“这 N 个概念在变弱”</text>
+    <text x="1004" y="676" font-size="10.5" fill="#6B7686">四期，未开工</text>
+  </g>
+
+  <!-- ============ 列 6 输出与连接 ============ -->
+  <rect x="1220" y="104" width="228" height="700" rx="12" fill="#F5F7F9" stroke="#E1E5EB"/>
+  <text x="1232" y="128" font-size="11" font-weight="700" fill="#3B5566">06</text>
+  <text x="1258" y="129" font-size="15" font-weight="700" fill="#1F2633">输出与连接</text>
+  <text x="1232" y="146" font-size="10" fill="#5B6675">资产可带走、可同步</text>
+
+  <g>
+    <rect x="1230" y="156" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="1230" y="156" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1242" y="178" font-size="12.5" font-weight="700" fill="#1F2633">标注导出</text>
+    <text x="1242" y="198" font-size="10.5" fill="#5B6675">JSON（可回导）· Markdown</text>
+    <text x="1242" y="216" font-size="10.5" fill="#5B6675">带稳定页码</text>
+
+    <rect x="1230" y="248" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="1230" y="248" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1242" y="270" font-size="12.5" font-weight="700" fill="#1F2633">备份与恢复</text>
+    <text x="1242" y="290" font-size="10.5" fill="#5B6675">zip：manifest + DB + 文件</text>
+    <text x="1242" y="308" font-size="10.5" fill="#5B6675">中断可恢复</text>
+
+    <rect x="1230" y="340" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="1230" y="340" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1242" y="362" font-size="12.5" font-weight="700" fill="#1F2633">数据所有权</text>
+    <text x="1242" y="382" font-size="10.5" fill="#5B6675">本地数据目录</text>
+    <text x="1242" y="400" font-size="10.5" fill="#5B6675">无账号 · 无云依赖</text>
+
+    <rect x="1230" y="432" width="208" height="84" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <rect x="1230" y="432" width="3" height="84" rx="1.5" fill="#1E9E6A"/>
+    <text x="1242" y="454" font-size="12.5" font-weight="700" fill="#1F2633">插件扩展</text>
+    <text x="1242" y="474" font-size="10.5" fill="#5B6675">12 槽位 + 5 UI 挂载点</text>
+    <text x="1242" y="492" font-size="10.5" fill="#5B6675">示例插件 hello-frame</text>
+
+    <rect x="1230" y="524" width="208" height="84" rx="8" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="5 4"/>
+    <rect x="1230" y="524" width="3" height="84" rx="1.5" fill="#9AA4B2"/>
+    <text x="1242" y="546" font-size="12.5" font-weight="700" fill="#5B6675">多端同步</text>
+    <text x="1242" y="566" font-size="10.5" fill="#6B7686">局域网 + WebDAV</text>
+    <text x="1242" y="584" font-size="10.5" fill="#6B7686">字段合并 · 墓碑（四期）</text>
+
+    <rect x="1230" y="616" width="208" height="84" rx="8" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="5 4"/>
+    <rect x="1230" y="616" width="3" height="84" rx="1.5" fill="#9AA4B2"/>
+    <text x="1242" y="638" font-size="12.5" font-weight="700" fill="#5B6675">目标导出</text>
+    <text x="1242" y="658" font-size="10.5" fill="#6B7686">Anki / Obsidian / Readwise</text>
+    <text x="1242" y="676" font-size="10.5" fill="#6B7686">四期，未开工</text>
+
+    <rect x="1230" y="708" width="208" height="84" rx="8" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="5 4"/>
+    <rect x="1230" y="708" width="3" height="84" rx="1.5" fill="#9AA4B2"/>
+    <text x="1242" y="730" font-size="12.5" font-weight="700" fill="#5B6675">MCP / CLI</text>
+    <text x="1242" y="750" font-size="10.5" fill="#6B7686">只读暴露 wiki / 笔记 / 掌握度</text>
+    <text x="1242" y="768" font-size="10.5" fill="#6B7686">本地鉴权（四期）</text>
+  </g>
+
+  <!-- 流程箭头（列间） -->
+  <g fill="#B4BCC8">
+    <polygon points="258,124 268,132 258,140"/>
+    <polygon points="496,124 506,132 496,140"/>
+    <polygon points="734,124 744,132 734,140"/>
+    <polygon points="972,124 982,132 972,140"/>
+    <polygon points="1210,124 1220,132 1210,140"/>
+  </g>
+
+  <!-- 复习回流 -->
+  <polyline points="1334,804 1334,814 144,814 144,806" fill="none" stroke="#B4BCC8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#flow)"/>
+  <text x="739" y="810" font-size="9.5" fill="#6B7686" text-anchor="middle">复习证据回流：掌握度 → 待检验章节 / 概念图 / 弱知识</text>
+
+  <!-- 横切底座 -->
+  <rect x="30" y="826" width="1418" height="182" rx="12" fill="#FFFFFF" stroke="#E2E6EC"/>
+  <text x="46" y="848" font-size="12" font-weight="700" fill="#3B5566">横切底座（贯穿全部环节）</text>
+
+  <g>
+    <rect x="46" y="858" width="460" height="64" rx="8" fill="#F8FAFC" stroke="#E6EAEF"/>
+    <text x="60" y="880" font-size="12" font-weight="700" fill="#1F2633">书房首页</text>
+    <text x="60" y="900" font-size="10.5" fill="#5B6675">可配置模块：继续阅读 · 最近在读 · 统计 · 每日一句 · 时钟 · 快捷操作</text>
+    <text x="60" y="916" font-size="10.5" fill="#5B6675">多屏与布局 · 主题色</text>
+
+    <rect x="516" y="858" width="460" height="64" rx="8" fill="#F8FAFC" stroke="#E6EAEF"/>
+    <text x="530" y="880" font-size="12" font-weight="700" fill="#1F2633">书库管理</text>
+    <text x="530" y="900" font-size="10.5" fill="#5B6675">卡片 · 搜索 · 编辑 · 删除 · 编译入口 · 拖拽导入</text>
+    <text x="530" y="916" font-size="10.5" fill="#5B6675">封面与元数据 · 上次阅读位置</text>
+
+    <rect x="986" y="858" width="446" height="64" rx="8" fill="#F8FAFC" stroke="#E6EAEF"/>
+    <text x="1000" y="880" font-size="12" font-weight="700" fill="#1F2633">设置</text>
+    <text x="1000" y="900" font-size="10.5" fill="#5B6675">AI 服务：provider · Key · 预算　｜　翻译：引擎 · 目标语 · 术语表</text>
+    <text x="1000" y="916" font-size="10.5" fill="#5B6675">能力与插件：按资源独立启停</text>
+
+    <rect x="46" y="930" width="460" height="64" rx="8" fill="#F8FAFC" stroke="#E6EAEF"/>
+    <text x="60" y="952" font-size="12" font-weight="700" fill="#1F2633">插件体系</text>
+    <text x="60" y="972" font-size="10.5" fill="#5B6675">安装 / 卸载 / 回滚 · iframe 沙箱 · 能力代理</text>
+    <text x="60" y="988" font-size="10.5" fill="#5B6675">插件存储 · 设置分区与首页模块</text>
+
+    <rect x="516" y="930" width="460" height="64" rx="8" fill="#F8FAFC" stroke="#E6EAEF"/>
+    <text x="530" y="952" font-size="12" font-weight="700" fill="#1F2633">AI 网关</text>
+    <text x="530" y="972" font-size="10.5" fill="#5B6675">多 provider · SSE 流式 · 系统 Keychain</text>
+    <text x="530" y="988" font-size="10.5" fill="#5B6675">用量账本 · 预算上限 · 离线置灰</text>
+
+    <rect x="986" y="930" width="446" height="64" rx="8" fill="#F8FAFC" stroke="#E6EAEF"/>
+    <text x="1000" y="952" font-size="12" font-weight="700" fill="#1F2633">本地优先数据</text>
+    <text x="1000" y="972" font-size="10.5" fill="#5B6675">SQLite：书库 / 知识 / 学习　｜　文件：books · wiki · raw</text>
+    <text x="1000" y="988" font-size="10.5" fill="#5B6675">备份 zip · 崩溃恢复 · 数据目录可打开</text>
+  </g>
+
+  <!-- 分期状态 -->
+  <g>
+    <rect x="30" y="1022" width="276" height="46" rx="8" fill="#F1FAF5" stroke="#D5EBDF"/>
+    <text x="44" y="1041" font-size="11" font-weight="700" fill="#1E8E5A">一期 · 阅读器</text>
+    <text x="44" y="1058" font-size="9.8" fill="#5B6675">已交付；出口人工项待签收</text>
+
+    <rect x="314" y="1022" width="276" height="46" rx="8" fill="#FFF8EF" stroke="#F0D5AE"/>
+    <text x="328" y="1041" font-size="11" font-weight="700" fill="#C2721A">二期 · 知识库</text>
+    <text x="328" y="1058" font-size="9.8" fill="#5B6675">主体已交付；文档转换 / PDF 重排欠账</text>
+
+    <rect x="598" y="1022" width="276" height="46" rx="8" fill="#F1FAF5" stroke="#D5EBDF"/>
+    <text x="612" y="1041" font-size="11" font-weight="700" fill="#1E8E5A">三期 · 学习闭环</text>
+    <text x="612" y="1058" font-size="9.8" fill="#5B6675">已交付；八条出口人工 / 真机待签收</text>
+
+    <rect x="882" y="1022" width="276" height="46" rx="8" fill="#F4F5F7" stroke="#C9D0D8" stroke-dasharray="5 4"/>
+    <text x="896" y="1041" font-size="11" font-weight="700" fill="#5B6675">四期 · 连接与开放</text>
+    <text x="896" y="1058" font-size="9.8" fill="#6B7686">纲要，未开工</text>
+
+    <rect x="1166" y="1022" width="266" height="46" rx="8" fill="#F4F5F7" stroke="#C9D0D8" stroke-dasharray="5 4"/>
+    <text x="1180" y="1041" font-size="11" font-weight="700" fill="#5B6675">支线 · TTS 听书</text>
+    <text x="1180" y="1058" font-size="9.8" fill="#6B7686">独立支线，未启动</text>
+  </g>
+
+  <!-- 图例与说明 -->
+  <g>
+    <rect x="30" y="1088" width="3" height="14" rx="1.5" fill="#1E9E6A"/>
+    <text x="40" y="1100" font-size="10.5" fill="#5B6675">已交付</text>
+    <rect x="105" y="1088" width="3" height="14" rx="1.5" fill="#C77A11"/>
+    <text x="115" y="1100" font-size="10.5" fill="#5B6675">部分 / 欠账</text>
+    <rect x="195" y="1088" width="3" height="14" rx="1.5" fill="#9AA4B2"/>
+    <text x="205" y="1100" font-size="10.5" fill="#5B6675">未开工</text>
+  </g>
+  <text x="30" y="1124" font-size="10.5" fill="#6B7686">读法：中段六列是用户可感知的功能主链路；每个功能块落到代码里的位置见技术架构图；阅读器是输入与加工之间的工作面，不是产品终点。</text>
+  <text x="30" y="1142" font-size="10.5" fill="#6B7686">口径：一～三期以现有代码与自动验收为准，人工 / 真机出口尚未签收；四期条目只标边界与依赖，不表示已有可用入口；TTS 不占主线排期。</text>
+</svg>

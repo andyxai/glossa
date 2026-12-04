@@ -1,0 +1,15 @@
+Readest (lookup candidate rules, adapted)
+
+Source: https://github.com/readest/readest
+Upstream file:
+https://github.com/readest/readest/blob/main/apps/readest-app/src/services/dictionaries/lookupCandidates.ts
+License: GNU Affero General Public License v3.0 (AGPL-3.0)
+License text: LICENSE (repository root)
+
+Glossa adapts the word lookup candidate rules (English lemmatization,
+CJK token candidates, case and whitespace variants) in
+packages/reader/src/lookup/candidates.ts. The implementation has been
+modified for Glossa and integrated with its dictionary and plugin
+lookup pipeline.
+
+Readest is Copyright its contributors. No endorsement is implied.

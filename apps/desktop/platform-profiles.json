@@ -1,0 +1,46 @@
+{
+  "desktop": {
+    "cargoFeatures": ["ai", "cloud", "local-infer", "desktop-cli"],
+    "capabilities": {
+      "learning": true,
+      "knowledgeCompile": true,
+      "conceptGraph": true,
+      "knowledgeWrite": true,
+      "fullBookTranslation": true,
+      "cloudImport": true,
+      "observability": true
+    },
+    "aiSources": ["local", "online", "cli"],
+    "aiTasks": ["qa", "translate", "summary"],
+    "assistantAdvanced": true,
+    "assistantTools": null,
+    "forbiddenArchiveEntries": [],
+    "forbiddenNativeMarkers": []
+  },
+  "android": {
+    "cargoFeatures": ["ai", "cloud"],
+    "capabilities": {
+      "learning": false,
+      "knowledgeCompile": false,
+      "conceptGraph": false,
+      "knowledgeWrite": false,
+      "fullBookTranslation": false,
+      "cloudImport": false,
+      "observability": false
+    },
+    "aiSources": ["online"],
+    "aiTasks": ["qa", "translate"],
+    "assistantAdvanced": false,
+    "assistantTools": [
+      "search_text",
+      "search_annotations",
+      "get_context",
+      "read_wiki",
+      "lookup_concept",
+      "library_books",
+      "book_chapters"
+    ],
+    "forbiddenArchiveEntries": ["libonnxruntime", "tokenizer", "\\.onnx\\b", "(^|/)models/"],
+    "forbiddenNativeMarkers": ["ai_cli_detect", "ai_cli_run", "ai_cli_cancel"]
+  }
+}

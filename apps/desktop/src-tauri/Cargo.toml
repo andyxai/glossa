@@ -1,0 +1,77 @@
+[package]
+name = "glossa"
+version = "0.1.5"
+description = "Glossa reader"
+authors = ["Glossa"]
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "glossa_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# 默认不编入二期能力。网络 AI 与本地推理是两个独立特性：
+# 桌面两者都开，移动端只开 ai，避免把 ONNX Runtime 与 tokenizers 带进移动产物。
+default = []
+ai = ["dep:reqwest"]
+desktop-cli = ["ai"]
+cloud = ["dep:reqwest"]
+local-infer = ["dep:ort", "dep:tokenizers", "dep:reqwest"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+serde_json = "1"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 云盘分享链接解析与下载重定向校验，避免手写 URL 解析出错。
+url = "2"
+# hooks：插件私有库的 authorizer（禁 ATTACH/PRAGMA）与执行超时中断。
+rusqlite = { version = "0.32", features = ["bundled", "hooks"] }
+sha2 = "0.10"
+hex = "0.4"
+# 四期 S7-1 插件包验签。纯 Rust 实现（BSD-3-Clause，RustCrypto 生态），
+# 不引入 OpenSSL/系统库；default-features=false 只留 core+std，不做密钥随机数生成。
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+flate2 = "1"
+tempfile = "3"
+roxmltree = "0.20"
+base64 = "0.22"
+libc = "0.2"
+# 读取系统语言：WKWebView 的 navigator.language 在应用没有本地化资源时会回落成英文。
+sys-locale = "0.3"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+pulldown-cmark = { version = "0.12", default-features = false, features = ["html"] }
+scraper = "0.20"
+ego-tree = "0.6"
+encoding_rs = "0.8"
+# 本地 embedding：ONNX Runtime 二进制随构建下载并复制到产物旁；
+# tokenizers 用 fancy-regex 避免引入 onig C++ 依赖，保证 Windows 可直接编译。
+ort = { version = "2.0.0-rc.10", default-features = false, features = ["std", "download-binaries", "copy-dylibs", "tls-native"], optional = true }
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"], optional = true }
+# 桌面用系统 TLS（macOS Security.framework / Windows SChannel），避免为 aws-lc 引入 cmake/nasm。
+# Android 没有系统 OpenSSL，native-tls 会拉 openssl-sys 编译失败，改用 rustls
+# （证书校验走 rustls-platform-verifier，读 Android 系统证书库）。
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-reader-platform = { path = "plugins/reader-platform" }
+tauri-plugin-fs = "2"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls", "system-proxy", "query", "form"], optional = true }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "native-tls", "system-proxy", "query", "form"], optional = true }
+
+# 系统钥匙串：macOS 走 Security.framework 裸 FFI（见 keychain.rs），不需要 crate。
+# Windows 复用已在依赖树里的 windows-sys，只加 Credential Manager 所需的两个 feature。
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# Linux 走 Secret Service（D-Bus）。crypto-rust 用纯 Rust 的 aes/cbc/sha2/hkdf，
+# 不引入 OpenSSL 系统库；blocking API 内部用 zbus 的 async-io 运行时，无需额外依赖。
+# 只在 Linux 目标编译，macOS / Windows / Android 产物不受影响。
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service = { version = "5.2", default-features = false, features = ["rt-async-io-crypto-rust"] }

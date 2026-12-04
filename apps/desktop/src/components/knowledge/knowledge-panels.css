@@ -1,0 +1,417 @@
+/* ---------- 知识层：冲突 / 检索 / 领域思维导图 ---------- */
+
+.kpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
+}
+
+/* 内嵌分区：头部与分区正文左对齐，只保留分隔线。 */
+.kpanel .ui-panel-header {
+  padding: 0 0 10px;
+  flex-wrap: wrap;
+}
+
+/* PanelHeader title 插槽里的类别小标（块级、常规字重）。 */
+.kpanel-kicker {
+  display: block;
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.kpanel-note,
+.kpanel-muted {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.kpanel-muted {
+  color: var(--ink-faint);
+}
+
+.kpanel-empty {
+  margin: 0;
+  padding: 18px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--ink-faint);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.kpanel-error {
+  margin: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-card);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.kpanel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.kpanel-field.is-grow {
+  flex: 1 1 240px;
+  min-width: 180px;
+}
+
+.kpanel-field input,
+.kpanel-field select {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.kpanel-field input:focus,
+.kpanel-field select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.kpanel-primary {
+  padding: 7px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-input);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kpanel-secondary {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kpanel-primary:disabled,
+.kpanel-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.kpanel-primary:focus-visible,
+.kpanel-secondary:focus-visible,
+.kpanel-field input:focus-visible,
+.kpanel-field select:focus-visible,
+.ksearch-scope button:focus-visible,
+.ksearch-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 冲突 ---------- */
+
+.kconf-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kconf-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card, none);
+}
+
+.kconf-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kconf-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kconf-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.kconf-badge-kind {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.kconf-badge-low {
+  color: var(--ink-faint);
+}
+
+.kconf-badge-medium {
+  border-color: color-mix(in srgb, var(--warm) 55%, transparent);
+  color: var(--warm);
+}
+
+.kconf-badge-high {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.kconf-subject {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.kconf-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.kconf-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+
+.kconf-side-label {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kconf-side-hint {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: var(--text-xs);
+}
+
+.kconf-side pre {
+  margin: 0;
+  max-height: 180px;
+  overflow: auto;
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kconf-resolve {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kconf-resolve .kpanel-field {
+  min-width: 180px;
+}
+
+/* ---------- 检索 ---------- */
+
+.ksearch-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ksearch-controls .ksearch-scope-reason {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.ksearch-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.ksearch-scope button {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ksearch-scope button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ksearch-scope button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ksearch-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ksearch-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ksearch-item:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.ksearch-item:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.ksearch-item-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.ksearch-title {
+  font-family: var(--sans);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+
+.ksearch-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.ksearch-badge.is-stale {
+  border-color: color-mix(in srgb, var(--warm) 55%, transparent);
+  color: var(--warm);
+}
+
+.ksearch-badge.is-degraded {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.ksearch-path {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.ksearch-snippet {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- 领域思维导图 ---------- */
+
+.kmindmap-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kmindmap-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kmindmap-preview {
+  margin: 0;
+  padding: 14px 16px;
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

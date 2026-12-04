@@ -1,0 +1,226 @@
+/* ---------- 外部标注导入报告（壳层由 DialogShell/ui.css 提供） ---------- */
+
+.external-import-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.external-import-head h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.external-import-head p {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.external-import-close {
+  display: inline-flex;
+  padding: 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.external-import-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.external-import-counts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.external-import-count {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.external-import-value {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.external-import-label {
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.external-import-hint {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.external-import-error {
+  margin: 0 20px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.external-import-conflicts {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 20px 4px;
+}
+
+.external-import-conflicts-head h3 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.external-import-conflicts-head p {
+  margin: 4px 0 10px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.external-import-conflicts ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.external-import-conflict {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.external-import-conflict-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.external-import-reason {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+
+.external-import-unresolved {
+  flex: none;
+  max-height: 220px;
+  border-top: 1px solid var(--line);
+}
+
+.external-import-more {
+  margin: 8px 0 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+}
+
+.external-import-quote {
+  margin: 6px 0 4px;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.external-import-local {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.external-import-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.external-import-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.external-import-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.external-import-btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.external-import-btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.external-import-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.external-import-empty {
+  margin: 20px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.external-import-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.external-import-foot p {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .external-import-counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

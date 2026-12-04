@@ -1,0 +1,7 @@
+{
+  "default": "../public/glossa-icon.svg",
+  "bg_color": "#2850e5",
+  "android_fg": "app-icon-foreground.svg",
+  "android_fg_scale": 100,
+  "android_monochrome": "app-icon-foreground.svg"
+}

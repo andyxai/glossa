@@ -1,0 +1,25 @@
+{
+  "name": "@glossa/reader",
+  "version": "0.1.5",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pdf-thumbnail": "./src/pdf-thumbnail.ts",
+    "./page-turn": "./src/page-turn.ts",
+    "./touch-gesture": "./src/touch-gesture.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@glossa/core": "0.1.5",
+    "@glossa/plugin-api": "0.1.5",
+    "chardet": "^2.2.0",
+    "docx-preview": "^0.3.7",
+    "fflate": "0.8.3",
+    "pdfjs-dist": "5.5.207"
+  }
+}
