@@ -1,6 +1,8 @@
 # Glossa — EPUB and PDF reader for reading and study
 
-[Downloads](https://github.com/andyxai/glossa/releases) · [Features by platform](#features-by-platform) · [Architecture](#architecture) · [简体中文](#简体中文)
+> **[Download Glossa installers](https://github.com/andyxai/glossa/releases) · [下载安装包](https://github.com/andyxai/glossa/releases)**
+
+[Features by platform](#features-by-platform) · [Architecture](#architecture) · [简体中文](#简体中文)
 
 Glossa is a local-first EPUB and PDF reader with in-reader translation, book Q&A with links to cited passages, and desktop study tools. Import your own books, read offline, and collect highlights and notes. On desktop, use the same chapters and notes to build a study guide, generate practice questions, and schedule spaced repetition.
 
