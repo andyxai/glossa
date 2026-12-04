@@ -1,8 +1,8 @@
 {
   "id": "com.example.hello-frame",
-  "name": "你好，沙箱",
+  "name": "Hello Sandbox",
   "type": "capability",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "apiVersion": 1,
   "engines": {
     "glossa": ">=0.1 <1"
@@ -44,7 +44,7 @@
       "id": "hello.markdown",
       "contract": 1,
       "exportTarget": {
-        "label": "示例标注 Markdown",
+        "label": "Sample annotations (Markdown)",
         "extension": "md"
       }
     }
@@ -53,12 +53,11 @@
     "commands": [
       {
         "id": "hello.open-dictionary",
-        "title": "打开本地词典",
+        "title": "Open the local dictionary",
         "action": "reader.dictionary",
         "keywords": [
           "hello",
-          "dictionary",
-          "词典"
+          "dictionary"
         ]
       }
     ],
@@ -66,7 +65,7 @@
       {
         "slot": "settings.sections",
         "id": "hello.panel",
-        "title": "你好，沙箱",
+        "title": "Sandbox demo",
         "order": 900,
         "mount": "frame",
         "entry": "dist/frame.html"
@@ -75,15 +74,15 @@
     "tools": [
       {
         "id": "hello.count-chars",
-        "displayName": "统计字数",
-        "description": "统计一段文字去掉空白后的字符数",
+        "displayName": "Count characters",
+        "description": "Count characters excluding whitespace",
         "module": "reader",
         "scope": "book",
         "cost": "instant",
         "sideEffects": "none",
         "exposure": "assistant",
         "whenToUse": [
-          "用户想知道选中或某段文字有多少字时"
+          "Use when the reader wants to count characters in a passage."
         ],
         "inputSchema": {
           "type": "object",
@@ -100,15 +99,15 @@
       },
       {
         "id": "hello.lookup",
-        "displayName": "你好词典",
-        "description": "查询英文单词在示例词典里的释义",
+        "displayName": "Hello Dictionary",
+        "description": "Look up English words in the sample dictionary",
         "module": "reader",
         "scope": "book",
         "cost": "instant",
         "sideEffects": "none",
         "exposure": "assistant",
         "whenToUse": [
-          "用户询问英文单词释义，且示例词典已启用时"
+          "Use when the reader asks about an English word and the sample dictionary is enabled."
         ],
         "inputSchema": {
           "type": "object",
@@ -131,15 +130,15 @@
     "skills": [
       {
         "id": "hello.read-passage",
-        "displayName": "读段并查词",
-        "description": "先统计选中文字的字数，再查询其中的英文单词",
+        "displayName": "Read a passage and look up words",
+        "description": "Count characters, then look up English words in the passage",
         "module": "reader",
         "exposure": "assistant",
         "whenToUse": [
-          "用户想同时了解一段文字的长度和其中英文词的含义时"
+          "Use when the reader wants both a character count and English definitions."
         ],
         "whenNotToUse": [
-          "用户只要求翻译整段文字时"
+          "The reader only wants a translation."
         ],
         "tools": [
           "hello.count-chars",
@@ -178,5 +177,160 @@
       "data:read:review",
       "events:subscribe"
     ]
+  },
+  "i18n": {
+    "version": 1,
+    "messages": {
+      "en": {
+        "plugin.name": "Hello Sandbox",
+        "ui.hello.panel.title": "Sandbox demo",
+        "commands.hello.open-dictionary.title": "Open the local dictionary",
+        "export.hello.markdown.label": "Sample annotations (Markdown)",
+        "tools.hello.count-chars.displayname": "Count characters",
+        "tools.hello.count-chars.description": "Count characters excluding whitespace",
+        "tools.hello.lookup.displayname": "Hello Dictionary",
+        "tools.hello.lookup.description": "Look up English words in the sample dictionary",
+        "skills.hello.read-passage.displayname": "Read a passage and look up words",
+        "skills.hello.read-passage.description": "Count characters, then look up English words in the passage",
+        "panel.heading": "Hello Sandbox",
+        "panel.about": "This isolated frame uses the host to access data and capabilities.",
+        "panel.count": "Read plugin storage",
+        "panel.increment": "Increment count",
+        "panel.books": "List books",
+        "panel.annotations": "Annotations",
+        "panel.notes": "Concept notes",
+        "panel.wiki": "Wiki pages",
+        "panel.entities": "Entities",
+        "panel.mastery": "Mastery",
+        "panel.review": "Review queue",
+        "panel.subscribe": "Subscribe to reading events",
+        "panel.waiting": "Connecting to host…",
+        "panel.font-sans": "Interface sans",
+        "panel.font-serif": "Reading serif",
+        "panel.font-mono": "Monospace",
+        "panel.connected": "Connected to host. Available capabilities: {caps}",
+        "panel.none": "None",
+        "panel.timeout": "Host request timed out.",
+        "panel.no-book": "There are no books to query.",
+        "panel.read-count": "Stored count: {count}",
+        "panel.write-count": "Count saved: {count}",
+        "panel.failed": "Request failed ({code}).",
+        "panel.event": "Received event {event}\n{payload}",
+        "panel.empty-books": "The library is empty.",
+        "panel.empty-annotations": "This book has no annotations.",
+        "panel.empty-notes": "No concept notes yet.",
+        "panel.no-definition": "(No definition)",
+        "panel.empty-wiki": "No Wiki pages yet.",
+        "panel.empty-entities": "No entities yet.",
+        "panel.empty-mastery": "No mastery records yet.",
+        "panel.empty-review": "The review queue is empty.",
+        "panel.repetitions": "{name} ({count} reviews)",
+        "panel.with-type": "{name} ({type})",
+        "panel.subscribed": "Subscribed: {topics}\nOpen a book, finish a chapter, add an annotation, or compile knowledge to see events here.",
+        "panel.input-text": "Text is required.",
+        "panel.input-term": "A term is required.",
+        "panel.input-excerpts": "Source excerpts with locations are required."
+      },
+      "zh-Hans": {
+        "plugin.name": "你好，沙箱",
+        "ui.hello.panel.title": "沙箱演示",
+        "commands.hello.open-dictionary.title": "打开本地词典",
+        "export.hello.markdown.label": "示例标注 Markdown",
+        "tools.hello.count-chars.displayname": "统计字数",
+        "tools.hello.count-chars.description": "统计一段文字去掉空白后的字符数",
+        "tools.hello.lookup.displayname": "你好词典",
+        "tools.hello.lookup.description": "查询英文单词在示例词典里的释义",
+        "skills.hello.read-passage.displayname": "读段并查词",
+        "skills.hello.read-passage.description": "先统计选中文字的字数，再查询其中的英文单词",
+        "panel.heading": "你好，沙箱",
+        "panel.about": "这个隔离界面通过宿主访问数据与能力。",
+        "panel.count": "读取插件存储",
+        "panel.increment": "计数 +1",
+        "panel.books": "读取书架",
+        "panel.annotations": "标注",
+        "panel.notes": "概念笔记",
+        "panel.wiki": "Wiki 目录",
+        "panel.entities": "实体",
+        "panel.mastery": "掌握度",
+        "panel.review": "复习队列",
+        "panel.subscribe": "订阅阅读事件",
+        "panel.waiting": "正在连接宿主…",
+        "panel.font-sans": "界面 Sans",
+        "panel.font-serif": "衬线 Serif",
+        "panel.font-mono": "等宽 Mono",
+        "panel.connected": "已连接宿主。可用能力：{caps}",
+        "panel.none": "无",
+        "panel.timeout": "宿主请求超时。",
+        "panel.no-book": "书架为空，找不到可查询的书。",
+        "panel.read-count": "当前计数：{count}",
+        "panel.write-count": "已保存计数：{count}",
+        "panel.failed": "请求失败（{code}）。",
+        "panel.event": "收到事件 {event}\n{payload}",
+        "panel.empty-books": "书架为空。",
+        "panel.empty-annotations": "这本书还没有标注。",
+        "panel.empty-notes": "还没有概念笔记。",
+        "panel.no-definition": "（无定义）",
+        "panel.empty-wiki": "还没有编译 Wiki。",
+        "panel.empty-entities": "还没有抽取实体。",
+        "panel.empty-mastery": "还没有掌握度记录。",
+        "panel.empty-review": "复习队列为空。",
+        "panel.repetitions": "{name}（复习 {count} 次）",
+        "panel.with-type": "{name}（{type}）",
+        "panel.subscribed": "已订阅：{topics}\n打开书籍、读完一章、添加标注或编译知识后会在这里显示事件。",
+        "panel.input-text": "请输入文本。",
+        "panel.input-term": "请输入词条。",
+        "panel.input-excerpts": "请输入带定位的原文。"
+      },
+      "ar": {
+        "plugin.name": "مرحبًا من البيئة المعزولة",
+        "ui.hello.panel.title": "عرض البيئة المعزولة",
+        "commands.hello.open-dictionary.title": "افتح القاموس المحلي",
+        "export.hello.markdown.label": "أمثلة على التعليقات التوضيحية (Markdown)",
+        "tools.hello.count-chars.displayname": "عدّ الأحرف",
+        "tools.hello.count-chars.description": "عدّ الأحرف مع استبعاد المسافات",
+        "tools.hello.lookup.displayname": "قاموس الترحيب",
+        "tools.hello.lookup.description": "ابحث عن الكلمات الإنجليزية في القاموس التجريبي",
+        "skills.hello.read-passage.displayname": "اقرأ مقطعًا وابحث عن كلماته",
+        "skills.hello.read-passage.description": "عُدّ الأحرف ثم ابحث عن الكلمات الإنجليزية في المقطع",
+        "panel.heading": "مرحبًا من البيئة المعزولة",
+        "panel.about": "تستخدم هذه الواجهة المعزولة المضيف للوصول إلى البيانات والقدرات.",
+        "panel.count": "اقرأ مساحة تخزين الإضافة",
+        "panel.increment": "زِد العدّاد",
+        "panel.books": "اعرض الكتب",
+        "panel.annotations": "التعليقات التوضيحية",
+        "panel.notes": "ملاحظات المفاهيم",
+        "panel.wiki": "صفحات الويكي",
+        "panel.entities": "الكيانات",
+        "panel.mastery": "الإتقان",
+        "panel.review": "قائمة المراجعة",
+        "panel.subscribe": "اشترك في أحداث القراءة",
+        "panel.waiting": "جارٍ الاتصال بالمضيف…",
+        "panel.font-sans": "خط الواجهة",
+        "panel.font-serif": "خط القراءة",
+        "panel.font-mono": "خط ثابت العرض",
+        "panel.connected": "تم الاتصال بالمضيف. القدرات المتاحة: {caps}",
+        "panel.none": "لا شيء",
+        "panel.timeout": "انتهت مهلة طلب المضيف.",
+        "panel.no-book": "لا توجد كتب للاستعلام عنها.",
+        "panel.read-count": "العدّاد المخزّن: {count}",
+        "panel.write-count": "حُفظ العدّاد: {count}",
+        "panel.failed": "تعذّر إكمال الطلب ({code}).",
+        "panel.event": "تم استلام الحدث {event}\n{payload}",
+        "panel.empty-books": "المكتبة فارغة.",
+        "panel.empty-annotations": "لا توجد تعليقات توضيحية لهذا الكتاب.",
+        "panel.empty-notes": "لا توجد ملاحظات مفاهيم بعد.",
+        "panel.no-definition": "(لا يوجد تعريف)",
+        "panel.empty-wiki": "لا توجد صفحات ويكي بعد.",
+        "panel.empty-entities": "لا توجد كيانات بعد.",
+        "panel.empty-mastery": "لا توجد سجلات إتقان بعد.",
+        "panel.empty-review": "قائمة المراجعة فارغة.",
+        "panel.repetitions": "{name} (عدد المراجعات: {count})",
+        "panel.with-type": "{name} ({type})",
+        "panel.subscribed": "تم الاشتراك: {topics}\nافتح كتابًا أو أنهِ فصلًا أو أضف تعليقًا توضيحيًا أو جمّع المعرفة لعرض الأحداث هنا.",
+        "panel.input-text": "النص مطلوب.",
+        "panel.input-term": "الكلمة مطلوبة.",
+        "panel.input-excerpts": "مقتطفات المصدر مع مواضعها مطلوبة."
+      }
+    }
   }
 }

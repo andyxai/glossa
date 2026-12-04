@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core'
+import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
 import type { ExecutionSurface, PluginManifest } from '@glossa/plugin-api'
 import { isDesktopShell } from './api'
@@ -197,11 +197,9 @@ export const pluginStoreBatch = async (
  * 以 `http://glossa-plugin.localhost/…` 暴露同名处理函数。
  */
 export const pluginAssetUrl = (pluginId: string, version: string, entry: string): string => {
-  const base =
-    typeof navigator !== 'undefined' && /Win/i.test(navigator.userAgent)
-      ? 'http://glossa-plugin.localhost'
-      : 'glossa-plugin://localhost'
-  return `${base}/${pluginId}/${version}/${entry.replace(/^\/+/, '')}`
+  const base = convertFileSrc('', 'glossa-plugin')
+  const segments = [pluginId, version, ...entry.split('/').filter(Boolean)]
+  return base + segments.map(encodeURIComponent).join('/')
 }
 
 export const executionLabel = (execution: ExecutionSurface): string => {

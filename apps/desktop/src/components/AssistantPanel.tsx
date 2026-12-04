@@ -18,7 +18,7 @@ import {
 import { platformProfile } from '../lib/platform-profile.ts'
 import { sourceDestination, sourceIdentity, sourceIsLocal } from '../services/ai/sources.ts'
 import { startFocusedAssistant } from '../services/assistant/focused.ts'
-import { AiSourceSelect, useAiSources } from './AiSourceSelect.tsx'
+import { AiSourceControls, useAiSources } from './AiSourceSelect.tsx'
 import {
   type ToolCall,
   type ToolDescriptor,
@@ -365,7 +365,11 @@ export const AssistantPanel = ({
                 ...message,
                 status: 'done',
                 error: note,
-                unsourced: message.content.trim() !== '' && message.citations.length === 0,
+                citationAssessment: event.citationAssessment,
+                unsourced:
+                  !event.citationAssessment &&
+                  message.content.trim() !== '' &&
+                  message.citations.length === 0,
               }
             }
             case 'run.aborted':
@@ -1193,9 +1197,19 @@ export const AssistantPanel = ({
                         )}
                       </p>
                     )}
+                    {message.citationAssessment &&
+                      (message.citationAssessment.support !== 'checked-consistent' ||
+                        message.citationAssessment.sourceStatus === 'partial') && (
+                        <p className="assistant-tool-warning" role="note">
+                          {message.citationAssessment.support === 'unsupported' ||
+                          message.citationAssessment.sourceStatus === 'partial'
+                            ? t('部分陈述与引用不一致，或缺少支持证据。')
+                            : t('部分陈述未标注出处。')}
+                        </p>
+                      )}
                     {message.citations.length > 0 && (
-                      <div className="assistant-sources" aria-label={t('引用来源')}>
-                        <span className="assistant-sources-label">{t('来源')}</span>
+                      <div className="assistant-sources" aria-label={t('参考来源')}>
+                        <span className="assistant-sources-label">{t('参考来源')}</span>
                         {message.citations.map((citation) => {
                           const sourceTitle =
                             citation.bookId && resolveBookTitle
@@ -1579,20 +1593,14 @@ export const AssistantPanel = ({
               />
             </div>
             {ai && (
-              <div className="assistant-source-row">
-                <AiSourceSelect
-                  label={t('本轮使用')}
-                  value={selectedSource}
-                  options={ai.options}
-                  disabled={running}
-                  onChange={(source) => setSourceOverride(source ?? null)}
-                />
-                {onOpenSettings && (
-                  <button type="button" className="dialog-button" onClick={onOpenSettings}>
-                    {t('AI 与模型')}
-                  </button>
-                )}
-              </div>
+              <AiSourceControls
+                label={t('本轮使用')}
+                value={selectedSource}
+                options={ai.options}
+                disabled={running}
+                onChange={(source) => setSourceOverride(source ?? null)}
+                onOpenSettings={onOpenSettings}
+              />
             )}
             <div className="assistant-actions">
               <span className="assistant-hint">

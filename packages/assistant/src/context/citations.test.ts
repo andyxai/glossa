@@ -178,3 +178,49 @@ test('直接写片段 cfi 也算引用；cfi 对不上片段则算无依据', ()
   assert.equal(unknown.citations.length, 0)
   assert.equal(unknown.unsupported.length, 1)
 })
+
+test('multilingual negations cannot pass through a matching citation', () => {
+  const cases = [
+    ['The process reduces energy use.', "The process doesn't reduce energy use. [S1]"],
+    ['El proceso reduce el consumo.', 'El proceso no reduce el consumo. [S1]'],
+    ['O processo reduz o consumo.', 'O processo não reduz o consumo. [S1]'],
+    ['この工程はエネルギーを削減します。', 'この工程はエネルギーを削減しません。[S1]'],
+    ['이 공정은 에너지 사용을 줄인다.', '이 공정은 에너지 사용을 줄이지 않는다. [S1]'],
+    ['تقلل العملية استهلاك الطاقة.', 'لا تقلل العملية استهلاك الطاقة. [S1]'],
+  ]
+  for (const [source, answer] of cases) {
+    const passages = numberPassages([passage('a', source)])
+    const report = verifyCitations(answer, passages)
+    assert.equal(report.sourceStatus, 'resolved', answer)
+    assert.equal(report.support, 'unsupported', answer)
+    assert.equal(report.unsupported[0]?.reason, 'negation', answer)
+    assert.deepEqual(report.citations, [], answer)
+  }
+})
+
+test('sentence boundaries keep suffix citations with the correct claim', () => {
+  const passages = numberPassages([passage('a', 'Dr. Rivera recorded 2.5 kWh.')])
+  const report = verifyCitations(
+    'Dr. Rivera recorded 2.5 kWh. [S1] The experiment was repeated.',
+    passages,
+  )
+  assert.equal(report.verdict, 'partial')
+  assert.deepEqual(report.uncited, ['The experiment was repeated.'])
+  assert.equal(report.citations[0]?.label, 'S1')
+  const misplaced = verifyCitations(
+    'Dr. Rivera recorded 2.5 kWh. The experiment was repeated. [S1]',
+    passages,
+  )
+  assert.deepEqual(misplaced.uncited, ['Dr. Rivera recorded 2.5 kWh.'])
+  assert.equal(misplaced.verdict, 'unsupported')
+
+  const arabic = numberPassages([passage('ar', 'بلغ الانخفاض ٢٫٥٪ في التجربة.')])
+  assert.equal(
+    verifyCitations('بلغ الانخفاض 2.5% في التجربة [S1]؟ ثم تغيرت الطريقة.', arabic).verdict,
+    'partial',
+  )
+  assert.equal(
+    verifyCitations('بلغ الانخفاض ٣٫٥٪ في التجربة [S1].', arabic).unsupported[0]?.reason,
+    'number',
+  )
+})

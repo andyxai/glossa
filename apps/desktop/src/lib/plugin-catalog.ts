@@ -17,3 +17,6 @@ export const appendUserPluginCatalog = (entry: CatalogPlugin): void => {
 export const removeUserPluginCatalog = (pluginId: string): void => {
   catalog = catalog.filter((entry) => entry.id !== pluginId)
 }
+
+export const userPluginManifest = (pluginId: string) =>
+  catalog.find((plugin) => plugin.id === pluginId)?.manifest

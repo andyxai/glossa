@@ -1,8 +1,10 @@
+import { pluginUiName, pluginUiText } from '../../lib/plugin-localization.ts'
 import { uiListSeparator, useI18n } from '../../lib/i18n'
 import { useState, useEffect } from 'react'
 import {
   type PluginResource,
   listPluginResources,
+  pluginResourceUiLabel,
   PLUGIN_SETTINGS_CHANGED,
   setPluginResourceEnabled,
   setPluginResourceGroupEnabled,
@@ -77,6 +79,7 @@ export const CapabilitiesSection = () => {
   // 功能目录：内置五模块 + 已加载插件的清单能力，按模块分组。
   // 「可直接调用」沿用助手的执行器判定；停用插件与关闭的提供方在这里只做展示。
   const plugins = userPluginCatalog()
+  const manifests = new Map(plugins.map((plugin) => [plugin.id, plugin.manifest]))
   // 与助手工具表同一判定：移动壳不创建 iframe 执行面，插件能力一律不可调用。
   const executableToolIds = isDesktopShell()
     ? buildPluginToolExecutors({
@@ -151,11 +154,25 @@ export const CapabilitiesSection = () => {
                 }`}
               >
                 <span className="settings-capability-copy">
-                  <strong>{t(entry.displayName)}</strong>
-                  <small>{t(entry.description)}</small>
+                  <strong>
+                    {pluginUiText(
+                      manifests.get(entry.pluginId),
+                      `tools.${entry.toolId}.displayname`,
+                      entry.displayName,
+                    )}
+                  </strong>
+                  <small>
+                    {pluginUiText(
+                      manifests.get(entry.pluginId),
+                      `tools.${entry.toolId}.description`,
+                      entry.description,
+                    )}
+                  </small>
                 </span>
                 <span className="settings-capability-source">
-                  {entry.origin === 'builtin' ? t('内置') : entry.pluginName}
+                  {entry.origin === 'builtin'
+                    ? t('内置')
+                    : pluginUiName(manifests.get(entry.pluginId), entry.pluginName)}
                 </span>
                 <span
                   className={`settings-capability-state${entry.callable ? ' is-callable' : ''}`}
@@ -187,8 +204,20 @@ export const CapabilitiesSection = () => {
                 className="settings-capability-row settings-capability-row-static"
               >
                 <span className="settings-capability-copy">
-                  <strong>{t(skill.displayName)}</strong>
-                  <small>{t(skill.description)}</small>
+                  <strong>
+                    {pluginUiText(
+                      manifests.get(skill.pluginId),
+                      `skills.${skill.skillId}.displayname`,
+                      skill.displayName,
+                    )}
+                  </strong>
+                  <small>
+                    {pluginUiText(
+                      manifests.get(skill.pluginId),
+                      `skills.${skill.skillId}.description`,
+                      skill.description,
+                    )}
+                  </small>
                   <small>
                     {t('涉及能力：{list}', {
                       list: skill.tools.join(uiListSeparator()),
@@ -196,7 +225,9 @@ export const CapabilitiesSection = () => {
                   </small>
                 </span>
                 <span className="settings-capability-source">
-                  {skill.origin === 'builtin' ? t('内置') : skill.pluginName}
+                  {skill.origin === 'builtin'
+                    ? t('内置')
+                    : pluginUiName(manifests.get(skill.pluginId), skill.pluginName)}
                 </span>
                 <span
                   className={`settings-capability-state${skill.callable ? ' is-callable' : ''}`}
@@ -256,7 +287,7 @@ export const CapabilitiesSection = () => {
               {group.items.map((resource) => (
                 <label key={resource.key} className="settings-capability-row">
                   <span className="settings-capability-copy">
-                    <strong>{t(resource.label)}</strong>
+                    <strong>{pluginResourceUiLabel(resource)}</strong>
                     <small>
                       {resource.pluginId.startsWith('builtin.') ? t('内置') : resource.pluginId}
                       {' · '}

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>SDK 样板</title>
+    <title data-message="plugin.name">SDK Example</title>
     <style>
       body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; color: #1f2328; }
       h1 { font-size: 16px; margin: 0 0 4px; }
@@ -16,30 +16,30 @@
     </style>
   </head>
   <body>
-    <h1>SDK 样板</h1>
-    <p id="status">等待宿主握手…</p>
+    <h1 data-message="plugin.name">SDK Example</h1>
+    <p id="status">Connecting to host…</p>
 
     <fieldset>
-      <legend>检索</legend>
-      <input id="query" type="text" value="主题" />
+      <legend data-message="sample.search">Search</legend>
+      <input id="query" type="text" placeholder="Enter a search query" data-placeholder="sample.query" />
       <button id="search">retrieval.search</button>
     </fieldset>
 
     <fieldset>
-      <legend>生成</legend>
-      <input id="question" type="text" value="用一句话概括当前章节的主题" />
+      <legend data-message="sample.generate">Generate</legend>
+      <input id="question" type="text" placeholder="Ask a question about this chapter" data-placeholder="sample.question" />
       <button id="ai">ai.generate</button>
     </fieldset>
 
     <fieldset>
-      <legend>产物</legend>
-      <textarea id="summary" rows="2">样板摘要</textarea>
+      <legend data-message="sample.artifacts">Artifacts</legend>
+      <textarea id="summary" rows="2" placeholder="Enter a sample summary" data-placeholder="sample.summary"></textarea>
       <button id="save">artifacts.propose → submit</button>
       <input id="proposal" type="text" placeholder="proposalId" />
       <button id="check">artifacts.proposal</button>
     </fieldset>
 
     <pre id="output"></pre>
-    <script type="module" src="./dist/main.js"></script>
+    <script src="./dist/main.js"></script>
   </body>
 </html>

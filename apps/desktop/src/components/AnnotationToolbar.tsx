@@ -9,6 +9,8 @@ import {
   type SVGProps,
 } from 'react'
 import { ANNOTATION_COLORS, ANNOTATION_STYLES, type SelectionInfo } from '../lib/annotations'
+import { useAndroidBack } from '../hooks/use-android-back'
+import { ExternalLink } from 'lucide-react'
 import type { AnnotationColor, AnnotationKind, AnnotationStyle } from '../lib/types'
 import { useI18n } from '../lib/i18n'
 import type { SelectionActionView } from '../lib/ui-slots'
@@ -120,6 +122,16 @@ export const AnnotationToolbar = ({
   const toolbarRef = useRef<HTMLDivElement | null>(null)
   const firstColorRef = useRef<HTMLButtonElement | null>(null)
   const noteRef = useRef<HTMLTextAreaElement | null>(null)
+
+  useAndroidBack('panel', () => {
+    if (noteOpen && !busy) {
+      setNoteOpen(false)
+      return true
+    }
+    if (!moreOpen) return false
+    setMoreOpen(false)
+    return true
+  })
 
   useLayoutEffect(() => {
     const element = toolbarRef.current
@@ -436,6 +448,17 @@ export const AnnotationToolbar = ({
           <div className="annotation-primary-actions">
             {markAction}
             {primaryActions.map((action) => renderAction(action, true))}
+            {onAskExternal && (
+              <button
+                type="button"
+                className="annotation-action annotation-reading-action"
+                onClick={onAskExternal}
+                disabled={busy}
+              >
+                <ExternalLink size={16} aria-hidden="true" />
+                {t('问外部 AI')}
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -527,7 +550,7 @@ export const AnnotationToolbar = ({
               {t('网页搜索')}
             </button>
           )}
-          {onAskExternal && (
+          {!compact && onAskExternal && (
             <button
               type="button"
               className="annotation-action"

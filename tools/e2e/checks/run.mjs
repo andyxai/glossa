@@ -759,6 +759,9 @@ const runScenario = async (context, scenario, index) => {
       { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: false },
       sessionId,
     )
+    if (scenario.touch) {
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true }, sessionId)
+    }
     const script = await cdp.send(
       'Page.addScriptToEvaluateOnNewDocument',
       { source: seedSource(scenario) },
@@ -798,6 +801,16 @@ const runScenario = async (context, scenario, index) => {
             return true
           })()`,
         )
+      } else if (step.waitForDom) {
+        const timeout = step.waitForDom.timeout ?? 3000
+        const deadline = Date.now() + timeout
+        let result
+        do {
+          result = await domCheck(cdp, sessionId, step.waitForDom)
+          if (result.ok) break
+          await sleep(80)
+        } while (Date.now() < deadline)
+        if (!result.ok) throw new Error(`等待 DOM 超时：${result.detail}`)
       } else if (step.clickText) {
         const { selector, text } = step.clickText
         const outcome = await evaluate(
@@ -814,6 +827,30 @@ const runScenario = async (context, scenario, index) => {
           })()`,
         )
         if (!outcome) throw new Error(`点击失败：${selector} 含「${text}」`)
+      } else if (step.touchSwipe) {
+        const { selector, direction } = step.touchSwipe
+        await settleAnimations(cdp, sessionId)
+        await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true }, sessionId)
+        const { x, top, bottom } = await evaluate(cdp, sessionId, `(() => {
+          const rect = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+          return {
+            x: Math.round(rect.left + rect.width / 2),
+            top: Math.round(rect.top + rect.height * 0.18),
+            bottom: Math.round(rect.top + rect.height * 0.82),
+          }
+        })()`)
+        const [start, end] = direction === 'up' ? [bottom, top] : [top, bottom]
+        const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: y === undefined ? [] : [{ x, y }],
+        }, sessionId)
+        await touch('touchStart', start)
+        for (let move = 1; move <= 8; move += 1) {
+          await touch('touchMove', Math.round(start + ((end - start) * move) / 8))
+          await sleep(24)
+        }
+        await touch('touchEnd')
+        await sleep(250)
       } else if (step.hover) {
         const { selector, text } = typeof step.hover === 'string' ? { selector: step.hover } : step.hover
         await settleAnimations(cdp, sessionId)
@@ -1029,6 +1066,8 @@ const main = async () => {
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-extensions',
+    // Keep sandboxed same-site frames in the inspected CDP target for DOM assertions.
+    '--disable-features=IsolateSandboxedIframes',
     '--disable-background-networking',
     '--disable-component-update',
     '--disable-sync',

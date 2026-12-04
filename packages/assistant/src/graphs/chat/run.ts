@@ -302,6 +302,9 @@ export async function* runChat(
     yield {
       type: 'run.finished',
       reason: (last?.tool_calls?.length ?? 0) > 0 ? 'max_steps' : 'completed',
+      ...(citations && {
+        citationAssessment: { sourceStatus: citations.sourceStatus, support: citations.support },
+      }),
     }
   } catch (error) {
     if (isAbort(error) || signal.aborted) {

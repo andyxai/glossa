@@ -123,9 +123,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
   font-size: inherit;
+}
+
+button {
   color: inherit;
 }
 

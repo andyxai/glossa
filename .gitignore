@@ -81,3 +81,13 @@ extensions/plugins/*.glossa.zip
 .pytest_cache/
 __pycache__/
 *.pyc
+
+# WorkBuddy 会话数据与本地记忆（工具私有数据，不入库）
+.workbuddy/
+
+# 编辑器交换文件与系统元数据
+*.swp
+*.swo
+*~
+Thumbs.db
+desktop.ini

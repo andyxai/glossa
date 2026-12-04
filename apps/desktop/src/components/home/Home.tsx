@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { HomeEditor } from './HomeEditor'
 import { AppHeader, type AppView } from '../AppHeader'
 import { HeaderMenu } from '../HeaderMenu'
+import { BookImportMenu } from '../BookImportMenu'
 import { isAndroidShell } from '../../lib/api'
-import { BookIcon, HomeIcon, LayoutIcon, PlusIcon, SettingsIcon } from '../icons'
+import { BookIcon, HomeIcon, LayoutIcon, SettingsIcon } from '../icons'
 import type { Book } from '../../lib/types'
 import { createPage, getScreenLayout, withScreenLayout } from '../../lib/home/config'
 import {
@@ -35,6 +36,9 @@ interface Props {
   onOpenLibrary(): void
   onOpenSettings(): void
   onImport(): void
+  importing: boolean
+  onScanFolders?(): void
+  onImportDownloads?(): void
   onReload(): Promise<void>
 }
 
@@ -67,6 +71,9 @@ export const Home = ({
   onOpenLibrary,
   onOpenSettings,
   onImport,
+  importing,
+  onScanFolders,
+  onImportDownloads,
   onReload,
 }: Props) => {
   const { t } = useI18n()
@@ -275,10 +282,13 @@ export const Home = ({
             ]}
           />
         )}
-        <button type="button" className="primary-button" onClick={onImport}>
-          <PlusIcon width={17} height={17} />
-          {t('导入')}
-        </button>
+        <BookImportMenu
+          onImport={onImport}
+          onScanFolders={onScanFolders}
+          onImportDownloads={onImportDownloads}
+          importing={importing}
+          compact
+        />
       </AppHeader>
 
       <div className="home-content">

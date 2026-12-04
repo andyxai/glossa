@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { finished } from 'node:stream/promises'
 import path from 'node:path'
@@ -43,9 +43,16 @@ const main = async () => {
     }
 
     if (!exists) {
-      console.log(`下载 ${dictionary.title} …`)
       try {
-        await download(dictionary.url, target)
+        if (dictionary.snapshot) {
+          const snapshot = path.join(here, dictionary.snapshot)
+          if ((await sha256(snapshot)) !== dictionary.sha256)
+            throw new Error(`${dictionary.title} 源快照校验失败`)
+          await copyFile(snapshot, target)
+        } else {
+          console.log(`下载 ${dictionary.title} …`)
+          await download(dictionary.url, target)
+        }
       } catch (error) {
         await rm(target, { force: true })
         throw error

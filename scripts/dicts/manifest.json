@@ -17,11 +17,12 @@
       "title": "CC-CEDICT",
       "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
       "archive": "cedict_1_0_ts_utf-8_mdbg.txt.gz",
+      "snapshot": "sources/cedict_1_0_ts_utf-8_mdbg.txt.gz",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "source": "CC-CEDICT",
       "output": "cedict.sqlite3",
-      "sha256": "2ec9a065cee371c2ee6a75adda056deef979ee336a7ae45b3d25f2ef2e6d427f"
+      "sha256": "d5bc231915ea252da19863de34c12267ef55188820e094bfe0507d8c68b19c3e"
     }
   ]
 }

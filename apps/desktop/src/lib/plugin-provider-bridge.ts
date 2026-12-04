@@ -1,4 +1,5 @@
-import type { ManifestProvide } from '@glossa/plugin-api'
+import type { ManifestProvide, PluginManifest } from '@glossa/plugin-api'
+import { pluginUiText } from './plugin-localization.ts'
 import { providerAdapterFor, type BridgedCall } from './plugin-provider-adapters.ts'
 import { recordRuntimeTrace } from './runtime-trace.ts'
 
@@ -12,6 +13,7 @@ import { recordRuntimeTrace } from './runtime-trace.ts'
 export interface BridgedProviderOptions {
   pluginId: string
   pluginName: string
+  manifest?: PluginManifest
   provide: ManifestProvide
   call(call: BridgedCall): Promise<unknown>
 }
@@ -52,9 +54,17 @@ export const buildBridgedProvider = (options: BridgedProviderOptions): unknown |
   }
   return adapter.create({
     pluginId: options.pluginId,
-    pluginName: options.pluginName,
+    get pluginName() {
+      return options.pluginName
+    },
     providerId: options.provide.id,
     languages: options.provide.languages,
+    get exportLabel() {
+      const label = options.provide.exportTarget?.label
+      return label === undefined
+        ? undefined
+        : pluginUiText(options.manifest, `export.${options.provide.id}.label`, label)
+    },
     exportTarget: options.provide.exportTarget,
     call,
   })

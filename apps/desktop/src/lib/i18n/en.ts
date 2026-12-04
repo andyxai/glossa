@@ -1,3 +1,64 @@
+/** UI diagnostics and controls that use English when a local translation is unavailable. */
+export const supplementalEnglish: Record<string, string> = {
+  重新加载: 'Reload',
+  内置词典不可删除: 'Built-in dictionaries cannot be deleted',
+  '收起 Git 安装': 'Hide Git installation',
+  '从 Git 仓库安装…': 'Install from a Git repository…',
+  '{id} · 源码 {size}KB · {count} 个文件': '{id} · Source {size} KB · {count} files',
+  核心角色: 'Core role',
+  邻近角色: 'Adjacent role',
+  '数据库正被其他操作占用，请稍后重试': 'The database is busy. Try again shortly.',
+  '本地数据尚未初始化，请重启应用': 'Local data has not been initialized. Restart the app.',
+  '本地数据库暂时不可写，请检查磁盘空间':
+    'The local database is not writable. Check available disk space.',
+  '连接失败，请检查网络或服务状态': 'Connection failed. Check the network or service status.',
+  '没有访问权限，请检查设置': 'Access denied. Check your settings.',
+  '内存不足，请关闭部分任务后重试': 'Out of memory. Close some tasks and try again.',
+  '{message}（{detail}）': '{message} ({detail})',
+  '线程：': 'Thread: ',
+  '编译运行时：': 'Compile runtime: ',
+  'legacy（旧流水线）': 'Legacy pipeline',
+  'graph（LangGraph 编译图）': 'LangGraph compile graph',
+  内存自检: 'In-memory self-test',
+  '第一阶段：跑到审批': 'Stage 1: Run until approval',
+  '第二阶段：允许': 'Stage 2: Allow',
+  '第二阶段：拒绝': 'Stage 2: Reject',
+  检查: 'Check',
+  结果: 'Result',
+  说明: 'Details',
+  耗时: 'Duration',
+  通过: 'Passed',
+  '桌面壳：检查点写入项目 SQLite。第一阶段停住后关闭应用重开，再点第二阶段，才能验证杀进程恢复。':
+    'Checkpoints are stored in the project SQLite database. To test recovery after termination, restart the app after stage 1 stops and then run stage 2.',
+  '当前不是桌面壳：检查点只存在内存里，只能验证图与事件，不能验证持久化恢复。':
+    'This environment stores checkpoints in memory. You can test the graph and events here. Recovery requires the desktop app.',
+  '待审批：{name}（{summary}）': 'Approval pending: {name} ({summary})',
+  'LangGraph agent 在 WebView 里完成加载与执行': 'LangGraph agent loaded and ran in the WebView',
+  '原生事件 {count} 条': 'Native events: {count}',
+  '框架原生流可送达 token': 'The native stream delivers tokens',
+  '收到 text.delta': 'Received text.delta',
+  '写工具停在 humanInTheLoop 中断': 'Write tool paused at the humanInTheLoop interrupt',
+  '待确认：{name}': 'Awaiting approval: {name}',
+  '未产生 interrupt': 'No interrupt was produced',
+  中断期间写工具没有执行: 'Write tool stayed paused',
+  '没有 remember 执行事件': 'No remember execution event',
+  '检查点经 SQLite 落盘': 'Checkpoint saved to SQLite',
+  未读到检查点: 'Checkpoint could not be read',
+  '新实例从 SQLite 读回中断检查点': 'New instance restored the checkpoint from SQLite',
+  没有可恢复检查点: 'No checkpoint available to restore',
+  'Command({ resume }) 让中断继续': 'Command({ resume }) resumed the interrupted run',
+  没有结束事件: 'No completion event',
+  允许后写工具执行: 'Write tool ran after approval',
+  拒绝后写工具未执行: 'Write tool stayed blocked after rejection',
+  无写工具执行事件: 'No write tool execution event',
+  恢复后产生新的检查点: 'Resuming created a new checkpoint',
+  恢复后没有检查点: 'No checkpoint after resuming',
+  '本次运行以 completed 结束': 'Run ended with completed status',
+  '读工具循环：model → tools → model': 'Read tool loop: model → tools → model',
+  'model 调用 {count} 次，reason={reason}': 'Model calls: {count}, reason={reason}',
+  '{count} 条事件': 'Events: {count}',
+}
+
 /** 功能提示与相关学习文案。未收录这些键的语言使用英文回退。 */
 export const featureHintEnglish: Record<string, string> = {
   '先做已到期的回顾，再处理薄弱概念和草稿。':
@@ -621,6 +682,7 @@ export const aiSourcesEnglish: Record<string, string> = {
 export const en: Record<string, string> = {
   ...featureHintEnglish,
   ...aiSourcesEnglish,
+  ...supplementalEnglish,
   '切换为分页（左右翻页）': 'Switch to horizontal page turns',
   '切换为滚动（上下连续）': 'Switch to continuous vertical scrolling',
   自动检测: 'Auto-detect',
@@ -727,9 +789,26 @@ export const en: Record<string, string> = {
   启动时继续阅读: 'Resume reading on launch',
   无法读取或保存阅读工具设置: 'Could not load or save reading tools settings',
   '去其他 App 提问': 'Ask in another app',
+  '问外部 AI': 'Ask external AI',
+  '正在检测本机提问应用…': 'Checking for AI apps on this device…',
+  '无法检测本机应用，可以使用系统分享菜单。':
+    'Could not check for installed apps. You can use the Android share sheet.',
+  使用系统分享菜单: 'Use Android share sheet',
+  选择默认提问应用: 'Choose your default AI app',
+  默认提问应用: 'Default AI app',
+  更改提问应用: 'Change AI app',
+  '确认后记住此选项，下次可以直接使用。': 'Confirm to use this choice next time.',
+  '默认应用已不可用，请重新选择。': 'Your default app is unavailable. Choose another option.',
   '请解释这段文字的意思，并指出关键词。': 'Explain this passage and identify its key terms.',
   请输入搜索词: 'Enter a search term',
   无法打开浏览器: 'Could not open the browser',
+  豆包: 'Doubao',
+  千问: 'Qianwen',
+  打开提问应用: 'Open app',
+  '找不到所选应用。请安装后重试，或选择其他应用。':
+    'The selected app could not be found. Install it and try again, or choose another app.',
+  '应用支持文本分享时会接收问题和选文。否则会复制文本并打开应用，可粘贴后发送。':
+    'Apps that accept shared text will receive the question and passage. Otherwise, the text is copied and you can paste it into the app before sending.',
   无法打开其他应用: 'Could not open another app',
   '查询词会发送给所选搜索引擎。': 'Your query will be sent to the selected search engine.',
   '问题和选中的原文会发送给你选择的应用。':
@@ -784,6 +863,10 @@ export const en: Record<string, string> = {
   '无法恢复备份。': 'Could not restore the backup.',
   词典管理: 'Dictionaries',
   键盘快捷键: 'Keyboard shortcuts',
+  参考来源: 'Reference sources',
+  '部分陈述与引用不一致，或缺少支持证据。':
+    'Some claims conflict with their sources or lack supporting evidence.',
+  '部分陈述未标注出处。': 'Some claims have no citation.',
   问助手: 'Ask assistant',
   开源许可: 'Open-source licenses',
   '导入中…': 'Importing…',
@@ -814,7 +897,17 @@ export const en: Record<string, string> = {
   '还没有收藏的词句。': 'No saved passages yet.',
   书籍不可用: 'Book unavailable',
   打开原文: 'Open source text',
+  下载文件夹: 'Downloads',
+  文档文件夹: 'Documents',
   扫描指定文件夹: 'Scan an authorized folder',
+  扫描设置: 'Scan settings',
+  选择下载目录: 'Choose a Downloads folder',
+  '可选择 Download 下的子文件夹扫描。': 'Choose a subfolder of Downloads to scan.',
+  全选本页: 'Select this page',
+  '已选 {count} 项': '{count} selected',
+  导入选中: 'Import selected',
+  扫描文件类型: 'File formats to scan',
+  大小未知: 'Unknown size',
   扫描目录: 'Scan folder',
   无法读取扫描目录: "Couldn't load scan folders",
   无法授权此目录: "Couldn't authorize this folder",
@@ -981,12 +1074,16 @@ export const en: Record<string, string> = {
   能力与插件: 'Capabilities and plugins',
   '阅读格式、查词、导出与界面入口都按资源独立启停。':
     'Reading formats, lookup, export, and UI entry points can be toggled per resource.',
+  插件界面握手超时: 'The plugin panel timed out while connecting.',
+  插件界面通信失败: 'Communication with the plugin panel failed.',
   运行时门控: 'Runtime gate',
   '开发构建专用：LangGraph 图、SQLite 检查点与写工具审批恢复。':
     'Development builds only: LangGraph graph, SQLite checkpoints, and write-tool approval recovery.',
   当前书籍: 'current book',
   界面语言: 'Interface language',
   应用界面语言: 'App interface language',
+  '界面语言未能保存。本次切换已生效，重启后可能恢复为原设置。':
+    'Could not save the interface language. This change is active now but may revert after restart.',
   '界面语言与 AI 生成语言互不影响。':
     'The interface language and the AI output language are independent.',
   重新检测本地模型: 'Check local models again',
@@ -1334,7 +1431,7 @@ export const en: Record<string, string> = {
   清除本书覆盖: 'Clear book override',
   术语表: 'Glossary',
   '每行一条：原文 = 译文\n例如：attention = 注意力\n空行与 # 开头的行会被忽略':
-    'One entry per line: source = target\nExample: attention = 注意力\nBlank lines and lines starting with # are ignored',
+    'One entry per line: source = target\nExample: attention = focus\nBlank lines and lines starting with # are ignored',
   翻译术语表: 'Translation glossary',
   '术语表在翻译时写入提示词，并参与缓存版本号：改术语后同一段落会重新翻译。':
     'The glossary is included in translation prompts and the cache version: changing a term retranslates the same passage.',
@@ -1892,6 +1989,13 @@ export const en: Record<string, string> = {
   '正在自动保存…': 'Autosaving…',
   '正在解析与排版…': 'Parsing and laying out…',
   '正在读取书签…': 'Loading bookmarks…',
+  '正在解析书籍…': 'Parsing book…',
+  '正在排版章节…': 'Laying out chapter…',
+  '正在排版文档…': 'Laying out document…',
+  '正在解析 Word 文档…': 'Parsing Word document…',
+  '正在解析文本…': 'Parsing text…',
+  '正在解析 PDF…': 'Parsing PDF…',
+  '正在渲染页面…': 'Rendering page…',
   '正在读取书籍文件…': 'Reading book file…',
   '正在读取文件开头…': 'Reading the start of the file…',
   '正在读取许可文本…': 'Loading license texts…',
@@ -2018,6 +2122,10 @@ export const en: Record<string, string> = {
   '返回书库（Esc）': 'Back to library (Esc)',
   '还没有书签。读到想记住的地方，点上面的按钮存一个。':
     'No bookmarks yet. When you reach something worth remembering, use the button above.',
+  '导入 StarDict 的 .ifo 文件，并将配套的词典文件放在同一文件夹。':
+    'Import the StarDict .ifo file and keep its companion dictionary files in the same folder.',
+  '阅读时选中单词，打开「{more}」，再点「{dictionary}」选择已安装的词典应用。':
+    'While reading, select a word, open {more}, then tap {dictionary} to choose an installed dictionary app.',
   '还没有可用的词典。': 'No dictionaries available yet.',
   '还没有图片。添加图片或选择一个文件夹开始。':
     'No images yet. Add images or choose a folder to start.',
@@ -2202,6 +2310,10 @@ export const en: Record<string, string> = {
   '已关闭：打开应用时不再自动拉起 Ollama。': "Off: Ollama won't start when the app opens.",
   '已启用本地模型：{model}': 'Local model enabled: {model}',
   '正在配置…': 'Setting up…',
+  '尚未安装离线词典。': 'No offline dictionaries installed.',
+  '词典数据来自 Princeton WordNet 3.0（WordNet License）和 CC-CEDICT（CC BY-SA 4.0）。':
+    'Dictionary data comes from Princeton WordNet 3.0 (WordNet License) and CC-CEDICT (CC BY-SA 4.0).',
+  词典包校验失败: 'The dictionary package failed verification.',
   下载并启用: 'Download and enable',
   '{annotations} 条标注 · {chapters} 章正文':
     '{annotations} annotations · {chapters} chapters changed',

@@ -17,6 +17,7 @@ import { SettingsPage } from './components/SettingsPage'
 import { BackupSettingsContext, type BackupAction } from './components/settings/general'
 import { TxtImportDialog } from './components/TxtImportDialog'
 import { useReaderFolderChanges } from './hooks/use-reader-folder-changes'
+import { useAndroidBack } from './hooks/use-android-back'
 import {
   getBookOrigin,
   importBookPath,
@@ -140,9 +141,9 @@ export const App = () => {
   const [loading, setLoading] = useState(true)
   const [importing, setImporting] = useState(false)
   const [androidImport, setAndroidImport] = useState<ReaderBookSelection | null>(null)
-  const [androidScanOpen, setAndroidScanOpen] = useState(false)
+  const [folderScanOpen, setFolderScanOpen] = useState(false)
   const [scanContinuation, setScanContinuation] = useState<ScanContinuation | null>(null)
-  const [androidImportBusy, setAndroidImportBusy] = useState(false)
+  const [readerImportBusy, setReaderImportBusy] = useState(false)
   const androidPicking = useRef(false)
   const [error, setError] = useState<string | ImportOutcome[] | null>(null)
   const [restoreImports, setRestoreImports] = useState<ImportOutcome[]>([])
@@ -158,9 +159,10 @@ export const App = () => {
   const [settingsReady, setSettingsReady] = useState(false)
   const { folders: scanSources, reload: reloadScanSources } = useReaderFolderChanges(
     isAndroidShell() && settingsReady,
-    !androidScanOpen && !importing && !androidImportBusy,
+    !folderScanOpen && !importing && !readerImportBusy,
   )
   const [view, setView] = useState<View>('home')
+  const viewHistory = useRef<View[]>([])
   const [learningScope, setLearningScope] = useState<{
     domainId: string
     name: string
@@ -236,16 +238,7 @@ export const App = () => {
       setHomeConfig(config)
       setView(config.startOnHome ? 'home' : 'library')
       setSettingsReady(true)
-      const [onboarded, providers, resume] = await Promise.all([
-        loadGlobalSetting('ai.onboarding'),
-        loadGlobalSetting('ai.providers'),
-        loadGlobalSetting('reader.resumeOnStart').catch(() => false),
-      ])
-      const configured =
-        Boolean(providers) &&
-        typeof providers === 'object' &&
-        Object.keys(providers as Record<string, unknown>).length > 0
-      if (!cancelled) setOnboardingOpen(onboarded !== true && !configured)
+      const resume = await loadGlobalSetting('reader.resumeOnStart').catch(() => false)
       await reload()
       if (!cancelled) {
         setStartupResume(resume === true)
@@ -326,11 +319,8 @@ export const App = () => {
     (mode: 'local' | 'cloud' | 'skip') => {
       setOnboardingOpen(false)
       if (mode === 'cloud') openSettings('settings.ai')
-      void saveSetting('ai.onboarding', 'global', true).catch((cause) =>
-        setError(messageOf(cause, t('发生了未知错误'))),
-      )
     },
-    [openSettings, t],
+    [openSettings],
   )
 
   // 槽位解析按书覆盖优先；切书与回到书库时同步重算。
@@ -660,7 +650,7 @@ export const App = () => {
   }
 
   const handleAndroidImport = async (downloads: boolean) => {
-    if (importing || androidImport || androidImportBusy || androidPicking.current) return
+    if (importing || androidImport || readerImportBusy || androidPicking.current) return
     startupNavigation.current = true
     androidPicking.current = true
     try {
@@ -673,20 +663,24 @@ export const App = () => {
   }
 
   const cancelAndroidImport = () => {
-    if (!androidImport || androidImportBusy) return
+    if (!androidImport || readerImportBusy) return
     void releaseReaderBooks(androidImport.id).catch(() => undefined)
     setAndroidImport(null)
   }
 
-  const confirmAndroidImport = async (selection: ReaderBookSelection) => {
-    if (androidImportBusy || importing || batchRef.current) return
-    setAndroidImportBusy(true)
+  const confirmReaderImport = async (
+    selection: ReaderBookSelection,
+    selectedIndexes?: number[],
+  ) => {
+    if (readerImportBusy || importing || batchRef.current) return
+    setReaderImportBusy(true)
     try {
-      const { paths, failures } = await stageReaderBooks(selection.id)
+      const { paths, failures } = await stageReaderBooks(selection.id, selectedIndexes)
       setAndroidImport(null)
-      await startImport(paths, true, {
+      const fromScan = selection.files.some((file) => file.relativePath !== undefined)
+      await startImport(paths, !(fromScan && isDesktopShell()), {
         id: selection.id,
-        fromScan: selection.files.some((file) => file.relativePath !== undefined),
+        fromScan,
         failures: failures.map(({ name, code }) => ({
           name,
           ok: false,
@@ -705,12 +699,12 @@ export const App = () => {
       setAndroidImport(null)
       setError(t('无法读取选中的文件'))
     } finally {
-      setAndroidImportBusy(false)
+      setReaderImportBusy(false)
     }
   }
 
   const handleImport = async () => {
-    if (importing) return
+    if (importing || readerImportBusy) return
     if (isAndroidShell()) {
       await handleAndroidImport(false)
       return
@@ -725,17 +719,17 @@ export const App = () => {
   }
 
   const openFolderScan = (showChanges = false) => {
-    if (androidImport || androidImportBusy || importing || androidPicking.current) return
+    if (androidImport || readerImportBusy || importing || androidPicking.current) return
     if (showChanges) {
       const folder = scanSources.find((item) => item.available && item.pending > 0)
       if (folder) setScanContinuation({ sourceId: folder.id, offset: 0, changesOnly: true })
     }
     startupNavigation.current = true
-    setAndroidScanOpen(true)
+    setFolderScanOpen(true)
   }
 
   const closeFolderScan = () => {
-    setAndroidScanOpen(false)
+    setFolderScanOpen(false)
     void reloadScanSources()
   }
 
@@ -961,12 +955,27 @@ export const App = () => {
   const navigate = (next: View) => {
     if (next !== 'learning') setLearningScope(null)
     setAssistantOpen(false)
+    if (isAndroidShell() && next !== view) viewHistory.current.push(view)
     setView(next)
   }
 
   // 移动壳没有学习域：任何入口（顶栏、命令面板、领域复习）落到学习页都改回书库。
   const caps = platformCapabilities()
   const shownView: View = view === 'learning' && !caps.learning ? 'library' : view
+
+  useAndroidBack('app', () => {
+    if (!settingsReady || active) return true
+    if (settingsOpen) setSettingsOpen(false)
+    else if (assistantOpen) setAssistantOpen(false)
+    else if (shownView === 'library' && activeProjectId) setActiveProjectId(null)
+    else if (shownView === 'home' && screenId !== 'home') setScreenId('home')
+    else {
+      const previous = viewHistory.current.pop()
+      if (!previous) return false
+      setView(previous)
+    }
+    return true
+  })
 
   if (active) {
     return (
@@ -1032,6 +1041,9 @@ export const App = () => {
           onOpenLibrary={() => navigate('library')}
           onOpenSettings={() => openSettings()}
           onImport={() => void handleImport()}
+          importing={importing || readerImportBusy}
+          onImportDownloads={isAndroidShell() ? () => void handleAndroidImport(true) : undefined}
+          onScanFolders={isAndroidShell() || isDesktopShell() ? () => openFolderScan() : undefined}
           onReload={reload}
         />
       ) : shownView === 'library' ? (
@@ -1041,7 +1053,7 @@ export const App = () => {
           cloudSources={cloudSources}
           activeProjectId={activeProjectId}
           loading={loading}
-          importing={importing}
+          importing={importing || readerImportBusy}
           error={errorText}
           notice={noticeText}
           folderReminder={folderReminder}
@@ -1053,7 +1065,7 @@ export const App = () => {
           onOpenAiSettings={() => openSettings('settings.ai')}
           onImportFolder={() => void handleImportFolder()}
           onImportDownloads={isAndroidShell() ? () => void handleAndroidImport(true) : undefined}
-          onScanFolders={isAndroidShell() ? () => openFolderScan() : undefined}
+          onScanFolders={isAndroidShell() || isDesktopShell() ? () => openFolderScan() : undefined}
           backupRequest={backupRequest}
           onBackupRequestHandled={() => setBackupRequest(null)}
           onImportProject={() => void handleImportProject()}
@@ -1158,15 +1170,24 @@ export const App = () => {
       {onboardingOpen && caps.localModel && (
         <AiOnboarding onDone={finishOnboarding} onOpenSettings={() => finishOnboarding('cloud')} />
       )}
-      {androidScanOpen && (
+      {folderScanOpen && (
         <ReaderScanDialog
           initialContinuation={scanContinuation}
+          trackChanges={isAndroidShell()}
           onClose={closeFolderScan}
-          onImport={(selection, continuation) => {
-            if (importing || androidImportBusy || batchRef.current) return false
+          onImportDownloads={
+            isAndroidShell()
+              ? () => {
+                  closeFolderScan()
+                  void handleAndroidImport(true)
+                }
+              : undefined
+          }
+          onImport={(selection, selectedIndexes, continuation) => {
+            if (importing || readerImportBusy || batchRef.current) return false
             setScanContinuation(continuation)
-            setAndroidScanOpen(false)
-            void confirmAndroidImport(selection)
+            setFolderScanOpen(false)
+            void confirmReaderImport(selection, selectedIndexes)
             return true
           }}
         />
@@ -1178,8 +1199,8 @@ export const App = () => {
           description={t('支持的文件将导入书库。')}
           confirmLabel={t('导入书籍')}
           confirmDisabled={!androidImport.files.some((file) => file.supported)}
-          busy={androidImportBusy}
-          onConfirm={() => void confirmAndroidImport(androidImport)}
+          busy={readerImportBusy}
+          onConfirm={() => void confirmReaderImport(androidImport)}
           onCancel={cancelAndroidImport}
         >
           <ul className="reader-import-files">

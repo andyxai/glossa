@@ -1,14 +1,19 @@
 #!/usr/bin/env node
 import { gunzipSync } from 'node:zlib'
-import { readFile, rm, stat } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, rm } from 'node:fs/promises'
 import { DatabaseSync } from 'node:sqlite'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const manifestPath = path.join(here, 'manifest.json')
-const cacheDir = path.join(here, 'cache')
-const outputDir = path.resolve(here, '../../apps/desktop/src-tauri/resources/dicts')
+const { values } = parseArgs({ options: { cache: { type: 'string' }, output: { type: 'string' } } })
+const cacheDir = path.resolve(values.cache ?? path.join(here, 'cache'))
+const outputDir = path.resolve(
+  values.output ?? path.join(here, '../../apps/desktop/src-tauri/resources/dicts'),
+)
 
 const WORDNET_FILES = ['data.noun', 'data.verb', 'data.adj', 'data.adv']
 const POS_LABEL = { n: 'n.', v: 'v.', a: 'adj.', s: 'adj.', r: 'adv.' }
@@ -69,9 +74,8 @@ const splitWordnetLine = (line) => {
   return { pos, gloss, lemmas }
 }
 
-const buildWordnet = async (manifest) => {
-  const archivePath = path.join(cacheDir, manifest.archive)
-  const archive = gunzipSync(await readFile(archivePath))
+const buildWordnet = async (manifest, compressed) => {
+  const archive = gunzipSync(compressed)
   const files = readTar(archive)
   const wanted = new Map()
   for (const name of WORDNET_FILES) {
@@ -116,9 +120,8 @@ const buildWordnet = async (manifest) => {
 
 const CEDICT_LINE = /^(\S+)\s+(\S+)\s+\[([^\]]*)\]\s+\/(.*)\/$/
 
-const buildCedict = async (manifest) => {
-  const archivePath = path.join(cacheDir, manifest.archive)
-  const text = gunzipSync(await readFile(archivePath)).toString('utf8')
+const buildCedict = async (manifest, compressed) => {
+  const text = gunzipSync(compressed).toString('utf8')
   const entries = new Map()
 
   for (const rawLine of text.split('\n')) {
@@ -149,15 +152,21 @@ const buildCedict = async (manifest) => {
 
 const main = async () => {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
-  for (const dictionary of manifest.dictionaries) {
-    const archivePath = path.join(cacheDir, dictionary.archive)
-    try {
-      await stat(archivePath)
-    } catch {
-      throw new Error(`缺少 ${dictionary.archive}，请先运行 npm run dicts:fetch`)
-    }
+  const sources = await Promise.all(
+    manifest.dictionaries.map(async (dictionary) => {
+      const compressed = await readFile(path.join(cacheDir, dictionary.archive))
+      if (createHash('sha256').update(compressed).digest('hex') !== dictionary.sha256) {
+        throw new Error(`${dictionary.archive} 的 SHA-256 与源清单不符`)
+      }
+      return { dictionary, compressed }
+    }),
+  )
+  await mkdir(outputDir, { recursive: true })
+  for (const { dictionary, compressed } of sources) {
     const count =
-      dictionary.id === 'wordnet' ? await buildWordnet(dictionary) : await buildCedict(dictionary)
+      dictionary.id === 'wordnet'
+        ? await buildWordnet(dictionary, compressed)
+        : await buildCedict(dictionary, compressed)
     console.log(`生成 ${dictionary.output}：${count} 个词条`)
   }
 }

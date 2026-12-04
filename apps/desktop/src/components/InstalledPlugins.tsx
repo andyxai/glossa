@@ -1,3 +1,4 @@
+import { pluginUiName, pluginUiText } from '../lib/plugin-localization.ts'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { isDesktop } from '../lib/api'
 import {
@@ -71,7 +72,7 @@ const PluginStatusLine = ({ status }: { status: UserPluginStatus | undefined }) 
 }
 
 const permissionsText = (plugin: InstalledPlugin): string => {
-  const all = [...plugin.permissions.required, ...plugin.permissions.optional]
+  const all = [...plugin.permissions.required, ...(plugin.permissions.optional ?? [])]
   return all.length > 0 ? all.join(uiListSeparator()) : translate('无需权限')
 }
 
@@ -83,22 +84,19 @@ const trustText = (tier: string, publisher: InstalledPlugin['publisher']): strin
 }
 
 /** 清单来自磁盘或安装包，字段可能缺失；只取可读的能力名。 */
-const capabilityNamesOf = (tools: unknown): string[] =>
-  Array.isArray(tools)
+const capabilityNamesOf = (manifest: ReturnType<typeof installedManifest>): string[] => {
+  const tools = manifest?.contributes?.tools
+  return Array.isArray(tools)
     ? tools
-        .map((tool) =>
-          typeof (tool as { displayName?: unknown })?.displayName === 'string'
-            ? (tool as { displayName: string }).displayName
-            : '',
-        )
+        .filter((tool) => typeof tool?.id === 'string' && typeof tool?.displayName === 'string')
+        .map((tool) => pluginUiText(manifest, `tools.${tool.id}.displayname`, tool.displayName))
         .filter((name) => name.length > 0)
     : []
+}
 
 /** 未通过校验或未加载的插件没有清单缓存，返回空。 */
 const capabilityNames = (pluginId: string): string[] =>
-  capabilityNamesOf(
-    userPluginCatalog().find((entry) => entry.id === pluginId)?.manifest.contributes?.tools,
-  )
+  capabilityNamesOf(installedManifest(pluginId))
 
 /** 已安装版本的清单：更新比对与能力差集都以它为准；加载失败时为 undefined。 */
 const installedManifest = (pluginId: string) =>
@@ -125,9 +123,15 @@ const updateStateText = (state: GitUpdateState): string => {
   return translate('仓库中已移除')
 }
 
-/** 差集展示名字；id 对用户没有意义。 */
-const catalogNamesOf = (refs: Array<{ name: string }>): string =>
-  refs.map((ref) => ref.name).join(uiListSeparator())
+/** 差集展示按候选版本或已安装版本的目录取名称。 */
+const catalogNamesOf = (
+  manifest: ReturnType<typeof installedManifest>,
+  kind: 'tools' | 'skills',
+  refs: Array<{ id: string; name: string }>,
+): string =>
+  refs
+    .map(({ id, name }) => pluginUiText(manifest, `${kind}.${id}.displayname`, name))
+    .join(uiListSeparator())
 
 const changeText = (candidate: InstallCandidate): string => {
   const to = candidate.inspected.manifest.version
@@ -268,7 +272,11 @@ export const InstalledPlugins = () => {
       return
     }
     if (item.state === 'current') {
-      setNotice(t('{name} 已是最新版本。', { name: item.plugin.name }))
+      setNotice(
+        t('{name} 已是最新版本。', {
+          name: pluginUiName(installedManifest(item.plugin.id), item.plugin.name),
+        }),
+      )
       return
     }
     setNotice(t('仓库中没有找到 {id}，可能已被移除。', { id: item.plugin.id }))
@@ -283,7 +291,7 @@ export const InstalledPlugins = () => {
       const rolled = await rollbackPlugin(plugin.id)
       await reloadUserPlugins()
       return t('{name} {version} 加载失败，已自动回滚到 {previous}。', {
-        name: plugin.name,
+        name: pluginUiName(installedManifest(plugin.id), plugin.name),
         version: plugin.version,
         previous: rolled.version,
       })
@@ -298,31 +306,31 @@ export const InstalledPlugins = () => {
     if (status?.state === 'failed') {
       if (plugin.previousVersion) return rollbackToPrevious()
       return t('已安装 {name} {version}，但未能启用：{reason}', {
-        name: plugin.name,
+        name: pluginUiName(installedManifest(plugin.id), plugin.name),
         version: plugin.version,
         reason: status.reason ?? statusLabel(status.state),
       })
     }
     if (change === 'upgrade') {
       return t('已升级 {name} 到 {version}，已立即启用。', {
-        name: plugin.name,
+        name: pluginUiName(installedManifest(plugin.id), plugin.name),
         version: plugin.version,
       })
     }
     if (change === 'downgrade') {
       return t('已降级 {name} 到 {version}，已立即启用。', {
-        name: plugin.name,
+        name: pluginUiName(installedManifest(plugin.id), plugin.name),
         version: plugin.version,
       })
     }
     if (change === 'refresh') {
       return t('已同步 {name} 到提交 {commit}，已立即启用。', {
-        name: plugin.name,
+        name: pluginUiName(installedManifest(plugin.id), plugin.name),
         commit: plugin.source?.commit?.slice(0, 7) ?? '',
       })
     }
     return t('已安装 {name} {version}，已立即启用。', {
-      name: plugin.name,
+      name: pluginUiName(installedManifest(plugin.id), plugin.name),
       version: plugin.version,
     })
   }
@@ -356,13 +364,15 @@ export const InstalledPlugins = () => {
       if (status?.state === 'failed') {
         setNotice(
           t('已重载 {name}，但仍未启用：{reason}', {
-            name: plugin.name,
+            name: pluginUiName(installedManifest(plugin.id), plugin.name),
             reason: status.reason ?? statusLabel(status.state),
           }),
         )
         return
       }
-      setNotice(t('已重载 {name}。', { name: plugin.name }))
+      setNotice(
+        t('已重载 {name}。', { name: pluginUiName(installedManifest(plugin.id), plugin.name) }),
+      )
     } catch (cause) {
       setError(messageOf(cause))
     } finally {
@@ -657,9 +667,11 @@ export const InstalledPlugins = () => {
       !window.confirm(
         isLocal
           ? t('卸载 {name}？只移除安装记录，不会删除本地源码目录。', {
-              name: plugin.name,
+              name: pluginUiName(installedManifest(plugin.id), plugin.name),
             })
-          : t('卸载 {name}？插件数据会保留，可手动清理。', { name: plugin.name }),
+          : t('卸载 {name}？插件数据会保留，可手动清理。', {
+              name: pluginUiName(installedManifest(plugin.id), plugin.name),
+            }),
       )
     )
       return
@@ -674,8 +686,10 @@ export const InstalledPlugins = () => {
       if (diagnosticsFor === plugin.id) setDiagnosticsFor(null)
       setNotice(
         isLocal
-          ? t('已卸载 {name}，本地源码目录未删除。', { name: plugin.name })
-          : t('已卸载 {name}。', { name: plugin.name }),
+          ? t('已卸载 {name}，本地源码目录未删除。', {
+              name: pluginUiName(installedManifest(plugin.id), plugin.name),
+            })
+          : t('已卸载 {name}。', { name: pluginUiName(installedManifest(plugin.id), plugin.name) }),
       )
       await reloadUserPlugins()
     } catch (cause) {
@@ -811,7 +825,7 @@ export const InstalledPlugins = () => {
                 <div key={item.subdir} className="settings-plugin-row">
                   <div className="settings-plugin-meta">
                     <strong>
-                      {t(item.manifest.name)} {item.manifest.version}
+                      {pluginUiName(item.manifest, item.manifest.name)} {item.manifest.version}
                     </strong>
                     <small>
                       {item.manifest.id} · {t(executionLabel(item.manifest.execution ?? 'builtin'))}{' '}
@@ -883,7 +897,7 @@ export const InstalledPlugins = () => {
                 <div key={item.subdir} className="settings-plugin-row">
                   <div className="settings-plugin-meta">
                     <strong>
-                      {t(item.manifest.name)} {item.manifest.version}
+                      {pluginUiName(item.manifest, item.manifest.name)} {item.manifest.version}
                     </strong>
                     <small>
                       {item.manifest.id} · {t(executionLabel(item.manifest.execution ?? 'builtin'))}{' '}
@@ -945,7 +959,8 @@ export const InstalledPlugins = () => {
                       key={item.plugin.id}
                       className={item.state === 'missing' ? 'settings-plugin-broken' : undefined}
                     >
-                      {t(item.plugin.name)} {item.plugin.version} · {updateStateText(item.state)}
+                      {pluginUiName(installedManifest(item.plugin.id), item.plugin.name)}{' '}
+                      {item.plugin.version} · {updateStateText(item.state)}
                     </small>
                   ))}
                 </div>
@@ -958,7 +973,9 @@ export const InstalledPlugins = () => {
                       disabled={busy}
                       onClick={() => openCachedCandidate(item)}
                     >
-                      {t('查看更新 {name}', { name: t(item.plugin.name) })}
+                      {t('查看更新 {name}', {
+                        name: pluginUiName(installedManifest(item.plugin.id), item.plugin.name),
+                      })}
                     </button>
                   ))}
                 </div>
@@ -973,7 +990,7 @@ export const InstalledPlugins = () => {
           <div className="settings-plugin-row">
             <div className="settings-plugin-meta">
               <strong>
-                {t(plugin.name)}
+                {pluginUiName(installedManifest(plugin.id), plugin.name)}
                 {plugin.version ? ` ${plugin.version}` : ''}
               </strong>
               <small>
@@ -1091,7 +1108,8 @@ export const InstalledPlugins = () => {
         <div className="settings-plugin-consent">
           <h4>{t(candidate.change === 'refresh' ? '确认同步' : '确认安装')}</h4>
           <p>
-            {t(candidate.inspected.manifest.name)} {candidate.inspected.manifest.version}
+            {pluginUiName(candidate.inspected.manifest, candidate.inspected.manifest.name)}{' '}
+            {candidate.inspected.manifest.version}
             {' · '}
             {t(executionLabel(candidate.inspected.manifest.execution ?? 'builtin'))}
           </p>
@@ -1154,10 +1172,10 @@ export const InstalledPlugins = () => {
                 ].join('、') || t('无'),
             })}
           </p>
-          {capabilityNamesOf(candidate.inspected.manifest.contributes?.tools).length > 0 && (
+          {capabilityNamesOf(candidate.inspected.manifest).length > 0 && (
             <p className="settings-capabilities-note">
               {t('提供的能力：{list}', {
-                list: capabilityNamesOf(candidate.inspected.manifest.contributes?.tools).join('、'),
+                list: capabilityNamesOf(candidate.inspected.manifest).join('、'),
               })}
             </p>
           )}
@@ -1171,42 +1189,66 @@ export const InstalledPlugins = () => {
               {capabilityDiff.addedTools.length > 0 && (
                 <p className="settings-capabilities-note">
                   {t('新增能力：{list}', {
-                    list: catalogNamesOf(capabilityDiff.addedTools),
+                    list: catalogNamesOf(
+                      candidate.inspected.manifest,
+                      'tools',
+                      capabilityDiff.addedTools,
+                    ),
                   })}
                 </p>
               )}
               {capabilityDiff.removedTools.length > 0 && (
                 <p className="settings-capabilities-note">
                   {t('移除能力：{list}', {
-                    list: catalogNamesOf(capabilityDiff.removedTools),
+                    list: catalogNamesOf(
+                      installedManifest(candidate.inspected.manifest.id),
+                      'tools',
+                      capabilityDiff.removedTools,
+                    ),
                   })}
                 </p>
               )}
               {capabilityDiff.assistantTools.length > 0 && (
                 <p className="settings-plugin-attention">
                   {t('新增开放给助手：{list}', {
-                    list: catalogNamesOf(capabilityDiff.assistantTools),
+                    list: catalogNamesOf(
+                      candidate.inspected.manifest,
+                      'tools',
+                      capabilityDiff.assistantTools,
+                    ),
                   })}
                 </p>
               )}
               {capabilityDiff.writeTools.length > 0 && (
                 <p className="settings-plugin-attention">
                   {t('由只读变为写入：{list}', {
-                    list: catalogNamesOf(capabilityDiff.writeTools),
+                    list: catalogNamesOf(
+                      candidate.inspected.manifest,
+                      'tools',
+                      capabilityDiff.writeTools,
+                    ),
                   })}
                 </p>
               )}
               {capabilityDiff.addedSkills.length > 0 && (
                 <p className="settings-capabilities-note">
                   {t('新增技能：{list}', {
-                    list: catalogNamesOf(capabilityDiff.addedSkills),
+                    list: catalogNamesOf(
+                      candidate.inspected.manifest,
+                      'skills',
+                      capabilityDiff.addedSkills,
+                    ),
                   })}
                 </p>
               )}
               {capabilityDiff.removedSkills.length > 0 && (
                 <p className="settings-capabilities-note">
                   {t('移除技能：{list}', {
-                    list: catalogNamesOf(capabilityDiff.removedSkills),
+                    list: catalogNamesOf(
+                      installedManifest(candidate.inspected.manifest.id),
+                      'skills',
+                      capabilityDiff.removedSkills,
+                    ),
                   })}
                 </p>
               )}

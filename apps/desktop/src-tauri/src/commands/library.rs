@@ -222,12 +222,26 @@ pub(crate) fn get_book_file(
     state: tauri::State<'_, AppState>,
     id: String,
 ) -> Result<tauri::ipc::Response, String> {
+    let (file_name, mut file) = {
+        let conn = state.db.lock().map_err(|_| "数据库忙".to_string())?;
+        db::require_active_book(&conn, &id)?;
+        let file_name = db::file_name(&conn, &id)?.ok_or_else(|| "书籍不存在".to_string())?;
+        validate_file_name(&file_name, &id)?;
+        let file = fs::File::open(state.books_dir.join(&file_name))
+            .map_err(|error| format!("读取书籍文件失败：{error}"))?;
+        (file_name, file)
+    };
+
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)
+        .map_err(|error| format!("读取书籍文件失败：{error}"))?;
+    drop(file);
+
     let conn = state.db.lock().map_err(|_| "数据库忙".to_string())?;
     db::require_active_book(&conn, &id)?;
-    let file_name = db::file_name(&conn, &id)?.ok_or_else(|| "书籍不存在".to_string())?;
-    validate_file_name(&file_name, &id)?;
-    let bytes = fs::read(state.books_dir.join(&file_name))
-        .map_err(|error| format!("读取书籍文件失败：{error}"))?;
+    if db::file_name(&conn, &id)?.as_deref() != Some(file_name.as_str()) {
+        return Err("book_not_found".into());
+    }
     db::touch_opened(&conn, &id)?;
     Ok(tauri::ipc::Response::new(bytes))
 }

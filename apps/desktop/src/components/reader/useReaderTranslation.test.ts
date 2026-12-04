@@ -5,7 +5,7 @@ import { setImmediate } from 'node:timers/promises'
 import { compileFunction } from 'node:vm'
 import { ModuleKind, transpileModule } from 'typescript'
 import type { SelectionInfo } from '../../lib/annotations.ts'
-import type { TranslateParagraphInput } from '../../services/translation.ts'
+import type { TranslateParagraphInput, TranslationResult } from '../../services/translation.ts'
 import type { useReaderTranslation } from './useReaderTranslation.ts'
 
 const source = readFileSync(new URL('./useReaderTranslation.ts', import.meta.url), 'utf8')
@@ -29,7 +29,7 @@ const selection: SelectionInfo = {
 
 type Context = Parameters<typeof useReaderTranslation>[0]
 
-function setup(targetLang: string, defaultLocal = true) {
+function setup(targetLang: string, defaultLocal = true, cached: TranslationResult | null = null) {
   const settings = { targetLang, glossary: { version: 1, entries: [] } }
   const engine = { targetLang, providerId: 'fake', model: null }
   const requests: TranslateParagraphInput[] = []
@@ -38,6 +38,7 @@ function setup(targetLang: string, defaultLocal = true) {
   let refIndex = 0
   let effectIndex = 0
   let writes = 0
+  let gateChecks = 0
   let translation: Context['translation'] = null
   const context: Omit<Context, 'translation'> = {
     translationSessionRef: { current: 0 },
@@ -100,6 +101,10 @@ function setup(targetLang: string, defaultLocal = true) {
       TranslationError: class extends Error {},
       loadTranslationSettings: async () => settings,
       resolveTranslationEngine: async () => ({ ok: true, engine }),
+      loadCachedParagraphTranslation: async () => cached,
+      ensureTranslationRequestAvailable: async () => {
+        gateChecks += 1
+      },
       selectionTranslationInstruction: () => 'Use the selected text and glossary.',
       resolveTranslationMode: ({ bookLanguage }: { bookLanguage: string }) =>
         bookLanguage === targetLang ? 'explain' : 'translate',
@@ -140,6 +145,9 @@ function setup(targetLang: string, defaultLocal = true) {
     get writes() {
       return writes
     },
+    get gateChecks() {
+      return gateChecks
+    },
     requests,
   }
 }
@@ -150,7 +158,27 @@ test('沿用默认在线来源的选段翻译也先预览', async () => {
   openTranslation(selection)
   await setImmediate()
   assert.equal(reader.requests.length, 0)
+  assert.equal(reader.gateChecks, 1)
   assert.equal(reader.translation?.approval?.text, selection.quote)
+})
+
+test('在线来源的已存选段译文直接显示，无需检查在线可用性或确认外发', async () => {
+  const cached: TranslationResult = {
+    text: '已经保存的译文',
+    providerId: 'fake',
+    label: 'LLM · fake',
+    targetLang: 'zh',
+    mode: 'translate',
+    cached: true,
+  }
+  const reader = setup('zh', false, cached)
+  reader.render().openTranslation(selection)
+  await setImmediate()
+
+  assert.equal(reader.translation?.result, cached)
+  assert.equal(reader.translation?.approval, undefined)
+  assert.equal(reader.gateChecks, 0)
+  assert.equal(reader.requests.length, 0)
 })
 
 test('选段外发需确认同一份原文，修改选段后重新预览', async () => {

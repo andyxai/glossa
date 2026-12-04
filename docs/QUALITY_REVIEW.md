@@ -1,6 +1,6 @@
 # 0.1 代码质量与分层复核
 
-历史复核，日期为 2026-11-18。源码为 `b8a5ff6` 加当时的工作树改动。现行路径、schema 与验证结果见[架构地图](ARCHITECTURE.md)及[本仓交接验证](releases/v0.1.0.md#本仓交接验证)。
+历史复核，日期为 2026-11-18。源码为 `b8a5ff6` 加当时的工作树改动。现行路径、schema 与验证结果见[架构地图](ARCHITECTURE.md)及[当前版本基线](releases/v0.1.3.md)。
 
 结论：本轮已完成应用服务、原生持久化与命令边界的整理，补齐生产代码和测试的类型检查，并把编码格式与依赖方向纳入自动检查。0.1 有了可维护、可复核的结构基线；阅读器生命周期和少数原生领域模块仍然复杂，应继续按真实修改热点治理。
 
@@ -29,7 +29,7 @@
 
 ## 验证证据
 
-统一入口为 `npm run check`、`npm run check:rust-format` 和 `npm run test:rust`；SDK 样板单独构建，Rust 另核对无特性与 `ai,cloud` 组合。最终结果及日志索引见 [0.1 定版基线](releases/v0.1.0.md)。
+统一入口为 `npm run check`、`npm run check:rust-format` 和 `npm run test:rust`；SDK 样板单独构建，Rust 另核对无特性与 `ai,cloud` 组合。最终结果及日志索引见 [当前版本基线](releases/v0.1.3.md)。
 
 整理中曾暴露的 assistant/knowledge 测试类型错误已经修复，不再作为当前未解决结论。浏览器 mock、原生单测与真实壳验收分别记录，互不替代。
 

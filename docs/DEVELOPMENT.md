@@ -45,7 +45,7 @@ npm run dev -w @glossa/desktop   # Vite 前端开发服务
 | `npm run build -w @glossa/desktop` | TypeScript + Vite 生产构建，不生成安装包 |
 | `npm run build` | Tauri 桌面构建，含模型运行库和系统打包 |
 
-定版自动检查至少执行 `npm run check`、`npm run check:rust-format` 与 `npm run test:rust`。它们不替代真实系统文件对话框、WebView、系统钥匙串、安装升级、模型质量和目标平台签收。自动结果及尚未覆盖的项目统一记入[版本基线](releases/v0.1.0.md)。
+定版自动检查至少执行 `npm run check`、`npm run check:rust-format` 与 `npm run test:rust`。它们不替代真实系统文件对话框、WebView、系统钥匙串、安装升级、模型质量和目标平台签收。自动结果及尚未覆盖的项目统一记入[版本基线](releases/v0.1.3.md)。
 
 `npm run test:ui` 每次构建当前源码，不能仅复用 `tools/e2e/out/site` 里的旧页面。只调单场景时，可先运行 `python3 tools/e2e/build-site.py`，再运行 `node tools/e2e/checks/run.mjs --only=project-dialog`。工装细节见 [E2E README](../tools/e2e/README.md)。
 
@@ -93,7 +93,7 @@ GLOSSA_BOOK_CORPUS=/path/to/books node tools/eval/knowledge/run-extraction.mjs -
 
 ## 5. 交付
 
-发布命令、平台验证与回退顺序见[0.1 定版基线](releases/v0.1.0.md)。执行发布会生成本机产物；推送 tag、上传附件与对外发布由实际发布操作另行执行。
+发布命令、平台验证与回退顺序见[当前版本基线](releases/v0.1.4.md)。打包命令生成本机产物。Git 标签、附件上传与公开发布按[发版规范](releases/README.md#发布步骤)执行。
 
 ### 界面语言
 
@@ -133,10 +133,11 @@ rustup target add x86_64-pc-windows-gnullvm
 node scripts/build-windows-cross.mjs \
   --llvm-mingw /path/to/llvm-mingw \
   --onnx-runtime /path/to/microsoft.ml.onnxruntime.1.31.0.nupkg \
+  --dictionaries none \
   --output /path/to/new-windows-test-directory
 ```
 
-输出目录包含未签名的 NSIS 安装程序、安装包 SHA-256 和解包后各运行库的校验记录。在装有 WebView2 与 x64 Visual C++ v14 运行库的 Windows 11 上验证安装、覆盖升级及阅读功能。 [LLVM-MinGW 下载](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261117) · [ONNX Runtime NuGet 下载](https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.31.0/microsoft.ml.onnxruntime.1.31.0.nupkg) · [WebView2 分发](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) · [Visual C++ 运行库](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
+输出目录包含未签名的 NSIS 安装程序、安装包 SHA-256 和解包后的词典及运行库校验记录。`--dictionaries` 也可选 `all`、`en` 或 `zh`，默认采用 `all`。在装有 WebView2 与 x64 Visual C++ v14 运行库的 Windows 11 上验证安装、覆盖升级及阅读功能。 [LLVM-MinGW 下载](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261117) · [ONNX Runtime NuGet 下载](https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.31.0/microsoft.ml.onnxruntime.1.31.0.nupkg) · [WebView2 分发](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) · [Visual C++ 运行库](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 
 ### 应用图标
 
@@ -158,6 +159,8 @@ npm run release -- --platform android --android-package play --android-version-c
 ```
 
 本地连接调试设备可运行 `npm run tauri:android:dev -w @glossa/desktop`。直接调用 Android 构建入口可用 `npm run tauri:android:build -w @glossa/desktop`，发布验收使用上面的发布脚本。生成的 Gradle 工程位于 `apps/desktop/src-tauri/gen/android/`。应用原生插件和启动 Activity 源码随仓，重新初始化时由脚本接入生成工程。
+
+Android release 构建默认从原生库剥离静态符号表，保留运行时所需的动态符号。调试构建继续使用原有调试配置。
 
 Android 工具链使用 `ANDROID_HOME`、`NDK_HOME` 和 `JAVA_HOME` 定位。若 `rustup target list --installed` 已列出目标而 Cargo 仍报 `can't find crate for core`，检查 `command -v cargo`、`rustc --print sysroot` 与 `rustup which cargo`。使用 rustup 管理目标时，让该工具链的 Cargo 和 rustc 同时位于 PATH 前面。
 

@@ -1,10 +1,10 @@
 # 释读 Glossa 产品需求文档（PRD）
 
-> 0.1 口径（2026-11-18）：本文保留完整需求与阶段目标，文档版本号独立于应用版本。当前交付范围及待签收项见 [0.1 定版基线](../releases/v0.1.0.md)；讨论项和远期需求不自动进入本版。
+> 0.1 口径（2026-11-18）：本文保留完整需求与阶段目标，文档版本号独立于应用版本。当前交付范围及待签收项见 [当前版本基线](../releases/v0.1.3.md)；讨论项和远期需求不自动进入本版。
 
 - 版本：v0.5.2
 - 日期：2026-11-09
-- 状态：需求基线（讨论稿）。标注"待拍板"的条目尚未定稿；「阶段」列是计划归属，实际交付以 [docs/iterations/](../history/iterations/README.md) 与 [文档总索引](../releases/v0.1.0.md) 为准。
+- 状态：需求基线（讨论稿）。标注"待拍板"的条目尚未定稿；「阶段」列是计划归属，实际交付以 [docs/iterations/](../history/iterations/README.md) 与 [版本基线](../releases/v0.1.3.md) 为准。
 - 分期执行与当期范围见 [docs/iterations/](../history/iterations/README.md)
 - 技术需求见 [TECHNICAL_REQUIREMENTS.md](TECHNICAL_REQUIREMENTS.md)
 - 产品设计与 UI 规格见 [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md)，可交互原型见 [prototype/index.html](prototype/index.html)

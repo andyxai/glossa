@@ -4728,25 +4728,28 @@ pub struct QuizWrongRow {
     pub retest_id: Option<String>,
 }
 
+const WRONG_QUIZ_ANSWERS: &str = "FROM quiz_answers a JOIN quiz_questions q ON q.id = a.question_id
+    WHERE (a.correct = 0 OR (a.correct IS NULL AND a.score IS NOT NULL AND a.score < 1))";
+
+const MATCHING_OPEN_RETEST: &str = "FROM retest_items t
+    WHERE t.status = 'open' AND t.entity_id = q.entity_id
+      AND ((t.book_id IS NULL AND q.book_id IS NULL) OR t.book_id = q.book_id)";
+
 fn quiz_wrong_list_locked(
     conn: &Connection,
     book_id: Option<&str>,
     limit: i64,
 ) -> Result<Vec<QuizWrongRow>, String> {
     let mut statement = conn
-        .prepare(
+        .prepare(&format!(
             "SELECT a.id, a.question_id, q.entity_id, q.book_id, q.stem, a.created_at,
                 a.attribution, a.attribution_note,
-                (SELECT t.id FROM retest_items t
-                 WHERE t.status = 'open' AND t.entity_id = q.entity_id
-                   AND ((t.book_id IS NULL AND q.book_id IS NULL) OR t.book_id = q.book_id)
-                 ORDER BY t.created_at DESC LIMIT 1)
-             FROM quiz_answers a JOIN quiz_questions q ON q.id = a.question_id
-             WHERE (a.correct = 0 OR (a.correct IS NULL AND a.score IS NOT NULL AND a.score < 1))
+                (SELECT t.id {MATCHING_OPEN_RETEST} ORDER BY t.created_at DESC LIMIT 1)
+             {WRONG_QUIZ_ANSWERS}
                AND (?1 IS NULL OR q.book_id = ?1)
              ORDER BY a.created_at DESC, a.id DESC
-             LIMIT ?2",
-        )
+             LIMIT ?2"
+        ))
         .map_err(|error| format!("准备错题查询失败：{error}"))?;
     let rows = statement
         .query_map(params![book_id, limit.clamp(1, 50)], |row| {
@@ -4775,6 +4778,24 @@ pub fn learning_quiz_wrong_list(
 ) -> Result<Vec<QuizWrongRow>, String> {
     let conn = state.db.lock().map_err(|_| "数据库忙".to_string())?;
     quiz_wrong_list_locked(&conn, book_id.as_deref(), limit.unwrap_or(10))
+}
+
+fn quiz_wrong_pending_count_locked(conn: &Connection) -> Result<i64, String> {
+    conn.query_row(
+        &format!(
+            "SELECT COUNT(*) {WRONG_QUIZ_ANSWERS}
+             AND NOT EXISTS (SELECT 1 {MATCHING_OPEN_RETEST})"
+        ),
+        [],
+        |row| row.get(0),
+    )
+    .map_err(|error| format!("统计待处理错题失败：{error}"))
+}
+
+#[tauri::command]
+pub fn learning_quiz_wrong_pending_count(state: State<'_, crate::AppState>) -> Result<i64, String> {
+    let conn = state.db.lock().map_err(|_| "数据库忙".to_string())?;
+    quiz_wrong_pending_count_locked(&conn)
 }
 
 /**
@@ -6498,6 +6519,34 @@ mod tests {
             },
         )
         .unwrap()
+    }
+
+    #[test]
+    fn pending_wrong_count_includes_older_rows_outside_the_recent_list() {
+        let conn = memory_db();
+        seed_attempt(&conn);
+        let now = 1_700_000_000_000i64;
+        conn.execute(
+            "UPDATE quiz_questions SET entity_id = NULL WHERE id = 'qq1'",
+            [],
+        )
+        .unwrap();
+        apply_answer(&conn, &choice_answer("qa1", "qq1", false), now).unwrap();
+        for index in 0..25 {
+            let question = format!("qq-recent-{index}");
+            let attempt = format!("qa-recent-{index}");
+            seed_extra_question(&conn, &question, &attempt, None);
+            apply_answer(
+                &conn,
+                &choice_answer(&attempt, &question, false),
+                now + index + 1,
+            )
+            .unwrap();
+        }
+        let recent = quiz_wrong_list_locked(&conn, None, 20).unwrap();
+        assert_eq!(recent.len(), 20);
+        assert!(recent.iter().all(|row| row.retest_id.is_some()));
+        assert_eq!(quiz_wrong_pending_count_locked(&conn).unwrap(), 1);
     }
 
     #[test]

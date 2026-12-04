@@ -25,6 +25,7 @@ export interface BridgedProviderContext {
   languages?: string[]
   /** 清单 `provides[].exportTarget`，导出目标同步展示所需的静态元数据。 */
   exportTarget?: ManifestExportTarget
+  exportLabel?: string
   call(call: BridgedCall): Promise<unknown>
 }
 

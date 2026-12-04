@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// 插件打包与签名工具；零依赖实现，直接 `node scripts/plugin-pack.mjs <dir>` 运行。
+// 插件打包与签名工具；直接 `node scripts/plugin-pack.mjs <dir>` 运行。
 // 摘要与签名消息必须与 apps/desktop/src-tauri/src/plugin_trust.rs 保持一致。
 
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
+import { validatePluginManifestLocalization } from '../packages/plugin-api/src/localization.ts'
 
 const SIGNATURE_FILE = 'signature.json'
 const SIGNING_PREFIX = 'glossa-plugin-v1'
@@ -17,11 +18,22 @@ const fail = (message) => {
 }
 
 const parseArgs = (argv) => {
-  const options = { dir: null, out: null, key: null, generateKey: null, publisher: 'dev' }
+  const options = {
+    dir: null,
+    out: null,
+    key: null,
+    generateKey: null,
+    publisher: 'dev',
+    legacyI18n: false,
+  }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (!arg.startsWith('--') && !options.dir) {
       options.dir = arg
+      continue
+    }
+    if (arg === '--legacy-i18n') {
+      options.legacyI18n = true
       continue
     }
     const value = argv[index + 1]
@@ -34,7 +46,7 @@ const parseArgs = (argv) => {
   }
   if (!options.dir)
     fail(
-      '用法：node scripts/plugin-pack.mjs <插件目录> [--out <zip>] [--key <pem>] [--generate-key <pem>] [--publisher <name>]',
+      '用法：node scripts/plugin-pack.mjs <插件目录> [--out <zip>] [--key <pem>] [--generate-key <pem>] [--publisher <name>] [--legacy-i18n]',
     )
   return options
 }
@@ -103,7 +115,7 @@ const loadSigningKey = (options) => {
   return null
 }
 
-const validateManifest = (manifest) => {
+const validateManifest = (manifest, options) => {
   if (!manifest || typeof manifest !== 'object') fail('manifest.json 必须是对象')
   if (typeof manifest.id !== 'string' || !/^[a-z0-9]+([.-][a-z0-9]+)*$/.test(manifest.id)) {
     fail('manifest.id 不合法')
@@ -121,6 +133,13 @@ const validateManifest = (manifest) => {
   ) {
     fail('manifest.entry 必须是安全的相对路径')
   }
+  if (manifest.i18n === undefined && !options.legacyI18n) {
+    fail(
+      'manifest.i18n is required for new packages; use --legacy-i18n to repackage an existing plugin',
+    )
+  }
+  const localizationErrors = validatePluginManifestLocalization(manifest)
+  if (localizationErrors.length > 0) fail(localizationErrors.join('\n'))
   return manifest
 }
 
@@ -207,7 +226,7 @@ const main = () => {
   const manifestPath = path.join(root, 'manifest.json')
   if (!fs.existsSync(manifestPath)) fail('插件目录缺少 manifest.json')
   const manifestBytes = fs.readFileSync(manifestPath)
-  const manifest = validateManifest(JSON.parse(manifestBytes.toString('utf8')))
+  const manifest = validateManifest(JSON.parse(manifestBytes.toString('utf8')), options)
 
   const files = collectFiles(root)
   if (!files.some((file) => file.path === 'manifest.json')) fail('打包文件缺少 manifest.json')

@@ -14,6 +14,8 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 
+internal const val MAX_READER_BOOK_BYTES = 512L * 1024 * 1024
+
 internal class ReaderFiles(private val context: Context) {
     internal data class PickedBook(
         val uri: Uri,
@@ -21,13 +23,13 @@ internal class ReaderFiles(private val context: Context) {
         val extension: String?,
         val relativePath: String? = null,
         val receipt: ReaderFolderReceipt? = null,
+        val sizeBytes: Long? = null,
     )
 
     private val root = File(context.cacheDir, "reader-import-staging")
     private val batches = ConcurrentHashMap<String, List<PickedBook>>()
     private val stagedReceipts = ConcurrentHashMap<String, Map<String, ReaderFolderReceipt>>()
     private val supported = setOf("epub", "pdf", "txt", "mobi", "azw", "azw3", "fb2", "fbz", "cbz", "md", "markdown", "html", "htm", "docx")
-    private val maxBookBytes = 512L * 1024 * 1024
 
     fun preview(invoke: Invoke, response: Intent) {
         val uris = buildSet {
@@ -61,6 +63,7 @@ internal class ReaderFiles(private val context: Context) {
                 put("name", entry.name)
                 put("supported", entry.extension != null)
                 entry.relativePath?.let { put("relativePath", it) }
+                entry.sizeBytes?.let { put("sizeBytes", it) }
             })
         }
         return JSObject().apply {
@@ -69,8 +72,17 @@ internal class ReaderFiles(private val context: Context) {
         }
     }
 
-    fun stage(invoke: Invoke, id: String) {
-        val entries = batches.remove(id)
+    fun stage(invoke: Invoke, id: String, selectedIndexes: List<Int>?) {
+        var selected: List<PickedBook>? = null
+        batches.computeIfPresent(id) { _, entries ->
+            if (selectedIndexes != null && (selectedIndexes.isEmpty() || selectedIndexes.any { it !in entries.indices })) {
+                entries
+            } else {
+                selected = selectedIndexes?.map(entries::get) ?: entries
+                null
+            }
+        }
+        val entries = selected
         if (entries == null) {
             invoke.reject("invalid_batch")
             return
@@ -98,7 +110,7 @@ internal class ReaderFiles(private val context: Context) {
                                 val read = input.read(buffer)
                                 if (read < 0) break
                                 length += read
-                                if (length > maxBookBytes) throw OversizedBook()
+                                if (length > MAX_READER_BOOK_BYTES) throw OversizedBook()
                                 stream.write(buffer, 0, read)
                             }
                         }
@@ -117,6 +129,18 @@ internal class ReaderFiles(private val context: Context) {
                 put("failures", failures)
             })
         }
+    }
+
+    fun previewSource(invoke: Invoke, id: String, index: Int) {
+        val book = batches[id]?.getOrNull(index)
+        if (book?.receipt == null || (book.extension != "pdf" && book.extension != "epub")) {
+            invoke.reject("invalid_preview")
+            return
+        }
+        invoke.resolve(JSObject().apply {
+            put("uri", book.uri.toString())
+            put("format", book.extension)
+        })
     }
 
     fun release(

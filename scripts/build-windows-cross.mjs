@@ -20,6 +20,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import profiles from '../apps/desktop/platform-profiles.json' with { type: 'json' }
+import { dictionaryFiles, packageResources, sameEntries } from './lib/release-content.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const desktop = path.join(root, 'apps/desktop')
@@ -104,9 +105,16 @@ function verifyPayload(payload, expected) {
 }
 
 function build(
-  { 'llvm-mingw': llvmPath, 'llvm-windres': windresPath, 'onnx-runtime': onnxPath, output },
+  {
+    'llvm-mingw': llvmPath,
+    'llvm-windres': windresPath,
+    'onnx-runtime': onnxPath,
+    output,
+    dictionaries,
+  },
   scratch,
 ) {
+  const expectedDictionaries = dictionaryFiles(dictionaries)
   const llvm = path.resolve(llvmPath)
   const onnxPackage = path.resolve(onnxPath)
   const dest = path.resolve(output)
@@ -192,18 +200,27 @@ function build(
   )
   const release = path.join(cargoTarget, target, 'release')
   const buildDirs = path.join(release, 'build')
-  const loaders = readdirSync(buildDirs)
-    .filter((dir) => dir.startsWith('webview2-com-sys-'))
-    .map((dir) => path.join(buildDirs, dir, 'out/x64/WebView2Loader.dll'))
-    .filter(existsSync)
+  const loaders = readdirSync(buildDirs, { recursive: true })
+    .map((entry) => entry.split(path.sep).join('/'))
+    .filter(
+      (entry) =>
+        /^webview2-com-sys[/-]/.test(entry) && entry.endsWith('/out/x64/WebView2Loader.dll'),
+    )
+    .map((entry) => path.join(buildDirs, entry))
   if (loaders.length !== 1) throw new Error('无法定位本次构建的 x64 WebView2Loader.dll')
   expected.set('WebView2Loader.dll', loaders[0])
   expected.set('libunwind.dll', path.join(llvm, 'x86_64-w64-mingw32/bin/libunwind.dll'))
   expected.set('resources/licenses/LLVM-Runtime-LICENSE.txt', path.join(llvm, 'LICENSE.TXT'))
 
-  const resources = json(path.join(tauriRoot, 'tauri.conf.json')).bundle.resources
+  const resources = packageResources(
+    json(path.join(tauriRoot, 'tauri.conf.json')).bundle.resources,
+    dictionaries,
+  )
   const resourceMap = Object.fromEntries(
-    resources.map((pattern) => [pattern, `${path.dirname(pattern)}/`]),
+    resources.map((pattern) => [
+      pattern,
+      pattern.endsWith('/*') ? `${path.dirname(pattern)}/` : pattern,
+    ]),
   )
   for (const [relative, source] of expected) resourceMap[source] = relative
   const config = path.join(scratch, 'bundle.json')
@@ -240,7 +257,14 @@ function build(
   run(sevenZip, ['x', '-y', `-o${payload}`, installer], { capture: true })
 
   expected.set('glossa.exe', path.join(release, 'glossa.exe'))
-  for (const dictionary of ['cedict.sqlite3', 'wordnet.sqlite3']) {
+  const dictionaryDir = path.join(payload, 'resources/dicts')
+  const bundledDictionaries = existsSync(dictionaryDir)
+    ? readdirSync(dictionaryDir).filter((file) => file.endsWith('.sqlite3'))
+    : []
+  if (!sameEntries(bundledDictionaries, expectedDictionaries)) {
+    throw new Error('Windows 离线词典与打包选项不符')
+  }
+  for (const dictionary of expectedDictionaries) {
     const relative = `resources/dicts/${dictionary}`
     expected.set(relative, path.join(tauriRoot, relative))
   }
@@ -250,6 +274,7 @@ function build(
     identifier,
     version,
     target,
+    dictionaries,
     features: features.split(','),
     onnxVersion,
     installer: { name: installerName, sha256: digest },
@@ -274,13 +299,14 @@ function build(
 }
 
 const usage =
-  '用法：node scripts/build-windows-cross.mjs --llvm-mingw <工具链目录> --onnx-runtime <官方 nupkg 文件> --output <新目录> [--llvm-windres <可执行文件>]'
+  '用法：node scripts/build-windows-cross.mjs --llvm-mingw <工具链目录> --onnx-runtime <官方 nupkg 文件> --output <新目录> [--dictionaries all|en|zh|none] [--llvm-windres <可执行文件>]'
 const { values } = parseArgs({
   options: {
     'llvm-mingw': { type: 'string' },
     'llvm-windres': { type: 'string' },
     'onnx-runtime': { type: 'string' },
     output: { type: 'string' },
+    dictionaries: { type: 'string', default: 'all' },
     help: { type: 'boolean' },
   },
 })

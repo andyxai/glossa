@@ -7,6 +7,56 @@ use crate::AppState;
 use std::fs;
 use std::path::PathBuf;
 use tauri::Emitter;
+#[cfg(feature = "ai")]
+use tauri::Manager;
+
+#[tauri::command]
+pub(crate) fn available_dictionary_packages(
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<crate::dictionary_packs::AvailablePackage>, String> {
+    #[cfg(feature = "ai")]
+    {
+        crate::dictionary_packs::available(&state)
+    }
+    #[cfg(not(feature = "ai"))]
+    {
+        let _ = state;
+        Ok(Vec::new())
+    }
+}
+
+#[tauri::command]
+pub(crate) async fn install_dictionary_package(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<(), String> {
+    #[cfg(feature = "ai")]
+    {
+        tauri::async_runtime::spawn_blocking(move || crate::dictionary_packs::install(&app, &id))
+            .await
+            .map_err(|_| "dictionary-package-storage".to_string())?
+            .map_err(str::to_string)
+    }
+    #[cfg(not(feature = "ai"))]
+    {
+        let _ = (app, id);
+        Err("dictionary-package-unavailable".into())
+    }
+}
+
+#[tauri::command]
+pub(crate) fn cancel_dictionary_package(app: tauri::AppHandle, id: String) -> bool {
+    #[cfg(feature = "ai")]
+    {
+        app.state::<crate::dictionary_packs::Downloads>()
+            .cancel(&id)
+    }
+    #[cfg(not(feature = "ai"))]
+    {
+        let _ = (app, id);
+        false
+    }
+}
 
 #[tauri::command]
 pub(crate) fn list_dictionaries(

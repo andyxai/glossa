@@ -1,6 +1,11 @@
+import { formatPluginMessage, type PluginMessageParams } from './localization.ts'
 import type { ToolError, ToolResult } from './contracts.ts'
 import {
   FRAME_CHANNEL,
+  FRAME_FEATURE_I18N,
+  FRAME_LOCALE_CHANGED,
+  isFrameLocalization,
+  type FrameLocalization,
   FRAME_HANDSHAKE_TIMEOUT_MS,
   FRAME_REQUEST_ID_MAX,
   frameRequestTimeoutMs,
@@ -42,6 +47,8 @@ export interface FrameClientOptions {
   handshakeTimeoutMs?: number
   /** 单次请求的本地超时；默认复用宿主的计时表。 */
   requestTimeoutMs?: (method: string, params: Record<string, unknown>) => number
+  /** Receives the initial language and each negotiated locale update. */
+  onLocaleChange?: (localization: FrameLocalization) => void
   onEvent?: (event: FrameEventMessage) => void
   onError?: (error: FrameError) => void
   /** 宿主调用插件声明的工具；未提供时按 NOT_FOUND 回包。 */
@@ -77,6 +84,8 @@ export interface FrameCallOptionsWithTarget extends FrameCallOptions {
 }
 
 export interface FrameClient {
+  readonly localization: FrameLocalization | null
+  t(id: string, params?: PluginMessageParams): string | undefined
   readonly init: FrameInitMessage | null
   readonly context: FrameContextView | null
   readonly capabilities: readonly string[]
@@ -134,6 +143,7 @@ export const createFrameClient = (options: FrameClientOptions = {}): FrameClient
 
   const pending = new Map<string, Pending>()
   let init: FrameInitMessage | null = null
+  let localization: FrameLocalization | null = null
   let seq = 0
   let disposed = false
   let handshakeTimer: ReturnType<typeof setTimeout> | null = null
@@ -210,7 +220,11 @@ export const createFrameClient = (options: FrameClientOptions = {}): FrameClient
     if (init || disposed) return
     init = message
     clearHandshake()
+    localization = isFrameLocalization(message.localization)
+      ? message.localization
+      : { locale: message.locale, formattingLocale: message.locale, dir: message.dir, messages: {} }
     resolveReady(message)
+    options.onLocaleChange?.(localization)
   }
 
   const handleResponse = (message: Record<string, unknown>): void => {
@@ -288,6 +302,14 @@ export const createFrameClient = (options: FrameClientOptions = {}): FrameClient
       return
     }
     if (message.type === 'event') {
+      if (!init || message.nonce !== init.nonce) return
+      if (message.event === FRAME_LOCALE_CHANGED) {
+        if (!init.features?.includes(FRAME_FEATURE_I18N) || !isFrameLocalization(message.payload))
+          return
+        localization = message.payload
+        options.onLocaleChange?.(localization)
+        return
+      }
       options.onEvent?.(message as unknown as FrameEventMessage)
       return
     }
@@ -322,7 +344,11 @@ export const createFrameClient = (options: FrameClientOptions = {}): FrameClient
   }
 
   self.addEventListener('message', onMessage)
-  post({ channel: FRAME_CHANNEL, type: 'ready', features: [...(options.features ?? [])] })
+  post({
+    channel: FRAME_CHANNEL,
+    type: 'ready',
+    features: [...new Set([...(options.features ?? []), FRAME_FEATURE_I18N])],
+  })
   handshakeTimer = setTimeout(
     () => {
       handshakeTimer = null
@@ -344,6 +370,14 @@ export const createFrameClient = (options: FrameClientOptions = {}): FrameClient
   }
 
   return {
+    get localization() {
+      return localization
+    },
+    t(id, params) {
+      const current = localization
+      if (!current || !Object.hasOwn(current.messages, id)) return undefined
+      return formatPluginMessage(current.messages[id], current.formattingLocale, params)
+    },
     get init() {
       return init
     },

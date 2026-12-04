@@ -1,3 +1,4 @@
+import { pluginUiName, pluginUiText } from './plugin-localization.ts'
 import { contributions, registerBuiltinUi, uiRegistry, type PluginManifest } from '@glossa/core'
 import { pluginCommandViews } from './plugin-commands.ts'
 import { userPluginCatalog } from './user-plugins'
@@ -200,11 +201,15 @@ if (pending.length > 0) {
 
 /** 按当前阅读状态解析命令面板条目；不可用命令（无目录、未就绪）直接不出现。 */
 export const commandPaletteItems = (context: CommandContext): CommandView[] => {
-  const names = new Map(userPluginCatalog().map((plugin) => [plugin.id, plugin.name]))
+  const plugins = new Map(userPluginCatalog().map((plugin) => [plugin.id, plugin]))
   const pluginCommands = pluginCommandViews(
     contributions.listEnabled('commands'),
     context,
-    (pluginId) => names.get(pluginId),
+    (pluginId) => {
+      const plugin = plugins.get(pluginId)
+      return plugin && pluginUiName(plugin.manifest, plugin.name)
+    },
+    (pluginId, id, fallback) => pluginUiText(plugins.get(pluginId)?.manifest, id, fallback),
   )
   return [
     ...uiRegistry

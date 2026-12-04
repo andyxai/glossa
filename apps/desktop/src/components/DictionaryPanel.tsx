@@ -4,7 +4,8 @@ import {
   clearLookupHistory,
   deleteDictionary,
   importDictionary,
-  isDesktop,
+  isAndroidShell,
+  isDesktopShell,
   listDictionaries,
   listLookupHistory,
   setDictionaryPriority,
@@ -14,6 +15,7 @@ import { translate, useI18n } from '../lib/i18n'
 import { useFocusTrap } from '../lib/use-focus-trap'
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, PlusIcon, TrashIcon } from './icons'
 import { ConfirmDialog } from './ConfirmDialog'
+import { DictionaryDownloads } from './DictionaryDownloads'
 import { PanelHeader } from './ui'
 import './lookup.css'
 
@@ -26,6 +28,8 @@ const messageOf = (cause: unknown): string =>
 
 export const DictionaryPanel = ({ onClose }: Props) => {
   const { t, formattingLocale } = useI18n()
+  const canImport = isDesktopShell()
+  const android = isAndroidShell()
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const panelRef = useRef<HTMLElement | null>(null)
   useFocusTrap(panelRef, { initialFocus: closeRef })
@@ -71,7 +75,7 @@ export const DictionaryPanel = ({ onClose }: Props) => {
   }, [onClose])
 
   useEffect(() => {
-    if (!isDesktop()) return
+    if (!canImport) return
     let dispose: (() => void) | null = null
     void listen<number>('dict-import-progress', (event) => {
       setProgress(event.payload)
@@ -79,10 +83,10 @@ export const DictionaryPanel = ({ onClose }: Props) => {
       dispose = unlisten
     })
     return () => dispose?.()
-  }, [])
+  }, [canImport])
 
   const runImport = async () => {
-    if (busy) return
+    if (busy || !canImport) return
     setBusy(true)
     setError(null)
     setProgress(0)
@@ -175,15 +179,17 @@ export const DictionaryPanel = ({ onClose }: Props) => {
 
         <div className="dictionary-body">
           <div className="dictionary-actions">
-            <button
-              type="button"
-              className="primary-button"
-              onClick={() => void runImport()}
-              disabled={busy || !isDesktop()}
-            >
-              <PlusIcon />
-              {busy ? t('导入中…') : t('导入 StarDict 词典')}
-            </button>
+            {canImport && (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => void runImport()}
+                disabled={busy}
+              >
+                <PlusIcon />
+                {busy ? t('导入中…') : t('导入 StarDict 词典')}
+              </button>
+            )}
             <button
               type="button"
               className="ghost-button"
@@ -194,9 +200,11 @@ export const DictionaryPanel = ({ onClose }: Props) => {
             </button>
           </div>
 
-          {!isDesktop() && (
-            <p className="dictionary-progress">{t('导入词典需要在桌面应用中进行。')}</p>
-          )}
+          <DictionaryDownloads
+            refreshKey={dictionaries.map((item) => item.id).join('/')}
+            onInstalled={() => void reload()}
+          />
+
           {progress !== null && (
             <p className="dictionary-progress" role="status">
               {t('正在导入… 已处理 {count} 条', {
@@ -214,11 +222,19 @@ export const DictionaryPanel = ({ onClose }: Props) => {
             <p className="dictionary-progress">{t('正在读取词典列表…')}</p>
           ) : dictionaries.length === 0 ? (
             <div className="dictionary-empty">
-              <p>{t('还没有可用的词典。')}</p>
+              <p>{t('尚未安装离线词典。')}</p>
               <p>
-                {t('内置词典未安装时，请先运行')} <code>npm run dicts:fetch</code> {t('与')}{' '}
-                <code>npm run dicts:build</code>
-                {t('，或导入一本 StarDict 词典。')}
+                {canImport
+                  ? t('导入 StarDict 的 .ifo 文件，并将配套的词典文件放在同一文件夹。')
+                  : android
+                    ? t(
+                        '阅读时选中单词，打开「{more}」，再点「{dictionary}」选择已安装的词典应用。',
+                        {
+                          more: t('更多操作'),
+                          dictionary: t('用其他词典打开'),
+                        },
+                      )
+                    : t('导入词典需要在桌面应用中进行。')}
               </p>
             </div>
           ) : (
@@ -300,7 +316,7 @@ export const DictionaryPanel = ({ onClose }: Props) => {
 
           <p className="dictionary-foot">
             {t(
-              '内置词典：Princeton WordNet 3.0（WordNet License）、CC-CEDICT（CC BY-SA 4.0）。用户导入的 StarDict 词典只保存在本机。',
+              '词典数据来自 Princeton WordNet 3.0（WordNet License）和 CC-CEDICT（CC BY-SA 4.0）。',
             )}
           </p>
         </div>

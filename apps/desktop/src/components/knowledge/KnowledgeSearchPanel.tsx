@@ -37,7 +37,7 @@ export const KnowledgeSearchPanel = ({
   initialScope,
   onOpen,
 }: KnowledgeSearchPanelProps) => {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
 
   const ownerOf = (scope: KnowledgeScope): string | null =>
     scope === 'book' ? bookId?.trim() || null : scope === 'domain' ? domainId?.trim() || null : null
@@ -122,7 +122,7 @@ export const KnowledgeSearchPanel = ({
       return t('索引未就绪：当前范围还没有可用索引，暂时无法确认是否有匹配。')
     }
     return t('没有匹配「{query}」', { query: searchedQuery || trimmedQuery })
-  }, [degradedState, searchedQuery, t, trimmedQuery])
+  }, [degradedState, searchedQuery, locale, t, trimmedQuery])
 
   return (
     <section className="kpanel ksearch" aria-label={t('知识检索')} aria-busy={loading}>

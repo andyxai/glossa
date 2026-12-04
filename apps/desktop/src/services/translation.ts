@@ -2,7 +2,6 @@ import { invoke } from '@tauri-apps/api/core'
 import {
   CLI_NAMES,
   checkAiGate,
-  hasAiKey,
   loadAiSettings,
   pickAiProvider,
   sourceAllowedOnPlatform,
@@ -156,10 +155,7 @@ export interface EngineResolution {
 
 const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false
 
-/** 本地模型（Ollama / LM Studio）不走外网，断网时仍可用。 */
-export const isLocalBaseUrl = (baseUrl: string | undefined): boolean =>
-  typeof baseUrl === 'string' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(baseUrl)
-
+/** 选择缓存与生成共用的来源；请求可用性只在未命中缓存时检查。 */
 export async function resolveTranslationEngine(
   settings: TranslationSettings,
   options: { ai?: AiSettings; selected?: AiSourceId | null; forSelection?: boolean } = {},
@@ -175,13 +171,6 @@ export async function resolveTranslationEngine(
       : (options.selected ?? (options.forSelection ? ai.assistant.sources?.translate : undefined))
   const source = sourceAllowedOnPlatform(configuredSource, ai) ? configuredSource : undefined
   if (source?.startsWith('cli:')) {
-    if (!isDesktopShell() || ai.assistant.localOnly || isOffline()) {
-      return {
-        ok: false,
-        code: isOffline() ? 'offline' : 'engine_unavailable',
-        message: translate('当前无法使用本机 CLI，请选择其他来源'),
-      }
-    }
     const cli = source.slice(4) as AiCli
     return {
       ok: true,
@@ -203,27 +192,6 @@ export async function resolveTranslationEngine(
       ),
     }
   }
-  if (ai.assistant.localOnly && !isLocalBaseUrl(resolved.provider.baseUrl)) {
-    return { ok: false, code: 'engine_unavailable', message: translate('当前只允许本地模型') }
-  }
-
-  if (isOffline() && !isLocalBaseUrl(resolved.provider.baseUrl)) {
-    return { ok: false, code: 'offline', message: translate('当前处于离线状态，联网后再试') }
-  }
-
-  const ready = resolved.provider.noKey || (await hasAiKey(resolved.id))
-  if (!ready) {
-    return {
-      ok: false,
-      code: 'engine_unavailable',
-      message: translate(
-        isDesktopShell()
-          ? 'AI 服务尚未填写 API Key；本地模型可在服务商里勾选「无需 Key」'
-          : '在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。',
-      ),
-    }
-  }
-
   return {
     ok: true,
     engine: {
@@ -342,6 +310,14 @@ export interface SectionTranslationEntry {
   translatedText: string
 }
 
+export function indexSectionTranslations(entries: readonly SectionTranslationEntry[]) {
+  const bySource = new Map(
+    entries.map((entry) => [`${entry.paragraphId}:${entry.sourceHash}`, entry]),
+  )
+  return (paragraphId: string, sourceHash: string): SectionTranslationEntry | undefined =>
+    bySource.get(`${paragraphId}:${sourceHash}`)
+}
+
 /** 一次取回整节缓存，批量翻译不必逐段回查。 */
 export async function loadSectionTranslations(
   input: CacheKeyInput,
@@ -401,15 +377,20 @@ export const clearTranslationCache = async (bookId?: string | null): Promise<num
 // 翻译执行
 // ---------------------------------------------------------------------------
 
-export interface TranslateParagraphInput {
-  bookId: string | null
-  sectionIndex: number
+interface ParagraphCacheInput extends CacheKeyInput {
   paragraphId: string
   sourceHash: string
+}
+
+const paragraphCacheQuery = (input: ParagraphCacheInput) => ({
+  ...cacheScope(input),
+  paragraphId: input.paragraphId,
+  sourceHash: input.sourceHash,
+  sourceLang: 'auto',
+})
+
+export interface TranslateParagraphInput extends ParagraphCacheInput {
   text: string
-  engine: EngineChoice
-  glossary: GlossarySetting
-  mode?: TranslationMode
   ai?: AiSettings
   authorizedIdentity?: string
   signal?: AbortSignal
@@ -488,19 +469,39 @@ export function selectionTranslationInstruction(
   return mode === 'explain' ? explainSystemPrompt(engine) : singleSystemPrompt(engine, glossary)
 }
 
-const gateTranslation = async (engine: EngineChoice, ai?: AiSettings): Promise<void> => {
-  if (engine.cli) return
+export async function ensureTranslationRequestAvailable(
+  engine: EngineChoice,
+  ai?: AiSettings,
+): Promise<void> {
   const settings = ai ?? (await loadAiSettings())
+  if (engine.cli) {
+    if (!isDesktopShell() || settings.assistant.localOnly || isOffline()) {
+      throw new TranslationError(
+        isOffline() ? 'offline' : 'engine_unavailable',
+        translate('当前无法使用本机 CLI，请选择其他来源'),
+      )
+    }
+    return
+  }
   const gate = await checkAiGate(settings, engine.providerId)
   if (gate.allowed) return
   if (gate.code === 'offline') {
     throw new TranslationError('offline', gate.message ?? translate('当前处于离线状态'))
   }
-  if (
-    gate.code === 'not_configured' ||
-    gate.code === 'missing_key' ||
-    gate.code === 'not_desktop'
-  ) {
+  if (gate.code === 'missing_key') {
+    throw new TranslationError(
+      'engine_unavailable',
+      translate(
+        isDesktopShell()
+          ? 'AI 服务尚未填写 API Key；本地模型可在服务商里勾选「无需 Key」'
+          : '在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。',
+      ),
+    )
+  }
+  if (gate.code === 'local_only') {
+    throw new TranslationError('engine_unavailable', translate('当前只允许本地模型'))
+  }
+  if (gate.code === 'not_configured' || gate.code === 'not_desktop') {
     throw new TranslationError('engine_unavailable', gate.message ?? translate('AI 服务未配置'))
   }
   throw new TranslationError('engine_failed', gate.message ?? translate('AI 请求被拒绝'))
@@ -629,40 +630,32 @@ const translateBatchChunk = async (
   return texts
 }
 
-/**
- * 先查本机缓存，再按引擎请求。缓存键包含语言、provider/model、
- * prompt 版本与术语表版本，任一项变化都不会复用旧译文。
- */
+/** 已保存的译文可直接展示，不检查网络、凭证、调用额度或外发确认。 */
+export async function loadCachedParagraphTranslation(
+  input: ParagraphCacheInput,
+): Promise<TranslationResult | null> {
+  const cached = await cacheLookup(paragraphCacheQuery(input))
+  if (!cached) return null
+  return {
+    text: cached.translatedText,
+    providerId: input.engine.providerId,
+    label: engineLabel(input.engine),
+    targetLang: input.engine.targetLang,
+    mode: input.mode ?? 'translate',
+    cached: true,
+  }
+}
+
 export async function translateParagraph(
   input: TranslateParagraphInput,
 ): Promise<TranslationResult> {
   const text = input.text.trim()
   if (!text) throw new TranslationError('engine_failed', translate('没有可翻译的文本'))
-  if (isOffline() && !isLocalBaseUrl(input.engine.provider?.baseUrl)) {
-    throw new TranslationError('offline', translate('当前处于离线状态，联网后再试'))
-  }
+  const cached = await loadCachedParagraphTranslation(input)
+  if (cached) return cached
 
+  await ensureTranslationRequestAvailable(input.engine, input.ai)
   const mode = input.mode ?? 'translate'
-  const query = {
-    ...cacheScope({ ...input, mode }),
-    paragraphId: input.paragraphId,
-    sourceHash: input.sourceHash,
-    sourceLang: 'auto',
-  }
-
-  const cached = await cacheLookup(query)
-  if (cached) {
-    return {
-      text: cached.translatedText,
-      providerId: input.engine.providerId,
-      label: engineLabel(input.engine),
-      targetLang: input.engine.targetLang,
-      mode,
-      cached: true,
-    }
-  }
-
-  await gateTranslation(input.engine, input.ai)
   const usageRef: { current?: StreamUsage } = {}
   const translated = await translateOne({
     ...input,
@@ -674,7 +667,7 @@ export async function translateParagraph(
   })
 
   await cacheStore({
-    ...query,
+    ...paragraphCacheQuery(input),
     sourceText: text,
     translatedText: translated,
   })
@@ -820,34 +813,36 @@ export async function translateParagraphs(
     input.onProgress?.(progress())
   }
 
-  if (isOffline() && !isLocalBaseUrl(input.engine.provider?.baseUrl)) {
-    summary.failed = summary.total
-    summary.error = translate('当前处于离线状态，联网后再试')
-    input.onProgress?.(progress())
-    return summary
-  }
-
-  try {
-    await gateTranslation(input.engine, input.ai)
-  } catch (error) {
-    summary.failed = summary.total
-    summary.aborted = isAbort(error)
-    summary.error = error instanceof Error ? error.message : translate('翻译不可用')
-    input.onProgress?.(progress())
-    return summary
-  }
-
   // 命中缓存的段落先回放，避免批量请求把已译内容重复发送给模型。
   const cachedEntries = await loadSectionTranslations(input)
-  const cachedMap = new Map(cachedEntries.map((entry) => [entry.paragraphId, entry]))
+  const findCached = indexSectionTranslations(cachedEntries)
   const missing: PendingParagraph[] = []
   for (const paragraph of pending) {
-    const hit = cachedMap.get(paragraph.id)
-    if (hit && hit.sourceHash === paragraph.sourceHash) {
+    if (aborted()) break
+    const hit = findCached(paragraph.id, paragraph.sourceHash)
+    if (hit) {
       await emit(paragraph, hit.translatedText, true)
     } else {
       missing.push(paragraph)
     }
+  }
+
+  if (aborted()) {
+    summary.aborted = true
+    return summary
+  }
+  if (missing.length === 0) return summary
+
+  try {
+    await ensureTranslationRequestAvailable(input.engine, input.ai)
+  } catch (error) {
+    summary.aborted = aborted() || isAbort(error)
+    if (!summary.aborted) {
+      summary.failed = missing.length
+      summary.error = error instanceof Error ? error.message : translate('翻译不可用')
+      input.onProgress?.(progress())
+    }
+    return summary
   }
 
   const chunks = chunkParagraphs(missing)

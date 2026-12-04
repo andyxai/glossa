@@ -15,11 +15,11 @@ pub(crate) mod metadata;
 #[cfg(test)]
 mod tests;
 
-const IMPORT_EXTENSIONS: &[&str] = &[
+pub(crate) const IMPORT_EXTENSIONS: &[&str] = &[
     "epub", "pdf", "txt", "mobi", "azw", "azw3", "fb2", "fbz", "cbz",
 ];
 
-const MAX_IMPORT_BYTES: u64 = 512 * 1024 * 1024;
+pub(crate) const MAX_IMPORT_BYTES: u64 = 512 * 1024 * 1024;
 static STAGING_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 /// Owns a private staging file until ingestion moves it into the library.

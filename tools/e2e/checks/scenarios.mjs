@@ -3,6 +3,10 @@
  * 断言 ID 与 docs/iterations/TEST-PLAN.md §5 的编号对应，失败时能直接回查验收卡。
  */
 
+import { readFileSync } from 'node:fs'
+
+const helloFrame = JSON.parse(readFileSync(new URL('../../../extensions/plugins/hello-frame/manifest.json', import.meta.url), 'utf8'))
+
 const BOOKS = [
   { title: '测试之书', author: '测试作者', format: 'epub' },
   { title: '星图笔记', author: '测试作者', format: 'txt' },
@@ -56,6 +60,29 @@ const locale = {
   locale: 'zh-Hans',
   settings: { global: { 'ai.onboarding': true } },
 }
+
+const composerTypographyCheck = (id) => ({
+  id,
+  kind: 'custom',
+  code: `(() => {
+    const panel = document.querySelector('.assistant-composer')
+    const fields = ['textarea', '.assistant-source-row select', '.assistant-source-row button',
+      '.assistant-send', '.assistant-hint'].map(selector => panel?.querySelector(selector))
+    if (fields.some(element => !element)) return { ok: false, detail: '助手输入区缺少控件' }
+    const styles = fields.map(element => getComputedStyle(element))
+    const fontSize = styles[0].fontSize
+    const fontFamily = styles[0].fontFamily
+    const [select, manage, send] = fields.slice(1, 4).map(element => element.getBoundingClientRect())
+    const controlHeight = matchMedia('(pointer: coarse)').matches ? 44 : 36
+    const ok = styles.every(style => style.fontSize === fontSize && style.fontFamily === fontFamily)
+      && styles[1].appearance === 'none'
+      && Math.abs(select.height - manage.height) <= 1
+      && Math.abs(select.height - send.height) <= 1
+      && select.height >= controlHeight
+    return { ok, detail: styles.map(style => style.fontSize).join(' / ')
+      + '；控件高度 ' + [select.height, manage.height, send.height].join(' / ') }
+  })()`,
+})
 
 const CHAPTER_SOURCE = 'cfi://seed-1/ch1/0'
 const CHAPTER_POINT = '组块的作用是把零散信息整理为可处理的单元。'
@@ -654,6 +681,236 @@ export const scenarios = [
     }],
   },
   {
+    name: 'android-reader-app-target',
+    title: 'Android 划词选定本机 AI，卸载后可重新选择，并逐层返回',
+    viewport: { width: 360, height: 640 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36',
+    seed: { ...locale, books: BOOKS },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { waitFor: '.book-card-open' },
+      { click: '.book-card-open' },
+      { waitFor: { expr: `Boolean(document.querySelector('.reader foliate-view')?.renderer)` } },
+      { assert: [{ id: 'RD-APP-SETUP', kind: 'custom', code: `(() => {
+        const view = document.querySelector('foliate-view')
+        if (!view) return { ok: false, detail: '阅读器尚未加载' }
+        const calls = window.readerAppCalls = []
+        window.installedReaderApps = ['doubao', 'chatgpt', 'grok']
+        const invoke = window.__TAURI_INTERNALS__.invoke
+        window.__TAURI_INTERNALS__.invoke = (command, args, options) => {
+          if (command === 'installed_reader_ask_apps') return Promise.resolve(window.installedReaderApps)
+          if (command === 'share_reader_question') {
+            calls.push(args)
+            return Promise.resolve(null)
+          }
+          return invoke(command, args, options)
+        }
+        window.selectReaderPassage = () => view.dispatchEvent(new CustomEvent('glossa-text-selection', {
+          detail: { quote: 'studio', cfi: 'epubcfi(/6/2!/4/2/2)',
+            rect: new DOMRect(120, 250, 100, 25), fraction: 0, section: 0 },
+        }))
+        window.selectReaderPassage()
+        return { ok: true, detail: '已模拟划词' }
+      })()` }] },
+      { waitFor: { expr: `(() => {
+        if (document.querySelector('.annotation-toolbar')) return true
+        window.selectReaderPassage()
+        return false
+      })()` } },
+      { clickText: { selector: '.annotation-primary-actions button', text: '问外部 AI' } },
+      { waitFor: '.reader-ask-apps input[value="doubao"]:enabled' },
+      { assert: [{ id: 'RD-APP-NARROW', kind: 'custom', code: `(() => {
+        const header = document.querySelector('.reader-bar')
+        const panel = document.querySelector('.reader-ask-dialog')
+        const footer = panel.querySelector('.dialog-actions').getBoundingClientRect()
+        const visible = footer.bottom <= panel.getBoundingClientRect().bottom
+        const ok = visible && header.scrollWidth <= header.clientWidth
+        return { ok, detail: '窄屏时阅读工具栏不溢出，提问确认按钮始终可见' }
+      })()` }] },
+      { assert: [{ id: 'RD-APP-PREVIEW', kind: 'custom', code: `(() => {
+        const choices = [...document.querySelectorAll('.reader-ask-apps input')]
+        const missing = choices.filter(({ disabled }) => disabled).map(({ value }) => value)
+        const ok = choices.map(({ value }) => value).join(',') === 'doubao,qianwen,chatgpt,grok,system'
+          && missing.join(',') === 'qianwen' && choices.every(({ checked }) => !checked)
+          && window.readerAppCalls.length === 0
+        return { ok, detail: '仅开放已安装的 AI 和系统分享菜单，等待用户明确选择' }
+      })()` }] },
+      { click: '.reader-ask-apps input[value="doubao"]' },
+      { clickText: { selector: '.dialog-actions button', text: '打开提问应用' } },
+      { waitFor: { expr: `window.readerAppCalls.length === 1 && !document.querySelector('.reader-tools-fields')` } },
+      { assert: [{ id: 'RD-APP-REOPEN', kind: 'custom', code: `(() => {
+        window.selectReaderPassage()
+        return { ok: true, detail: '再次划词' }
+      })()` }] },
+      { waitFor: { expr: `(() => {
+        if (document.querySelector('.annotation-toolbar')) return true
+        window.selectReaderPassage()
+        return false
+      })()` } },
+      { clickText: { selector: '.annotation-primary-actions button', text: '问外部 AI' } },
+      { waitFor: { expr: `document.querySelector('.reader-ask-default strong')?.textContent === '豆包'` } },
+      { assert: [{ id: 'RD-APP-UNINSTALL', kind: 'custom', code: `(() => {
+        window.installedReaderApps = ['chatgpt', 'grok']
+        window.dispatchEvent(new Event('focus'))
+        return { ok: true, detail: '模拟从系统设置卸载后回到应用' }
+      })()` }] },
+      { waitFor: '.reader-ask-apps input[value="doubao"]:disabled' },
+      { assert: [{ id: 'RD-APP-BACK-DIALOG', kind: 'custom', code: `({
+        ok: window.__glossaAndroidBack?.() === true
+          && Boolean(document.querySelector('.reader')), detail: '外部提问弹窗响应 Android 返回'
+      })` }] },
+      { waitFor: { expr: `!document.querySelector('.reader-tools-fields')` } },
+      { assert: [{ id: 'RD-APP-BACK-SELECTION', kind: 'custom', code: `({
+        ok: window.__glossaAndroidBack?.() === true, detail: '第二次返回取消划词'
+      })` }] },
+      { waitFor: { expr: `Boolean(document.querySelector('.reader')) && !document.querySelector('.annotation-toolbar')` } },
+      { assert: [{ id: 'RD-APP-BACK-READER', kind: 'custom', code: `({
+        ok: window.__glossaAndroidBack?.() === true, detail: '第三次返回关闭阅读器'
+      })` }] },
+      { waitFor: '.book-card-open' },
+      { assert: [{ id: 'RD-APP-BACK-LIBRARY', kind: 'custom', code: `({
+        ok: window.__glossaAndroidBack?.() === true, detail: '书库返回此前访问的首页'
+      })` }] },
+      { waitFor: { expr: `document.querySelector('.app-nav-item[aria-current="page"]')?.textContent.trim() === '首页'` } },
+    ],
+    checks: [{ id: 'RD-APP-PAYLOAD', kind: 'custom', code: `(() => {
+      const [request] = window.readerAppCalls
+      return { ok: request.target === 'doubao' && request.text.endsWith('\\n\\nstudio')
+        && window.readerAppCalls.length === 1, detail: '只在确认后把问题和选文发给配置的目标' }
+    })()` }],
+  },
+  ...['desktop', 'android'].map((platform) => ({
+    name: `${platform}-folder-import`,
+    title: '从导入菜单扫描目录，按封面勾选并导入',
+    viewport: platform === 'android' ? { width: 320, height: 568 } : { width: 1280, height: 900 },
+    userAgent: platform === 'android'
+      ? 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36'
+      : undefined,
+    seed: { ...locale, books: BOOKS },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { assert: [{ id: 'LIB-SCAN-SETUP', kind: 'custom', code: `(() => {
+        const path = '/mock/Reports/folder-scan.pdf'
+        const other = '/mock/Reports/other.pdf'
+        const extra = ${platform === 'android'} ? Array.from({ length: 14 }, (_, index) =>
+          '/mock/Reports/nested/extra-' + (index + 1) + '.pdf') : []
+        const files = [other, ...extra, path]
+        const pdf = Uint8Array.from(atob(window.__GLOSSA_FIXTURES__.pdf), (char) => char.charCodeAt(0))
+        for (const file of files) window.__GLOSSA_DEBUG__.mockFiles[file] = pdf
+        const folder = { id: 'downloads', name: 'Downloads', available: true, pending: 0, excluded: [], location: '/mock/Downloads' }
+        let authorized = ${platform !== 'android'}
+        const calls = window.readerFolderCalls = []
+        const invoke = window.__TAURI_INTERNALS__.invoke
+        window.__TAURI_INTERNALS__.invoke = (command, args, options) => {
+          calls.push([command, args])
+          if (command === 'list_reader_folders') return Promise.resolve({ folders: authorized ? [{ ...folder, preset: ${platform === 'android'} ? null : 'downloads' }] : [] })
+          if (command === 'pick_reader_folder') {
+            authorized = true
+            return Promise.resolve(folder)
+          }
+          if (command === 'scan_reader_folder') return Promise.resolve({
+            status: 'ok', visited: files.length + 1, ignored: 1, limited: false,
+            selection: { id: 'scan-one', files: files.map((file) => ({
+              name: file.split('/').at(-1), supported: true,
+              relativePath: file.slice('/mock/'.length), sizeBytes: pdf.length,
+            })) },
+          })
+          if (command === 'read_reader_scan_preview') {
+            const { offset, length } = args.range
+            return Promise.resolve(pdf.slice(offset, offset + length).buffer)
+          }
+          if (command === 'stage_reader_books') return Promise.resolve({
+            paths: args.selectedIndexes.map(index => files[index]), failures: [],
+          })
+          return invoke(command, args, options)
+        }
+        return { ok: true, detail: '已准备扫描和导入结果' }
+      })()` }] },
+      { click: '.app-header-import' },
+      { clickText: { selector: '.header-menu [role="menuitem"]', text: '扫描指定文件夹' } },
+      ...(platform === 'android' ? [
+        { assert: [{ id: 'LIB-SCAN-RECOMMENDED', kind: 'text', selector: '.reader-scan-settings select option[value=""]', expect: { includes: '下载文件夹 · 推荐' } }] },
+        { clickText: { selector: '.reader-scan-settings button', text: '选择下载目录' } },
+      ] : []),
+      { waitFor: { expr: `Boolean(document.querySelector('.dialog-body select option[value="downloads"]'))` } },
+      { assert: [{ id: 'LIB-SCAN-PRESET', kind: 'custom', code: `(() => {
+        const select = document.querySelector('.dialog-body select')
+        select.value = 'downloads'
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+        return { ok: ${platform === 'android'}
+          ? window.readerFolderCalls.some(([command, args]) => command === 'pick_reader_folder' && args.downloads === true)
+          : select.selectedOptions[0].textContent === '下载文件夹', detail: '扫描从下载目录开始' }
+      })()` }] },
+      { assert: [{ id: 'LIB-SCAN-FORMATS', kind: 'custom', code: `(() => {
+        const checked = [...document.querySelectorAll('.reader-scan-formats input:checked')].map(input => input.parentElement.textContent.trim())
+        document.querySelector('.reader-scan-formats label:nth-child(3) input').click()
+        return { ok: checked.join(',') === 'PDF,EPUB', detail: '旧目录默认只勾选 PDF 和 EPUB' }
+      })()` }] },
+      { clickText: { selector: '.dialog-actions button', text: '开始扫描' } },
+      { waitFor: { expr: `document.querySelector('.reader-scan-card .book-cover img')?.naturalWidth > 0` } },
+      { assert: [{ id: 'LIB-SCAN-PREVIEW', kind: 'custom', code: `(() => ({
+        ok: document.querySelector('.reader-scan-card:last-child .reader-scan-file-path').textContent === 'Reports/folder-scan.pdf'
+          && document.querySelector('.reader-scan-file-size').textContent.endsWith(' KB')
+          && window.readerFolderCalls.some(([cmd, args]) => cmd === 'scan_reader_folder' && args.sourceId === 'downloads' && args.formats.join(',') === 'pdf,epub,txt')
+          && window.readerFolderCalls.some(([cmd, args]) => cmd === 'read_reader_scan_preview' && args.batchId === 'scan-one' && args.range.length > 0)
+          && !window.readerFolderCalls.some(([cmd]) => cmd === 'stage_reader_books')
+          && (${platform === 'android'} || document.querySelector('.reader-scan-results').getBoundingClientRect().height >= window.innerHeight * 0.5)
+          && document.querySelector('.reader-scan-results').getBoundingClientRect().right <= window.innerWidth
+          && document.querySelector('.reader-scan-actions .primary').disabled
+          && document.querySelector('.reader-scan-actions .primary').getBoundingClientRect().bottom <= window.innerHeight,
+        detail: '按块读取 PDF 渲染真实封面，勾选的格式传给扫描入口，尚未导入',
+      }))()` }] },
+      ...(platform === 'android' ? [
+        { assert: [{ id: 'LIB-SCAN-PHONE-ROW', kind: 'custom', code: `(() => {
+          const shelf = document.querySelector('.reader-scan-results').getBoundingClientRect()
+          const [first, second] = [...document.querySelectorAll('.reader-scan-card')].map(card => card.getBoundingClientRect())
+          return {
+            ok: Math.abs(first.top - second.top) < 1 && second.right <= shelf.right
+              && first.bottom <= shelf.bottom && second.bottom <= shelf.bottom,
+            detail: '320px 窄屏第一行应完整显示两本书及文件名'
+          }
+        })()` }] },
+        { click: '.reader-scan-settings-details summary' },
+        { assert: [{ id: 'LIB-SCAN-PHONE-RESCAN', kind: 'custom', code: `({
+          ok: [...document.querySelectorAll('.reader-scan-settings-details[open] button')]
+            .some(button => button.textContent.trim() === '开始扫描' && !button.disabled),
+          detail: '展开扫描设置后可以重新扫描'
+        })` }] },
+        { click: '.reader-scan-settings-details summary' },
+        ...Array.from({ length: 10 }, () => ({ touchSwipe: { selector: '.reader-scan-results', direction: 'up' } })),
+        { assert: [{ id: 'LIB-SCAN-PHONE-SWIPE', kind: 'custom', code: `(() => {
+          const shelf = document.querySelector('.reader-scan-results')
+          const last = shelf.lastElementChild.getBoundingClientRect()
+          const bounds = shelf.getBoundingClientRect()
+          return {
+            ok: shelf.scrollTop > 0 && last.top >= bounds.top && last.bottom <= bounds.bottom
+              && !shelf.querySelector('.reader-scan-card-check:checked'),
+            detail: '实际触摸滚动到最后一项，滑动过程不勾选文件'
+          }
+        })()` }] },
+        { click: '.reader-scan-card:last-child .reader-scan-card-check' },
+      ] : [
+        { click: '.reader-scan-selection input' },
+        { click: '.reader-scan-card:first-child .reader-scan-card-check' },
+      ]),
+      { assert: [{ id: 'LIB-SCAN-SELECTION', kind: 'custom', code: `(() => ({
+        ok: document.querySelectorAll('.reader-scan-card-check:checked').length === 1
+          && document.querySelector('.reader-scan-selection input').indeterminate
+          && document.querySelector('.reader-scan-selection [role="status"]').textContent === '已选 1 项',
+        detail: '全选后可取消单本，确认前显示已选数量',
+      }))()` }] },
+      { screenshot: 'scan-shelf' },
+      { clickText: { selector: '.dialog-actions button', text: '导入选中' } },
+      { waitFor: { expr: `window.__GLOSSA_DEBUG__.books().some(book => book.title === 'folder-scan')` } },
+    ],
+    checks: [{ id: 'LIB-SCAN-IMPORT', kind: 'custom', code: `(() => ({
+      ok: window.readerFolderCalls.some(([cmd, args]) => cmd === 'stage_reader_books' && args.batchId === 'scan-one' && args.selectedIndexes.join(',') === '${platform === 'android' ? 15 : 1}')
+        && !window.__GLOSSA_DEBUG__.books().some(book => book.title === 'other')
+        && (${platform === 'android'} || Boolean(document.querySelector('.library-content'))),
+      detail: '导入了预览批次',
+    }))()` }],
+  })),
+  {
     name: 'library-grid',
     title: '书库网格视图：书名与作者都渲染出来',
     viewport: { width: 1280, height: 900 },
@@ -699,7 +956,7 @@ export const scenarios = [
     name: 'library-empty',
     title: '空书库：空态文案与入口可见（390 宽）',
     viewport: { width: 390, height: 844 },
-    seed: { ...locale, books: [] },
+    seed: { locale: 'zh-Hans', books: [] },
     steps: [
       { waitFor: '.app-nav-item' },
       { clickText: { selector: '.app-nav-item', text: '书库' } },
@@ -712,6 +969,7 @@ export const scenarios = [
       { id: 'LIB-EMPTY-04', kind: 'count', selector: '.library-state.empty button.primary-button', expect: { min: 1 } },
       { id: 'LIB-EMPTY-05', kind: 'noZeroWidth', selector: '.library-state.empty h2' },
       { id: 'LIB-EMPTY-06', kind: 'pageNoOverflow' },
+      { id: 'LIB-EMPTY-FIRST-RUN', kind: 'count', selector: '.ai-onboarding-layer', expect: { min: 0, max: 0 } },
     ],
   },
   {
@@ -741,6 +999,7 @@ export const scenarios = [
         ],
       },
       { clickText: { selector: '.primary-button', text: '导入书籍' } },
+      { clickText: { selector: '.header-menu [role="menuitem"]', text: '选择书籍文件' } },
       { waitFor: `${TXT_IMPORT_DIALOG} .txt-import-sample pre` },
       {
         assert: [
@@ -871,6 +1130,7 @@ export const scenarios = [
         ],
       },
       { clickText: { selector: '.primary-button', text: '导入书籍' } },
+      { clickText: { selector: '.header-menu [role="menuitem"]', text: '选择书籍文件' } },
       { waitFor: `${DOCUMENT_IMPORT_DIALOG} .doc-import-mode` },
       {
         assert: [
@@ -1043,6 +1303,7 @@ export const scenarios = [
       { id: 'PV-07', kind: 'text', selector: '.pv-card-foot .pv-next' },
       { id: 'PV-08', kind: 'noOverflow', selector: '.pv-card' },
       { id: 'PV-09', kind: 'pageNoOverflow' },
+      { id: 'PV-WRONG-COUNT', kind: 'text', selector: '.pv-today-title', expect: { includes: '1 道错题' } },
     ],
   },
   {
@@ -1245,6 +1506,7 @@ export const scenarios = [
         }],
       },
       { waitFor: { expr: `document.documentElement.lang === 'ko'` } },
+      { waitFor: { expr: `window.__TAURI_INTERNALS__.invoke('get_settings', { bookId: null }).then(({ global }) => global['ui.locale'] === 'ko')` } },
     ],
     checks: [{
       id: 'SET-OUTPUT-LANGUAGE-KO',
@@ -1255,6 +1517,206 @@ export const scenarios = [
         return { ok: ui?.getAttribute('aria-label') === '앱 화면 언어' && auto === '앱 화면 언어 사용 (한국어)', detail: auto }
       })()`,
     }],
+  },
+  ...['desktop', 'android'].map((platform) => ({
+    name: `dictionary-empty-${platform}`,
+    title: `词典管理空态提供 ${platform} 可执行的查词路径`,
+    viewport: platform === 'android' ? { width: 412, height: 900 } : { width: 1280, height: 900 },
+    userAgent: platform === 'android'
+      ? 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36'
+      : undefined,
+    seed: { ...locale, books: BOOKS },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { waitFor: 'button[aria-label="更多操作"]' },
+      { assert: [{
+        id: 'DICT-EMPTY-PROBE',
+        kind: 'custom',
+        code: `(() => {
+          const tauri = window.__TAURI_INTERNALS__
+          const invoke = tauri.invoke
+          tauri.invoke = (command, ...args) => command === 'list_dictionaries'
+            ? Promise.resolve([])
+            : invoke(command, ...args)
+          return { ok: true }
+        })()`,
+      }] },
+      { click: 'button[aria-label="更多操作"]' },
+      { waitFor: '.header-menu [role="menuitem"]' },
+      { clickText: { selector: '.header-menu [role="menuitem"]', text: '词典管理' } },
+      { waitFor: '.dictionary-empty' },
+    ],
+    checks: [{
+      id: 'DICT-EMPTY-HELP',
+      kind: 'custom',
+      code: `(() => {
+        const text = document.querySelector('.dictionary-empty').textContent
+        const canImport = Boolean(document.querySelector('.dictionary-actions .primary-button'))
+        return { ok: !text.includes('npm')
+          && (${platform === 'android'}
+            ? !canImport && text.includes('用其他词典打开')
+            : canImport && text.includes('.ifo')), detail: text }
+      })()`,
+    }],
+  })),
+  {
+    name: 'settings-language-persistence',
+    title: '界面语言保存失败可重试，连续切换保留最后一次选择',
+    viewport: { width: 1280, height: 900 },
+    seed: { ...locale, locale: 'en' },
+    steps: [
+      { click: 'button[aria-label="Settings"]' },
+      { waitFor: '.settings-page' },
+      { clickText: { selector: '.settings-nav-item', text: 'Language' } },
+      { waitFor: '.settings-main select[aria-label="App interface language"]' },
+      { assert: [{
+        id: 'SET-LOCALE-FAILURE-PROBE',
+        kind: 'custom',
+        code: `(() => {
+          const tauri = window.__TAURI_INTERNALS__
+          const invoke = tauri.invoke
+          const writes = []
+          window.__localeWrites = writes
+          tauri.invoke = (command, args, ...rest) => {
+            if (command === 'set_setting' && args?.key === 'ui.locale') {
+              writes.push(args.value)
+              if (writes.length === 1) return Promise.reject(new Error('injected save failure'))
+              if (args.value === 'ja') {
+                return new Promise(resolve => {
+                  window.__finishOldLocaleSave = () => resolve(invoke(command, args, ...rest))
+                })
+              }
+            }
+            return invoke(command, args, ...rest)
+          }
+          window.__pickUiLocale = (value) => {
+            const select = document.querySelector('.settings-main select:has(option[value=system])')
+            select.value = value
+            select.dispatchEvent(new Event('change', { bubbles: true }))
+          }
+          window.__pickUiLocale('en')
+          return { ok: true }
+        })()`,
+      }] },
+      { waitFor: { expr: "document.querySelector('.settings-ai-block [role=alert]')?.textContent.includes('Could not save the interface language')" } },
+      { clickText: { selector: '.settings-ai-block button', text: 'Retry' } },
+      { waitFor: { expr: `window.__TAURI_INTERNALS__.invoke('get_settings', { bookId: null }).then(({ global }) => global['ui.locale'] === 'en')` } },
+      { assert: [{
+        id: 'SET-LOCALE-RETRY',
+        kind: 'custom',
+        code: `(() => {
+          const ok = window.__localeWrites.join(',') === 'en,en'
+            && !document.querySelector('.settings-ai-block [role=alert]')
+          window.__pickUiLocale('ja')
+          return { ok, detail: window.__localeWrites.join(',') }
+        })()`,
+      }] },
+      { waitFor: { expr: "Boolean(window.__finishOldLocaleSave) && document.documentElement.lang === 'ja'" } },
+      { assert: [{
+        id: 'SET-LOCALE-CHANGE-WHILE-SAVING',
+        kind: 'custom',
+        code: `(() => {
+          window.__pickUiLocale('ko')
+          return { ok: true }
+        })()`,
+      }] },
+      { waitFor: { expr: "document.documentElement.lang === 'ko'" } },
+      { assert: [{
+        id: 'SET-LOCALE-SERIAL-SAVE',
+        kind: 'custom',
+        code: `(() => {
+          const detail = window.__localeWrites.join(',')
+          window.__finishOldLocaleSave()
+          return { ok: detail === 'en,en,ja', detail }
+        })()`,
+      }] },
+      { waitFor: { expr: `window.__TAURI_INTERNALS__.invoke('get_settings', { bookId: null }).then(({ global }) => global['ui.locale'] === 'ko')` } },
+    ],
+    checks: [{
+      id: 'SET-LOCALE-LAST-WINS',
+      kind: 'custom',
+      code: `(() => {
+        const detail = window.__localeWrites.join(',')
+        return { ok: detail === 'en,en,ja,ko'
+          && document.documentElement.lang === 'ko'
+          && !document.querySelector('.settings-ai-block [role=alert]'), detail }
+      })()`,
+    }],
+  },
+  {
+    name: 'plugin-live-localization',
+    title: '插件本地化：英文启动，保持面板状态，切换简中、阿拉伯语和英文回退',
+    viewport: { width: 1280, height: 900 },
+    seed: {
+      ...locale,
+      locale: 'en-US',
+      plugins: [{ ...helloFrame, manifest: helloFrame }],
+    },
+    steps: [
+      { click: 'button[aria-label="Settings"]' },
+      { waitFor: '.settings-page' },
+      { waitFor: { expr: "Array.from(document.querySelectorAll('.settings-nav-item')).some(node => node.textContent.trim() === 'Sandbox demo')" } },
+      { clickText: { selector: '.settings-nav-item', text: 'Sandbox demo' } },
+      { waitForDom: { kind: 'domText', host: 'plugin-frame-body', expect: { includes: 'Connected to host.', notIncludes: '你好' } } },
+      { clickDom: { tag: 'button', value: 'increment' } },
+      { waitForDom: { kind: 'domText', host: 'plugin-frame-body', expect: { includes: 'Count saved: 1' } } },
+      { assert: [{
+        id: 'PLG-I18N-EN',
+        kind: 'custom',
+        code: `(() => {
+          const frame = document.querySelector('.plugin-frame-body')
+          window.__localeTestFrame = frame
+          window.__GLOSSA_SEED__.locale = 'zh-CN'
+          window.dispatchEvent(new Event('languagechange'))
+          const ok = document.documentElement.lang === 'en' && frame.title === 'Sandbox demo'
+          return { ok, detail: frame.title }
+        })()`,
+      }] },
+      { waitForDom: { kind: 'domText', host: 'plugin-frame-body', expect: { minChars: 20, includes: '已保存计数：1', notIncludes: 'Count saved' } } },
+      { waitFor: { expr: "document.querySelector('.plugin-frame-title')?.textContent === '沙箱演示'" } },
+      { assert: [{
+        id: 'PLG-I18N-ZH',
+        kind: 'custom',
+        code: `(() => {
+          const ok = document.documentElement.lang === 'zh-Hans'
+            && window.__localeTestFrame === document.querySelector('.plugin-frame-body')
+          window.__GLOSSA_SEED__.locale = 'ar-EG'
+          window.dispatchEvent(new Event('languagechange'))
+          return { ok, detail: document.documentElement.lang }
+        })()`,
+      }] },
+      { waitForDom: { kind: 'domText', host: 'plugin-frame-body', expect: { minChars: 20, includes: 'حُفظ العدّاد: ١' } } },
+      { assert: [
+        { id: 'PLG-I18N-AR-DIR', kind: 'domAttr', host: 'plugin-frame-body', node: 'html', expect: { attr: 'dir', value: 'rtl' } },
+      ] },
+      { assert: [
+        {
+          id: 'PLG-I18N-AR',
+          kind: 'custom',
+          code: `(() => {
+            const ok = document.documentElement.dir === 'rtl'
+              && window.__localeTestFrame === document.querySelector('.plugin-frame-body')
+            window.__GLOSSA_SEED__.locale = 'pt-BR'
+            window.dispatchEvent(new Event('languagechange'))
+            return { ok, detail: document.documentElement.lang }
+          })()`,
+        },
+      ] },
+      { waitForDom: { kind: 'domText', host: 'plugin-frame-body', expect: { includes: 'Count saved: 1', notIncludes: '已保存计数' } } },
+      { waitFor: { expr: "document.querySelector('.plugin-frame-title')?.textContent === 'Sandbox demo'" } },
+    ],
+    checks: [
+      { id: 'PLG-I18N-FALLBACK-DIR', kind: 'domAttr', host: 'plugin-frame-body', node: 'html', expect: { attr: 'dir', value: 'ltr' } },
+      {
+        id: 'PLG-I18N-FALLBACK',
+        kind: 'custom',
+        code: `(() => ({
+          ok: document.documentElement.lang === 'pt-BR'
+            && document.querySelector('.plugin-frame-body') === window.__localeTestFrame,
+          detail: document.documentElement.lang,
+        }))()`,
+      },
+    ],
   },
   {
     name: 'settings-plugins',
@@ -1640,6 +2102,79 @@ export const scenarios = [
     ],
   },
   {
+    name: 'reader-offline-saved-translation',
+    title: '阅读器断网重开后恢复已保存的整章译文',
+    viewport: { width: 1280, height: 900 },
+    seed: {
+      ...locale,
+      books: [BOOKS[0]],
+      // 首章含 1 个标题和 12 段正文，模型按 4 段一批返回。
+      aiResponses: [4, 4, 4, 1].map((size) => Array(size).fill('This translation was saved on the device.')),
+      settings: {
+        global: {
+          ...locale.settings.global,
+          'translate.target': 'en',
+          'ai.providers': {
+            e2e: { kind: 'openai', model: 'mock', baseUrl: 'https://glossa-e2e.invalid/v1', noKey: true },
+          },
+        },
+      },
+    },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { waitFor: '.book-card-open' },
+      { click: '.book-card-open' },
+      { waitFor: '.reader-bar' },
+      { waitForDom: { kind: 'domText', tag: 'foliate-view', expect: { includes: '夜晚的风穿过窗棂' } } },
+      { waitFor: { expr: "document.querySelector('foliate-view')?.lastLocation?.cfi && !document.querySelector('.reader-overlay')" } },
+      { waitFor: '.reader-bar [aria-label="整章翻译"]:not([disabled])' },
+      { click: '.reader-bar [aria-label="整章翻译"]' },
+      { clickText: { selector: '.reader-translate-menu [role="menuitem"]', text: '翻译本章' } },
+      { waitFor: '.reader-translation-banner:not(.is-running), .reader-toast' },
+      {
+        assert: [{
+          id: 'RDO-00', kind: 'custom',
+          code: `(() => {
+            const banner = document.querySelector('.reader-translation-banner')
+            const toast = document.querySelector('.reader-toast')
+            return { ok: banner?.classList.contains('is-done'), detail: (banner ?? toast)?.textContent }
+          })()`,
+        }],
+      },
+      { waitForDom: { kind: 'domText', tag: 'foliate-view', expect: { includes: 'This translation was saved on the device.' } } },
+      { waitFor: '.reader-bar [aria-label="整章翻译"]:not([disabled])' },
+      { click: '.reader-bar button[title="返回书库（Esc）"]' },
+      { waitFor: '.book-card-open' },
+      {
+        assert: [{
+          id: 'RDO-01', kind: 'custom',
+          code: `(() => {
+            Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
+            window.dispatchEvent(new Event('offline'))
+            const count = window.__GLOSSA_DEBUG__.aiRequests.length
+            return { ok: count === 4 && navigator.onLine === false, detail: '断网前模型调用次数：' + count }
+          })()`,
+        }],
+      },
+      { click: '.book-card-open' },
+      { waitFor: { expr: "document.querySelector('foliate-view')?.lastLocation?.cfi && !document.querySelector('.reader-overlay')" } },
+      { click: '.reader-bar [aria-label="目录"]' },
+      { waitFor: '.toc-item' },
+      { clickText: { selector: '.toc-item', text: '第一章 夜读' } },
+      { waitForDom: { kind: 'domText', tag: 'foliate-view', expect: { includes: 'This translation was saved on the device.' } } },
+    ],
+    checks: [
+      { id: 'RDO-02', kind: 'domText', tag: 'foliate-view', expect: { includes: '本机缓存' } },
+      {
+        id: 'RDO-03', kind: 'custom',
+        code: `(() => {
+          const count = window.__GLOSSA_DEBUG__.aiRequests.length
+          return { ok: count === 4, detail: '断网重开后的模型调用总次数：' + count }
+        })()`,
+      },
+    ],
+  },
+  {
     name: 'reader-page-turn',
     title: '翻页动画：五种方案可切换、属性接线正确、翻页有效且快照无残留',
     viewport: { width: 1280, height: 900 },
@@ -1709,6 +2244,66 @@ export const scenarios = [
       { id: 'TOC-05', kind: 'clickable', selector: '.toc-item' },
       { id: 'TOC-06', kind: 'domText', tag: 'foliate-view', expect: { minChars: 100, notIncludes: '打开失败' } },
       ...sweepChecks('TOC'),
+    ],
+  },
+  {
+    name: 'android-reader-toc-scroll',
+    title: 'Android 长目录支持来回触摸滚动并打开末尾章节',
+    viewport: { width: 360, height: 640 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36',
+    seed: { ...locale, books: [{ title: 'Glossa Long Contents QA', format: 'epub', fixture: 'longToc' }] },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { waitFor: '.book-card-open' },
+      { click: '.book-card-open' },
+      { waitForDom: { kind: 'domText', tag: 'foliate-view', expect: { includes: 'QA Chapter 01' } } },
+      { click: '.reader-bar [aria-label="目录"]' },
+      { waitFor: { selector: '.toc-item', min: 51 } },
+      { touchSwipe: { selector: '.toc-scroll', direction: 'up' } },
+      { assert: [{
+        id: 'TOC-TOUCH-UP', kind: 'custom', code: `(() => {
+          const list = document.querySelector('.toc-scroll')
+          window.firstTocScroll = list.scrollTop
+          return { ok: list.scrollTop > 100, detail: '目录已滚动 ' + list.scrollTop + ' px' }
+        })()`,
+      }, {
+        id: 'TOC-KEEP-PAGE', kind: 'domText', tag: 'foliate-view', expect: { includes: 'QA Chapter 01' },
+      }] },
+      { touchSwipe: { selector: '.toc-scroll', direction: 'down' } },
+      { assert: [{
+        id: 'TOC-TOUCH-DOWN', kind: 'custom', code: `({
+          ok: document.querySelector('.toc-scroll').scrollTop < window.firstTocScroll,
+          detail: '向下划动时返回前面的目录条目'
+        })`,
+      }] },
+      ...Array.from({ length: 6 }, () => ({ touchSwipe: { selector: '.toc-scroll', direction: 'up' } })),
+      { assert: [{
+        id: 'TOC-TOUCH-LAST', kind: 'custom', code: `(() => {
+          const list = document.querySelector('.toc-scroll')
+          const last = list.querySelector('.toc-list > li:last-child li:last-child .toc-item')
+          const end = list.getBoundingClientRect()
+          const row = last?.getBoundingClientRect()
+          const ok = last?.textContent === 'Entry 48' && row.top >= end.top && row.bottom <= end.bottom
+          return { ok, detail: '触摸滑动后最后一项完整可见' }
+        })()`,
+      }] },
+      { clickText: { selector: '.toc-item', text: 'Entry 48' } },
+      { waitForDom: { kind: 'domText', tag: 'foliate-view', expect: { includes: 'QA Chapter 48' } } },
+      { click: '.reader-bar [aria-label="阅读设置"]' },
+      { waitFor: '.reading-settings-body' },
+      { touchSwipe: { selector: '.reading-settings-body', direction: 'up' } },
+      { assert: [{
+        id: 'TOC-TOUCH-SETTINGS', kind: 'custom', code: `(() => {
+          const settings = document.querySelector('.reading-settings-body')
+          return {
+            ok: settings.scrollTop > 100,
+            detail: '阅读设置滚动 ' + settings.scrollTop + ' px，区域 ' + settings.clientHeight + '/' + settings.scrollHeight
+          }
+        })()`,
+      }] },
+    ],
+    checks: [
+      { id: 'TOC-TOUCH-CLOSE', kind: 'count', selector: '.toc-panel', expect: { min: 0, max: 0 } },
     ],
   },
   {
@@ -2080,12 +2675,14 @@ export const scenarios = [
       { sleep: 400 },
       { click: '[aria-label="问助手"]' },
       { waitFor: '.assistant-panel' },
+      { waitFor: '.assistant-source-row select' },
       { sleep: 400 },
     ],
     checks: [
       { id: 'AS-01', kind: 'count', selector: '.assistant-panel', expect: { min: 1 } },
       { id: 'AS-02', kind: 'count', selector: '.assistant-composer', expect: { min: 1 } },
       { id: 'AS-03', kind: 'noOverflow', selector: '.assistant-panel' },
+      composerTypographyCheck('AS-COMPOSER-TYPOGRAPHY'),
       ...sweepChecks('AS'),
     ],
   },
@@ -2093,6 +2690,7 @@ export const scenarios = [
     name: 'assistant-android-composer',
     title: 'Android 英文建议、在线模型配置提示及软键盘后的发送区域',
     viewport: { width: 412, height: 900 },
+    touch: true,
     userAgent: 'Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Mobile Safari/537.36',
     seed: {
       ...locale,
@@ -2106,6 +2704,8 @@ export const scenarios = [
       { click: '.book-card-open' },
       { waitFor: '[aria-label="Ask assistant"]' },
       { click: '[aria-label="Ask assistant"]' },
+      { waitFor: '.assistant-source-row select' },
+      { assert: [composerTypographyCheck('AS-AND-COMPOSER-TYPOGRAPHY')] },
       { clickText: { selector: '.assistant-suggestion', text: 'What are the core concepts of this book?' } },
       { assert: [{ id: 'AS-AND-03', kind: 'custom', code: `(() => {
         const input = document.querySelector('.assistant-composer textarea')
@@ -2172,6 +2772,11 @@ export const scenarios = [
       })()` }] },
       { clickText: { selector: 'button', text: '确认发送' } },
       { waitFor: { expr: "document.querySelector('.assistant-panel')?.textContent.includes('示例回答来自本机原文检索。')" } },
+      { waitFor: { expr: "document.querySelector('.assistant-panel')?.textContent.includes('部分陈述未标注出处。')" } },
+      { click: '.assistant-panel button[aria-label="关闭助手"]' },
+      { waitFor: { expr: "!document.querySelector('.assistant-panel')" } },
+      { click: '[aria-label="问助手"]' },
+      { waitFor: { expr: "document.querySelector('.assistant-panel .assistant-tool-warning')?.textContent.includes('部分陈述未标注出处。')" } },
     ],
     checks: [{ id: 'AS-AND-02', kind: 'custom', code: `(() => {
       const [first, second] = window.__GLOSSA_DEBUG__.aiRequests
@@ -2179,7 +2784,12 @@ export const scenarios = [
       const expected = ['book_chapters', 'get_context', 'library_books', 'lookup_concept', 'read_wiki', 'search_annotations', 'search_text']
       const toolResult = second?.messages?.find((message) => message.role === 'tool')
       return { ok: first?.model === 'mock-online' && names.join() === expected.join() && Boolean(toolResult?.content), detail: names.join() + ' / ' + Boolean(toolResult?.content) }
-    })()` }],
+    })()` }, {
+      id: 'AS-AND-CITATION-ASSESSMENT',
+      kind: 'text',
+      selector: '.assistant-tool-warning',
+      expect: { includes: '部分陈述未标注出处。' },
+    }],
   },
   {
     name: 'android-library-compact',

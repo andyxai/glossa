@@ -33,6 +33,7 @@ export type LayoutMode = 'desktop' | 'phone'
 
 export type SettingKey =
   | 'reader.webSearch'
+  | 'reader.externalAskTarget'
   | 'reader.resumeOnStart'
   | 'reader.androidDisplay'
   | 'reader.desktopDisplay'
@@ -179,6 +180,7 @@ export const LEARNING_FEYNMAN_DEFAULT: LearningFeynmanSettings = { strictness: '
 
 const SETTING_KEYS: readonly SettingKey[] = [
   'reader.webSearch',
+  'reader.externalAskTarget',
   'reader.resumeOnStart',
   'reader.androidDisplay',
   'reader.desktopDisplay',
@@ -217,6 +219,7 @@ const SETTING_KEYS: readonly SettingKey[] = [
 
 const LEGACY_KEYS: Record<SettingKey, string> = {
   'reader.webSearch': 'glossa.reader.webSearch',
+  'reader.externalAskTarget': 'glossa.reader.externalAskTarget',
   'reader.resumeOnStart': 'glossa.reader.resumeOnStart',
   'reader.androidDisplay': 'glossa.reader.androidDisplay',
   'reader.desktopDisplay': 'glossa.reader.desktopDisplay',

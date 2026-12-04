@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
+import ts from 'typescript'
 import { fileURLToPath } from 'node:url'
 import {
   applyDocumentLocale,
@@ -10,7 +11,7 @@ import {
   type UiLocale,
 } from './language.ts'
 import { ar } from './i18n/ar.ts'
-import { aiSourcesEnglish, en, featureHintEnglish } from './i18n/en.ts'
+import { aiSourcesEnglish, en, featureHintEnglish, supplementalEnglish } from './i18n/en.ts'
 import { es } from './i18n/es.ts'
 import { ko } from './i18n/ko.ts'
 import { ptBR } from './i18n/pt-BR.ts'
@@ -55,7 +56,9 @@ const placeholders = (text: string): string[] =>
 
 test('every catalog covers the shared source keys', () => {
   const isShared = (key: string) =>
-    !Object.hasOwn(featureHintEnglish, key) && !Object.hasOwn(aiSourcesEnglish, key)
+    !Object.hasOwn(featureHintEnglish, key) &&
+    !Object.hasOwn(aiSourcesEnglish, key) &&
+    !Object.hasOwn(supplementalEnglish, key)
   const sourceKeys = Object.keys(en).filter(isShared).sort()
   for (const [locale, catalog] of Object.entries(CATALOGS)) {
     assert.deepEqual(Object.keys(catalog).filter(isShared).sort(), sourceKeys, `${locale} key set`)
@@ -382,6 +385,52 @@ test('every t()/translate() source key has a catalog entry', () => {
   const missing = [...keys].filter((key) => !(key in en)).sort()
   assert.deepEqual(missing, [])
   assert.ok(keys.size > 1000, `expected a broad key set, got ${keys.size}`)
+})
+
+test('English catalog values contain no hard-coded Han text', () => {
+  for (const [key, value] of Object.entries(en)) {
+    assert.doesNotMatch(JSON.stringify(value), /\p{Script=Han}/u, key)
+  }
+})
+
+test('JSX text and conditional translation keys use the English catalog', () => {
+  const issues: string[] = []
+  for (const file of sourceFiles().filter((name) => name.endsWith('.tsx'))) {
+    const source = ts.createSourceFile(
+      file,
+      fs.readFileSync(file, 'utf8'),
+      ts.ScriptTarget.Latest,
+      true,
+    )
+    const checkKey = (node: ts.Node): void => {
+      if (ts.isConditionalExpression(node)) {
+        checkKey(node.whenTrue)
+        checkKey(node.whenFalse)
+      }
+      if (
+        ts.isStringLiteralLike(node) &&
+        /\p{Script=Han}/u.test(node.text) &&
+        !Object.hasOwn(en, node.text)
+      ) {
+        issues.push(`${path.basename(file)}: ${node.text}`)
+      }
+    }
+    const visit = (node: ts.Node): void => {
+      if (ts.isJsxText(node) && /\p{Script=Han}/u.test(node.text)) {
+        issues.push(`${path.basename(file)}: ${node.text.trim()}`)
+      }
+      if (
+        ts.isCallExpression(node) &&
+        /^(t|translate)$/.test(node.expression.getText()) &&
+        node.arguments[0]
+      ) {
+        checkKey(node.arguments[0])
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(source)
+  }
+  assert.deepEqual(issues, [])
 })
 
 test('locale formatting never hard-codes zh-CN', () => {

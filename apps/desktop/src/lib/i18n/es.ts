@@ -109,9 +109,27 @@ export const es: Catalog = {
   启动时继续阅读: 'Retomar la lectura al iniciar',
   无法读取或保存阅读工具设置: 'No se puede cargar ni guardar ajustes de herramientas de lectura',
   '去其他 App 提问': 'Preguntar en otra aplicación',
+  '问外部 AI': 'Preguntar a otra IA',
+  '正在检测本机提问应用…': 'Buscando aplicaciones de IA en este dispositivo…',
+  '无法检测本机应用，可以使用系统分享菜单。':
+    'No se pudieron detectar las aplicaciones. Puedes usar el menú Compartir de Android.',
+  使用系统分享菜单: 'Usar el menú Compartir de Android',
+  选择默认提问应用: 'Elige tu aplicación de IA predeterminada',
+  默认提问应用: 'Aplicación de IA predeterminada',
+  更改提问应用: 'Cambiar aplicación de IA',
+  '确认后记住此选项，下次可以直接使用。': 'Confirma para usar esta opción la próxima vez.',
+  '默认应用已不可用，请重新选择。':
+    'Tu aplicación predeterminada no está disponible. Elige otra opción.',
   '请解释这段文字的意思，并指出关键词。': 'Explique este pasaje e identifique sus términos clave.',
   请输入搜索词: 'Introduzca un término de búsqueda',
   无法打开浏览器: 'No se pudo abrir el navegador',
+  豆包: 'Doubao',
+  千问: 'Qianwen',
+  打开提问应用: 'Abrir aplicación',
+  '找不到所选应用。请安装后重试，或选择其他应用。':
+    'No se encontró la aplicación seleccionada. Instálala y vuelve a intentarlo o elige otra aplicación.',
+  '应用支持文本分享时会接收问题和选文。否则会复制文本并打开应用，可粘贴后发送。':
+    'Las aplicaciones compatibles con texto compartido recibirán la pregunta y el fragmento. En los demás casos, se copia el texto para que puedas pegarlo en la aplicación y enviarlo.',
   无法打开其他应用: 'No se pudo abrir la aplicación',
   '查询词会发送给所选搜索引擎。': 'Su consulta será enviada al motor de búsqueda seleccionado.',
   '问题和选中的原文会发送给你选择的应用。':
@@ -168,6 +186,10 @@ export const es: Catalog = {
   '无法恢复备份。': 'No se pudo restaurar la copia de seguridad.',
   词典管理: 'Diccionarios',
   键盘快捷键: 'Atajos de teclado',
+  参考来源: 'Fuentes de referencia',
+  '部分陈述与引用不一致，或缺少支持证据。':
+    'Algunas afirmaciones contradicen sus fuentes o carecen de evidencia que las respalde.',
+  '部分陈述未标注出处。': 'Algunas afirmaciones no citan ninguna fuente.',
   问助手: 'Preguntar al asistente',
   开源许可: 'Licencias de código abierto',
   '导入中…': 'Importando…',
@@ -198,7 +220,17 @@ export const es: Catalog = {
   '还没有收藏的词句。': 'Todavía no hay fragmentos guardados.',
   书籍不可用: 'Libro no disponible',
   打开原文: 'Abrir texto original',
+  下载文件夹: 'Carpeta de descargas',
+  文档文件夹: 'Carpeta de documentos',
   扫描指定文件夹: 'Escanear una carpeta autorizada',
+  扫描设置: 'Ajustes de escaneo',
+  选择下载目录: 'Elegir una carpeta de Descargas',
+  '可选择 Download 下的子文件夹扫描。': 'Elige una subcarpeta de Descargas para escanearla.',
+  全选本页: 'Seleccionar esta página',
+  '已选 {count} 项': 'Selección: {count}',
+  导入选中: 'Importar selección',
+  扫描文件类型: 'Formatos de archivo que se buscarán',
+  大小未知: 'Tamaño desconocido',
   扫描目录: 'Carpeta de escaneo',
   无法读取扫描目录: 'No se pudieron cargar las carpetas de escaneo.',
   无法授权此目录: 'No podía autorizar esta carpeta.',
@@ -367,12 +399,16 @@ export const es: Catalog = {
   能力与插件: 'Capacidades y plugins',
   '阅读格式、查词、导出与界面入口都按资源独立启停。':
     'Los formatos de lectura, la búsqueda, la exportación y los puntos de entrada de la UI pueden ser reducidos por recurso.',
+  插件界面握手超时: 'Se agotó el tiempo de conexión con el panel del complemento.',
+  插件界面通信失败: 'No se pudo comunicar con el panel del complemento.',
   运行时门控: 'Puerta del tiempo de ejecución',
   '开发构建专用：LangGraph 图、SQLite 检查点与写工具审批恢复。':
     'El desarrollo solo construye: Gráfico LangGraph, puntos de control SQLite y recuperación de aprobación de herramientas de escritura.',
   当前书籍: 'libro actual',
   界面语言: 'Idioma de la interfaz',
   应用界面语言: 'Idioma de la aplicación',
+  '界面语言未能保存。本次切换已生效，重启后可能恢复为原设置。':
+    'No se pudo guardar el idioma de la interfaz. El cambio se aplica ahora, pero al reiniciar puede volver al ajuste anterior.',
   '界面语言与 AI 生成语言互不影响。':
     'Puedes elegir por separado el idioma de la interfaz y el del contenido generado por IA.',
   重新检测本地模型: 'Compruebe los modelos locales de nuevo',
@@ -1296,6 +1332,13 @@ export const es: Catalog = {
   '正在自动保存…': 'Guardando automáticamente…',
   '正在解析与排版…': 'Preparando la vista de lectura…',
   '正在读取书签…': 'Cargando marcadores...',
+  '正在解析书籍…': 'Procesando el libro…',
+  '正在排版章节…': 'Maquetando el capítulo…',
+  '正在排版文档…': 'Maquetando el documento…',
+  '正在解析 Word 文档…': 'Procesando el documento de Word…',
+  '正在解析文本…': 'Procesando el texto…',
+  '正在解析 PDF…': 'Procesando el PDF…',
+  '正在渲染页面…': 'Renderizando la página…',
   '正在读取书籍文件…': 'Leyendo el archivo del libro…',
   '正在读取文件开头…': 'Leyendo el comienzo del archivo...',
   '正在读取许可文本…': 'Cargando textos de licencia...',
@@ -1424,6 +1467,10 @@ export const es: Catalog = {
   '返回书库（Esc）': 'Volver a la biblioteca (Esc)',
   '还没有书签。读到想记住的地方，点上面的按钮存一个。':
     'Aún no hay marcadores. Cuando llegues a algo que vale la pena recordar, utiliza el botón de arriba.',
+  '导入 StarDict 的 .ifo 文件，并将配套的词典文件放在同一文件夹。':
+    'Importa el archivo .ifo de StarDict y coloca los archivos complementarios del diccionario en la misma carpeta.',
+  '阅读时选中单词，打开「{more}」，再点「{dictionary}」选择已安装的词典应用。':
+    'Durante la lectura, selecciona una palabra, abre «{more}» y toca «{dictionary}» para elegir una aplicación de diccionario instalada.',
   '还没有可用的词典。': 'Todavía no hay diccionarios disponibles.',
   '还没有图片。添加图片或选择一个文件夹开始。':
     'Aún no hay imágenes. Agregue imágenes o elija una carpeta para comenzar.',
@@ -1614,6 +1661,10 @@ export const es: Catalog = {
     'Off: Ollama no empezará cuando se abra la aplicación.',
   '已启用本地模型：{model}': 'Modelo local habilitado: {model}',
   '正在配置…': 'Preparando...',
+  '尚未安装离线词典。': 'No hay diccionarios sin conexión instalados.',
+  '词典数据来自 Princeton WordNet 3.0（WordNet License）和 CC-CEDICT（CC BY-SA 4.0）。':
+    'Los datos provienen de Princeton WordNet 3.0 (WordNet License) y CC-CEDICT (CC BY-SA 4.0).',
+  词典包校验失败: 'No se pudo verificar el paquete de diccionario.',
   下载并启用: 'Descargar y habilitar',
   '{annotations} 条标注 · {chapters} 章正文':
     '{annotations} anotaciones · {chapters} capítulos cambiados',

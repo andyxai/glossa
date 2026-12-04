@@ -8,7 +8,8 @@ import {
   type UiSlotId,
 } from '@glossa/core'
 import { loadPluginSettings, savePluginSettings, type PluginSettings } from './settings'
-import { userPluginCatalog } from './user-plugins'
+import { userPluginManifest as manifestOf } from './plugin-catalog'
+import { pluginUiText } from './plugin-localization'
 
 /** 能力槽位、UI 槽位与不挂槽位的贡献资源（主题、技能、命令）。 */
 export type PluginResourceSlot = SlotId | UiSlotId | 'themes' | 'skills' | 'commands'
@@ -52,9 +53,6 @@ export const SLOT_LABELS: Record<PluginResourceSlot, string> = {
   skills: '插件技能',
   commands: '插件命令',
 }
-
-const manifestOf = (pluginId: string) =>
-  userPluginCatalog().find((plugin) => plugin.id === pluginId)?.manifest
 
 /**
  * 资源的主类别：槽位映射给出默认值；插件只声明了一个类别时以它为准，
@@ -135,6 +133,30 @@ const labelOf = (value: unknown, slot: PluginResourceSlot): string | undefined =
     if (extensions.length > 0) return extensions.join(' / ')
   }
   return undefined
+}
+
+export const pluginResourceUiLabel = (resource: PluginResource): string => {
+  const manifest = manifestOf(resource.pluginId)
+  const id = resource.resourceId
+  const messageIds = {
+    contribution: 'ui.' + id + '.title',
+    theme: 'themes.' + id + '.name',
+    skill: 'skills.' + id + '.displayname',
+    command: 'commands.' + id + '.title',
+    provider: 'export.' + id + '.label',
+  }
+  const isModule =
+    resource.kind === 'contribution' &&
+    manifest?.contributes?.modules?.some(
+      (module) => module.id === id && (module.uiSlot ?? 'learning.workbench') === resource.slot,
+    )
+  if (isModule) return pluginUiText(manifest, `modules.${id}.title`, resource.label)
+  const declaredPanel =
+    resource.kind === 'contribution' &&
+    manifest?.contributes?.ui?.find((item) => item.id === id && item.slot === resource.slot)
+  const messageId =
+    declaredPanel && declaredPanel.title === undefined ? 'plugin.name' : messageIds[resource.kind]
+  return pluginUiText(manifest, messageId, resource.label)
 }
 
 export const listPluginResources = (): PluginResource[] => {

@@ -1,3 +1,4 @@
+import type { CitationAssessment } from '@glossa/assistant'
 import {
   type AssistantRunScope,
   type AssistantPageContext,
@@ -64,4 +65,5 @@ export interface UiMessage {
   error?: string
   sourceLabel?: string
   unsourced?: boolean
+  citationAssessment?: CitationAssessment
 }

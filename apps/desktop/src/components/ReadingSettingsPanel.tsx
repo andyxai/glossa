@@ -22,6 +22,8 @@ import { CloseIcon, PagesIcon, ScrollIcon } from './icons'
 import { useI18n } from '../lib/i18n'
 import { PLUGIN_SETTINGS_CHANGED } from '../lib/plugins'
 import { paletteOf } from '../lib/reading-settings'
+import { userPluginManifest } from '../lib/plugin-catalog'
+import { pluginUiText } from '../lib/plugin-localization'
 import { pluginThemes, type PluginTheme } from '../lib/plugin-themes'
 import { PanelHeader } from './ui'
 import './reading-settings.css'
@@ -250,329 +252,339 @@ export const ReadingSettingsPanel = ({
           }
         />
 
-        <fieldset className="reading-settings-body" disabled={switchingScope}>
-          {displayControls}
-          {!isPdf && typographyAvailable && (
-            <>
-              <section className="reading-settings-section">
-                <h3>{t('文字')}</h3>
-                <Range
-                  label={t('字号')}
-                  value={settings.fontSize}
-                  min={12}
-                  max={40}
-                  step={1}
-                  display={`${settings.fontSize}px`}
-                  onChange={(value) => update('fontSize', value)}
-                />
-                <Range
-                  label={t('行距')}
-                  value={settings.lineHeight}
-                  min={1.2}
-                  max={2.6}
-                  step={0.05}
-                  display={settings.lineHeight.toFixed(2)}
-                  onChange={(value) => update('lineHeight', value)}
-                />
-                <div className="reading-settings-chips fonts" role="group" aria-label={t('字体')}>
-                  {FONT_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      className="reading-settings-chip"
-                      aria-pressed={settings.font === option.value}
-                      onClick={() => update('font', option.value)}
-                    >
-                      {t(option.label)}
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              <section className="reading-settings-section">
-                <h3>{t('段落')}</h3>
-                <div
-                  className="reading-settings-chips aligns"
-                  role="group"
-                  aria-label={t('对齐方式')}
-                >
-                  {ALIGN_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      className="reading-settings-chip"
-                      aria-pressed={settings.align === option.value}
-                      onClick={() => update('align', option.value)}
-                    >
-                      {t(option.label)}
-                    </button>
-                  ))}
-                </div>
-                <Range
-                  label={t('首行缩进')}
-                  value={settings.textIndent}
-                  min={0}
-                  max={4}
-                  step={0.5}
-                  display={t('{value} 字', { value: settings.textIndent.toFixed(1) })}
-                  onChange={(value) => update('textIndent', value)}
-                />
-                <Range
-                  label={t('字距')}
-                  value={settings.letterSpacing}
-                  min={-0.02}
-                  max={0.1}
-                  step={0.005}
-                  display={`${settings.letterSpacing.toFixed(3)} em`}
-                  onChange={(value) => update('letterSpacing', value)}
-                />
-              </section>
-
-              <section className="reading-settings-section">
-                <h3>{t('版式')}</h3>
-                <Range
-                  label={t('页边距')}
-                  value={settings.margin}
-                  min={0}
-                  max={96}
-                  step={4}
-                  display={`${settings.margin}px`}
-                  onChange={(value) => update('margin', value)}
-                />
-                {isEpub && (
-                  <>
-                    <div
-                      className="reading-settings-chips columns"
-                      role="group"
-                      aria-label={t('页面版式')}
-                    >
-                      <button
-                        type="button"
-                        className="reading-settings-chip"
-                        aria-pressed={settings.columns === 1}
-                        onClick={() => update('columns', 1)}
-                      >
-                        {t('单页')}
-                      </button>
-                      <button
-                        type="button"
-                        className="reading-settings-chip"
-                        aria-pressed={settings.columns === 2}
-                        onClick={() => update('columns', 2)}
-                      >
-                        {t('双页')}
-                      </button>
-                    </div>
-                    <div className="reading-settings-modes" role="group" aria-label={t('阅读模式')}>
-                      {MODE_OPTIONS.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          className="reading-settings-mode"
-                          aria-pressed={mode === option.value}
-                          onClick={() => onModeChange(option.value)}
-                        >
-                          {option.value === 'scrolled' ? <ScrollIcon /> : <PagesIcon />}
-                          <span>{t(option.label)}</span>
-                          <small>{t(option.hint)}</small>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </section>
-
-              {isEpub && mode === 'paginated' && (
+        <div className="reading-settings-body">
+          <fieldset className="reading-settings-controls" disabled={switchingScope}>
+            {displayControls}
+            {!isPdf && typographyAvailable && (
+              <>
                 <section className="reading-settings-section">
-                  <h3>{t('翻页动画')}</h3>
-                  <div
-                    className="reading-settings-chips turns"
-                    role="group"
-                    aria-label={t('翻页动画')}
-                  >
-                    {PAGE_TURN_OPTIONS.map((option) => (
+                  <h3>{t('文字')}</h3>
+                  <Range
+                    label={t('字号')}
+                    value={settings.fontSize}
+                    min={12}
+                    max={40}
+                    step={1}
+                    display={`${settings.fontSize}px`}
+                    onChange={(value) => update('fontSize', value)}
+                  />
+                  <Range
+                    label={t('行距')}
+                    value={settings.lineHeight}
+                    min={1.2}
+                    max={2.6}
+                    step={0.05}
+                    display={settings.lineHeight.toFixed(2)}
+                    onChange={(value) => update('lineHeight', value)}
+                  />
+                  <div className="reading-settings-chips fonts" role="group" aria-label={t('字体')}>
+                    {FONT_OPTIONS.map((option) => (
                       <button
                         key={option.value}
                         type="button"
                         className="reading-settings-chip"
-                        aria-pressed={settings.pageTurn === option.value}
-                        onClick={() => update('pageTurn', option.value)}
+                        aria-pressed={settings.font === option.value}
+                        onClick={() => update('font', option.value)}
                       >
                         {t(option.label)}
-                        <small>{t(option.hint)}</small>
                       </button>
                     ))}
                   </div>
-                  <p className="reading-settings-note">
-                    {t('切换后翻一页即可预览；系统开启「减弱动态效果」时自动直切。')}
-                  </p>
                 </section>
-              )}
 
-              {supportsDirection && directionOptions.length > 0 && (
                 <section className="reading-settings-section">
-                  <h3>{t('方向')}</h3>
+                  <h3>{t('段落')}</h3>
                   <div
-                    className="reading-settings-chips flows"
+                    className="reading-settings-chips aligns"
                     role="group"
-                    aria-label={t('书写方向')}
+                    aria-label={t('对齐方式')}
                   >
-                    {directionOptions.map((option) => (
+                    {ALIGN_OPTIONS.map((option) => (
                       <button
-                        key={option.id}
+                        key={option.value}
                         type="button"
                         className="reading-settings-chip"
-                        aria-pressed={textFlowId === option.id}
-                        onClick={() => onTextFlowChange(option.id)}
+                        aria-pressed={settings.align === option.value}
+                        onClick={() => update('align', option.value)}
                       >
                         {t(option.label)}
                       </button>
                     ))}
                   </div>
-                  {flowVertical ? (
-                    <p className="reading-settings-note">
-                      {t('竖排为右起排版，翻页键与两侧按钮会跟着反向。')}
-                    </p>
-                  ) : (
-                    !isEpub && (
-                      <p className="reading-settings-note">
-                        {t('纯文本按语言和正文自动判断左右起；竖排仅适用于 EPUB 等重排书。')}
-                      </p>
-                    )
+                  <Range
+                    label={t('首行缩进')}
+                    value={settings.textIndent}
+                    min={0}
+                    max={4}
+                    step={0.5}
+                    display={t('{value} 字', { value: settings.textIndent.toFixed(1) })}
+                    onChange={(value) => update('textIndent', value)}
+                  />
+                  <Range
+                    label={t('字距')}
+                    value={settings.letterSpacing}
+                    min={-0.02}
+                    max={0.1}
+                    step={0.005}
+                    display={`${settings.letterSpacing.toFixed(3)} em`}
+                    onChange={(value) => update('letterSpacing', value)}
+                  />
+                </section>
+
+                <section className="reading-settings-section">
+                  <h3>{t('版式')}</h3>
+                  <Range
+                    label={t('页边距')}
+                    value={settings.margin}
+                    min={0}
+                    max={96}
+                    step={4}
+                    display={`${settings.margin}px`}
+                    onChange={(value) => update('margin', value)}
+                  />
+                  {isEpub && (
+                    <>
+                      <div
+                        className="reading-settings-chips columns"
+                        role="group"
+                        aria-label={t('页面版式')}
+                      >
+                        <button
+                          type="button"
+                          className="reading-settings-chip"
+                          aria-pressed={settings.columns === 1}
+                          onClick={() => update('columns', 1)}
+                        >
+                          {t('单页')}
+                        </button>
+                        <button
+                          type="button"
+                          className="reading-settings-chip"
+                          aria-pressed={settings.columns === 2}
+                          onClick={() => update('columns', 2)}
+                        >
+                          {t('双页')}
+                        </button>
+                      </div>
+                      <div
+                        className="reading-settings-modes"
+                        role="group"
+                        aria-label={t('阅读模式')}
+                      >
+                        {MODE_OPTIONS.map((option) => (
+                          <button
+                            key={option.value}
+                            type="button"
+                            className="reading-settings-mode"
+                            aria-pressed={mode === option.value}
+                            onClick={() => onModeChange(option.value)}
+                          >
+                            {option.value === 'scrolled' ? <ScrollIcon /> : <PagesIcon />}
+                            <span>{t(option.label)}</span>
+                            <small>{t(option.hint)}</small>
+                          </button>
+                        ))}
+                      </div>
+                    </>
                   )}
                 </section>
-              )}
-            </>
-          )}
 
-          {authorStyled && (
-            <p className="reading-settings-note">
-              {t(
-                '原版文档保留作者排版，字号、行距与版式设置不生效。需要统一版式时，可在顶栏选择「转成 EPUB」。',
-              )}
-            </p>
-          )}
+                {isEpub && mode === 'paginated' && (
+                  <section className="reading-settings-section">
+                    <h3>{t('翻页动画')}</h3>
+                    <div
+                      className="reading-settings-chips turns"
+                      role="group"
+                      aria-label={t('翻页动画')}
+                    >
+                      {PAGE_TURN_OPTIONS.map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          className="reading-settings-chip"
+                          aria-pressed={settings.pageTurn === option.value}
+                          onClick={() => update('pageTurn', option.value)}
+                        >
+                          {t(option.label)}
+                          <small>{t(option.hint)}</small>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="reading-settings-note">
+                      {t('切换后翻一页即可预览；系统开启「减弱动态效果」时自动直切。')}
+                    </p>
+                  </section>
+                )}
 
-          <section className="reading-settings-section">
-            <h3>{t('主题')}</h3>
-            <div className="reading-settings-chips themes" role="group" aria-label={t('主题')}>
-              {THEME_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className="reading-settings-chip"
-                  aria-pressed={settings.theme === option.value}
-                  onClick={() => update('theme', option.value)}
-                >
-                  <span
-                    className="reading-settings-swatch"
-                    aria-hidden="true"
-                    style={{ background: paletteOf(option.value).bg }}
-                  />
-                  {t(option.label)}
-                </button>
-              ))}
-              {themes.map((theme) => (
-                <button
-                  key={theme.id}
-                  type="button"
-                  className="reading-settings-chip"
-                  aria-pressed={settings.theme === theme.id}
-                  onClick={() => update('theme', theme.id)}
-                >
-                  <span
-                    className="reading-settings-swatch"
-                    aria-hidden="true"
-                    style={{ background: theme.palette.bg }}
-                  />
-                  {theme.name}
-                </button>
-              ))}
-            </div>
-            {isPdf && (
+                {supportsDirection && directionOptions.length > 0 && (
+                  <section className="reading-settings-section">
+                    <h3>{t('方向')}</h3>
+                    <div
+                      className="reading-settings-chips flows"
+                      role="group"
+                      aria-label={t('书写方向')}
+                    >
+                      {directionOptions.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className="reading-settings-chip"
+                          aria-pressed={textFlowId === option.id}
+                          onClick={() => onTextFlowChange(option.id)}
+                        >
+                          {t(option.label)}
+                        </button>
+                      ))}
+                    </div>
+                    {flowVertical ? (
+                      <p className="reading-settings-note">
+                        {t('竖排为右起排版，翻页键与两侧按钮会跟着反向。')}
+                      </p>
+                    ) : (
+                      !isEpub && (
+                        <p className="reading-settings-note">
+                          {t('纯文本按语言和正文自动判断左右起；竖排仅适用于 EPUB 等重排书。')}
+                        </p>
+                      )
+                    )}
+                  </section>
+                )}
+              </>
+            )}
+
+            {authorStyled && (
               <p className="reading-settings-note">
-                {t('PDF 只应用主题底色；字号与行距由版面决定。')}
+                {t(
+                  '原版文档保留作者排版，字号、行距与版式设置不生效。需要统一版式时，可在顶栏选择「转成 EPUB」。',
+                )}
               </p>
             )}
-          </section>
 
-          {isTxt && onTxtChange && (
             <section className="reading-settings-section">
-              <h3>{t('文本解析')}</h3>
-              <label className="reading-settings-select">
-                <span>{t('文本编码')}</span>
-                <select
-                  value={txt?.encoding ?? 'auto'}
-                  onChange={(event) =>
-                    onTxtChange({
-                      encoding: event.target.value as TxtEncoding,
-                      splitRule: txt?.splitRule ?? 'auto',
-                    })
-                  }
-                >
-                  {(Object.keys(TXT_ENCODING_LABELS) as TxtEncoding[]).map((value) => (
-                    <option key={value} value={value}>
-                      {t(TXT_ENCODING_LABELS[value])}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="reading-settings-select">
-                <span>{t('分章方式')}</span>
-                <select
-                  value={txt?.splitRule ?? 'auto'}
-                  onChange={(event) =>
-                    onTxtChange({
-                      encoding: txt?.encoding ?? 'auto',
-                      splitRule: event.target.value as TxtSplitRule,
-                    })
-                  }
-                >
-                  {(Object.keys(TXT_SPLIT_LABELS) as TxtSplitRule[]).map((value) => (
-                    <option key={value} value={value}>
-                      {t(TXT_SPLIT_LABELS[value])}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p className="reading-settings-note">
-                {t('修改后会重新排版当前书，阅读位置会尽量保留。')}
-              </p>
-            </section>
-          )}
-
-          {isEpub && (
-            <section className="reading-settings-section">
-              <h3>{t('高级')}</h3>
-              <label className="reading-settings-css">
-                <span className="reading-settings-note">
-                  {t('自定义 CSS 只作用于本书正文，单条不超过 32KB。')}
-                </span>
-                <textarea
-                  value={cssDraft}
-                  rows={5}
-                  spellCheck={false}
-                  aria-label={t('自定义 CSS')}
-                  placeholder="body { }"
-                  onChange={(event) => setCssDraft(event.target.value)}
-                />
-              </label>
-              {cssError && (
-                <p className="reading-settings-error" role="alert">
-                  {t(cssError)}
+              <h3>{t('主题')}</h3>
+              <div className="reading-settings-chips themes" role="group" aria-label={t('主题')}>
+                {THEME_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className="reading-settings-chip"
+                    aria-pressed={settings.theme === option.value}
+                    onClick={() => update('theme', option.value)}
+                  >
+                    <span
+                      className="reading-settings-swatch"
+                      aria-hidden="true"
+                      style={{ background: paletteOf(option.value).bg }}
+                    />
+                    {t(option.label)}
+                  </button>
+                ))}
+                {themes.map((theme) => (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    className="reading-settings-chip"
+                    aria-pressed={settings.theme === theme.id}
+                    onClick={() => update('theme', theme.id)}
+                  >
+                    <span
+                      className="reading-settings-swatch"
+                      aria-hidden="true"
+                      style={{ background: theme.palette.bg }}
+                    />
+                    {pluginUiText(
+                      userPluginManifest(theme.pluginId),
+                      `themes.${theme.id}.name`,
+                      theme.name,
+                    )}
+                  </button>
+                ))}
+              </div>
+              {isPdf && (
+                <p className="reading-settings-note">
+                  {t('PDF 只应用主题底色；字号与行距由版面决定。')}
                 </p>
               )}
-              <button
-                type="button"
-                className="reading-settings-apply"
-                onClick={applyCss}
-                disabled={cssDraft === settings.customCss}
-              >
-                {t('应用样式')}
-              </button>
             </section>
-          )}
-        </fieldset>
+
+            {isTxt && onTxtChange && (
+              <section className="reading-settings-section">
+                <h3>{t('文本解析')}</h3>
+                <label className="reading-settings-select">
+                  <span>{t('文本编码')}</span>
+                  <select
+                    value={txt?.encoding ?? 'auto'}
+                    onChange={(event) =>
+                      onTxtChange({
+                        encoding: event.target.value as TxtEncoding,
+                        splitRule: txt?.splitRule ?? 'auto',
+                      })
+                    }
+                  >
+                    {(Object.keys(TXT_ENCODING_LABELS) as TxtEncoding[]).map((value) => (
+                      <option key={value} value={value}>
+                        {t(TXT_ENCODING_LABELS[value])}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="reading-settings-select">
+                  <span>{t('分章方式')}</span>
+                  <select
+                    value={txt?.splitRule ?? 'auto'}
+                    onChange={(event) =>
+                      onTxtChange({
+                        encoding: txt?.encoding ?? 'auto',
+                        splitRule: event.target.value as TxtSplitRule,
+                      })
+                    }
+                  >
+                    {(Object.keys(TXT_SPLIT_LABELS) as TxtSplitRule[]).map((value) => (
+                      <option key={value} value={value}>
+                        {t(TXT_SPLIT_LABELS[value])}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="reading-settings-note">
+                  {t('修改后会重新排版当前书，阅读位置会尽量保留。')}
+                </p>
+              </section>
+            )}
+
+            {isEpub && (
+              <section className="reading-settings-section">
+                <h3>{t('高级')}</h3>
+                <label className="reading-settings-css">
+                  <span className="reading-settings-note">
+                    {t('自定义 CSS 只作用于本书正文，单条不超过 32KB。')}
+                  </span>
+                  <textarea
+                    value={cssDraft}
+                    rows={5}
+                    spellCheck={false}
+                    aria-label={t('自定义 CSS')}
+                    placeholder="body { }"
+                    onChange={(event) => setCssDraft(event.target.value)}
+                  />
+                </label>
+                {cssError && (
+                  <p className="reading-settings-error" role="alert">
+                    {t(cssError)}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="reading-settings-apply"
+                  onClick={applyCss}
+                  disabled={cssDraft === settings.customCss}
+                >
+                  {t('应用样式')}
+                </button>
+              </section>
+            )}
+          </fieldset>
+        </div>
 
         <div className="reading-settings-foot">
           {notice}

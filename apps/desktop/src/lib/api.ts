@@ -1048,6 +1048,23 @@ export const listDictionaries = async (): Promise<LookupDictionary[]> => {
   return invoke<LookupDictionary[]>('list_dictionaries')
 }
 
+export interface DictionaryPackage {
+  id: string
+  name: string
+  lang: string
+  version: string
+  bytes: number
+}
+
+export const availableDictionaryPackages = (): Promise<DictionaryPackage[]> =>
+  isDesktop() ? invoke('available_dictionary_packages') : Promise.resolve([])
+
+export const installDictionaryPackage = (id: string): Promise<void> =>
+  invoke('install_dictionary_package', { id })
+
+export const cancelDictionaryPackage = (id: string): Promise<boolean> =>
+  invoke('cancel_dictionary_package', { id })
+
 export interface LicenseEntry {
   title: string
   body: string

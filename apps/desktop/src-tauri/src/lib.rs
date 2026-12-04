@@ -8,6 +8,7 @@ mod concept_notes;
 mod db;
 mod definition;
 mod dict;
+mod dictionary_packs;
 mod doc_import;
 mod domain_mastery;
 mod epub;
@@ -110,6 +111,7 @@ macro_rules! command_handler_base {
             commands::settings::system_locale,
             commands::reader_platform::open_reader_search,
             commands::reader_platform::share_reader_question,
+            commands::reader_platform::installed_reader_ask_apps,
             commands::reader_platform::open_reader_chatgpt_app,
             commands::reader_platform::pick_reader_books,
             commands::reader_platform::list_reader_folders,
@@ -117,6 +119,7 @@ macro_rules! command_handler_base {
             commands::reader_platform::pick_reader_folder,
             commands::reader_platform::forget_reader_folder,
             commands::reader_platform::scan_reader_folder,
+            commands::reader_platform::read_reader_scan_preview,
             commands::reader_platform::cancel_reader_scan,
             commands::reader_platform::stage_reader_books,
             commands::reader_platform::release_reader_books,
@@ -265,6 +268,9 @@ macro_rules! command_handler_base {
             commands::dictionary::set_dictionary_priority,
             commands::dictionary::delete_dictionary,
             commands::dictionary::import_dictionary,
+            commands::dictionary::available_dictionary_packages,
+            commands::dictionary::install_dictionary_package,
+            commands::dictionary::cancel_dictionary_package,
             commands::annotations::export_annotations,
             commands::exports::render_annotations,
             commands::exports::render_export,
@@ -351,6 +357,7 @@ macro_rules! command_handler_base {
             learning::learning_quiz_answer,
             learning::learning_quiz_finish,
             learning::learning_quiz_wrong_list,
+            learning::learning_quiz_wrong_pending_count,
             learning::learning_answer_attribution_set,
             learning::learning_retest_due_list,
             learning::learning_retest_apply,
@@ -525,6 +532,7 @@ pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(desktop)]
     let builder = builder
+        .manage(commands::desktop_folders::DesktopFolders::default())
         .manage(commands::desktop_speech::DesktopSpeech::default())
         .manage(commands::reader_platform::DesktopReadingWindow::default())
         .on_window_event(|window, event| {
@@ -606,6 +614,12 @@ pub fn run() {
                 .path()
                 .resource_dir()
                 .unwrap_or_else(|_| data_dir.clone());
+            #[cfg(target_os = "android")]
+            let resource_dir =
+                dict::prepare_android_builtins(app.handle()).unwrap_or_else(|error| {
+                    eprintln!("内置词典准备失败：{error}");
+                    resource_dir
+                });
             if let Err(error) = dict::seed_builtins(&connection, &resource_dir) {
                 eprintln!("内置词典登记失败：{error}");
             }
@@ -629,6 +643,8 @@ pub fn run() {
             app.manage(std::sync::Arc::new(rerank::RerankState::new()));
             #[cfg(feature = "cloud")]
             app.manage(cloud::jobs::CloudJobs::default());
+            #[cfg(feature = "ai")]
+            app.manage(dictionary_packs::Downloads::default());
             #[cfg(feature = "desktop-cli")]
             app.manage(ai_cli::Runs::default());
             Ok(())

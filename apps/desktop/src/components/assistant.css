@@ -589,6 +589,19 @@
   color: var(--danger);
 }
 
+.assistant-composer,
+.assistant-source-row {
+  --assistant-control-height: 36px;
+  font-size: var(--text-sm);
+}
+
+@media (pointer: coarse) {
+  .assistant-composer,
+  .assistant-source-row {
+    --assistant-control-height: 44px;
+  }
+}
+
 .assistant-composer {
   border-top: 1px solid var(--line);
   padding: 10px 14px 12px;
@@ -611,8 +624,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: var(--assistant-control-height);
+  height: var(--assistant-control-height);
   border: 1px solid var(--line);
   border-radius: var(--radius-input);
   background: var(--surface-2);
@@ -718,7 +731,6 @@
   background: var(--surface-2);
   color: var(--ink);
   font: inherit;
-  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
@@ -741,21 +753,26 @@
 }
 
 .assistant-hint {
-  color: var(--ink-faint);
-  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.assistant-send,
+.assistant-source-settings,
+.assistant-source-picker select {
+  min-height: var(--assistant-control-height);
+  border-radius: var(--radius-input);
+  font: inherit;
   line-height: 1.4;
 }
 
 .assistant-send {
   flex: none;
   min-width: 64px;
-  min-height: 34px;
   padding: 0 14px;
   border: 1px solid var(--accent);
-  border-radius: 8px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: var(--text-sm);
   cursor: pointer;
   transition:
     opacity 140ms ease,
@@ -1061,15 +1078,53 @@
   gap: 8px;
 }
 
-.assistant-source-row select {
+.assistant-composer > .assistant-source-row {
+  margin-block-start: 8px;
+}
+
+.assistant-source-picker {
+  position: relative;
+  display: flex;
   min-width: 0;
   max-width: 100%;
-  min-height: 32px;
-  padding: 4px 8px;
+}
+
+.assistant-source-picker select,
+.assistant-source-settings {
   border: 1px solid var(--line);
-  border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
+}
+
+.assistant-source-picker select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  padding-block: 6px;
+  padding-inline: 10px 32px;
+}
+
+.assistant-source-picker select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.assistant-source-picker svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--ink-muted);
+}
+
+.assistant-source-settings {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.assistant-source-settings:hover {
+  background: var(--surface-2);
 }
 
 .assistant-send-preview {

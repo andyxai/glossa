@@ -1,4 +1,17 @@
 fn main() {
+    println!("cargo:rerun-if-env-changed=GLOSSA_DICTIONARY_CATALOG");
+    let catalog = if let Some(path) = std::env::var_os("GLOSSA_DICTIONARY_CATALOG") {
+        let path = std::path::PathBuf::from(path);
+        println!("cargo:rerun-if-changed={}", path.display());
+        std::fs::read_to_string(path).expect("read dictionary release catalog")
+    } else {
+        String::from(r#"{"formatVersion":1,"packages":[]}"#)
+    };
+    let value: serde_json::Value =
+        serde_json::from_str(&catalog).expect("dictionary release catalog");
+    assert!(value["formatVersion"] == 1 && value["packages"].is_array());
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
+    std::fs::write(out.join("dictionary-catalog.json"), catalog).expect("write dictionary catalog");
     println!("cargo:rerun-if-changed=../platform-profiles.json");
     println!("cargo:rerun-if-env-changed=GLOSSA_BUILD_PROFILE");
     let profiles: serde_json::Value =

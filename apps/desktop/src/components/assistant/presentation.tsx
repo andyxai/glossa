@@ -1,3 +1,4 @@
+import { pluginUiName, pluginUiText } from '../../lib/plugin-localization.ts'
 import { userPluginCatalog } from '../../lib/user-plugins'
 import { pluginToolModelName } from '../../lib/plugin-tool-names.ts'
 import {
@@ -40,7 +41,10 @@ export const pluginToolLabel = (name: string): string | undefined => {
     for (const tool of plugin.manifest.contributes?.tools ?? []) {
       if (typeof tool?.id !== 'string') continue
       if (pluginToolModelName(tool.id) !== name) continue
-      return `${tool.displayName}（${plugin.name}）`
+      return translate('{message}（{detail}）', {
+        message: pluginUiText(plugin.manifest, `tools.${tool.id}.displayname`, tool.displayName),
+        detail: pluginUiName(plugin.manifest, plugin.name),
+      })
     }
   }
   return undefined
@@ -102,6 +106,7 @@ export const historyToMessages = (history: AssistantHistoryMessage[]): UiMessage
     role: message.role as 'user' | 'assistant',
     content: message.content,
     sourceLabel: message.sourceLabel,
+    citationAssessment: message.citationAssessment,
     tools: [],
     citations: message.sources ? citationsOf({ sources: message.sources }) : [],
     status: 'done',

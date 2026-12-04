@@ -8,7 +8,7 @@ import {
 } from '../services/translation'
 import { useI18n } from '../lib/i18n'
 import { CloseIcon } from './icons'
-import { AiSourceSelect, useAiSources } from './AiSourceSelect.tsx'
+import { AiSourceControls, useAiSources } from './AiSourceSelect.tsx'
 import type { AiSourceId } from '../services/ai/settings.ts'
 import './translation.css'
 
@@ -154,18 +154,14 @@ export const TranslationPopover = ({
         </button>
       </div>
       {sources && onSourceChange && (
-        <div className="assistant-source-row">
-          <AiSourceSelect
-            label={t('翻译来源')}
-            value={source ?? undefined}
-            options={sources.options}
-            disabled={loading}
-            onChange={onSourceChange}
-          />
-          <button type="button" className="dialog-button" onClick={onManage}>
-            {t('AI 与模型')}
-          </button>
-        </div>
+        <AiSourceControls
+          label={t('翻译来源')}
+          value={source ?? undefined}
+          options={sources.options}
+          disabled={loading}
+          onChange={onSourceChange}
+          onOpenSettings={onManage}
+        />
       )}
       {approval && (
         <div className="translation-preview">

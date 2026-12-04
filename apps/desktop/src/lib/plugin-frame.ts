@@ -1,7 +1,17 @@
 import { ContextBindingRegistry } from '@glossa/core'
-import type { PluginManifest, SlotId, ToolError, ToolResult } from '@glossa/plugin-api'
+import {
+  resolvePluginMessages,
+  type PluginManifest,
+  type SlotId,
+  type ToolError,
+  type ToolResult,
+} from '@glossa/plugin-api'
 import {
   FRAME_CHANNEL,
+  FRAME_FEATURE_I18N,
+  FRAME_LOCALE_CHANGED,
+  parseFrameFeatures,
+  type FrameLocalization,
   FRAME_HANDSHAKE_TIMEOUT_MS,
   FRAME_MAX_INFLIGHT,
   FRAME_MAX_INVALID,
@@ -11,7 +21,12 @@ import {
   type FrameTextSizes,
   type FrameTheme,
 } from '@glossa/plugin-api/protocol'
-import { currentUiLocale, directionForLanguageTag } from './language'
+import {
+  currentFormattingLocale,
+  currentUiLocale,
+  directionForLanguageTag,
+  subscribeUiLocale,
+} from './language'
 import { recordPluginDiagnostic } from './plugin-diagnostics'
 import { createFrameCapabilities } from './plugin-frame-capabilities'
 import { createFrameEventBridge } from './plugin-frame-events'
@@ -111,15 +126,17 @@ export interface FrameScope {
   target?: string
 }
 
+export type FrameHostFailure = 'timeout' | 'invalid'
+
 export interface FrameHostOptions {
   frame: HTMLIFrameElement
   pluginId: string
   manifest: PluginManifest
   onResize(height: number): void
-  onFatal(message: string): void
+  onFatal(message: string, reason: FrameHostFailure): void
   onLog?(level: string, message: string): void
   /** `init` 下发完成；工具宿主等无界面场景据此判断可以发起调用。 */
-  onReady?(): void
+  onReady?(supportsLiveLocale: boolean): void
   /** 缺省 library；工作台按打开的书注入 book + 书籍 id。 */
   scope?: FrameScope
 }
@@ -217,7 +234,7 @@ export const createFrameHost = (options: FrameHostOptions): FrameHost => {
     }
   }
 
-  const fail = (message: string): void => {
+  const fail = (message: string, reason: FrameHostFailure = 'invalid'): void => {
     if (disposed) return
     recordPluginDiagnostic({
       pluginId,
@@ -225,7 +242,7 @@ export const createFrameHost = (options: FrameHostOptions): FrameHost => {
       kind: 'fatal',
       message,
     })
-    options.onFatal(message)
+    options.onFatal(message, reason)
     dispose()
   }
 
@@ -290,6 +307,18 @@ export const createFrameHost = (options: FrameHostOptions): FrameHost => {
       }),
   })
 
+  const supportsLiveLocale = () => parseFrameFeatures(peerFeatures).includes(FRAME_FEATURE_I18N)
+
+  const localization = (): FrameLocalization => {
+    const locale = currentUiLocale()
+    return {
+      locale,
+      formattingLocale: currentFormattingLocale(),
+      dir: directionForLanguageTag(locale) ?? 'ltr',
+      messages: resolvePluginMessages(manifest.i18n, currentFormattingLocale()),
+    }
+  }
+
   const sendInit = (): void => {
     nonce =
       typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -307,6 +336,7 @@ export const createFrameHost = (options: FrameHostOptions): FrameHost => {
         pluginId,
         locale: currentUiLocale(),
         dir: directionForLanguageTag(currentUiLocale()) ?? 'ltr',
+        ...(supportsLiveLocale() ? { localization: localization() } : {}),
         theme: readThemeTokens(),
         // 宿主签发的最小上下文视图：contextId 只对本次握手有效，插件不能自选。
         context: {
@@ -318,7 +348,7 @@ export const createFrameHost = (options: FrameHostOptions): FrameHost => {
         capabilities,
         tools: [...declaredTools.keys()],
         providers: [...declaredProviders.values()],
-        features: [FRAME_CHUNK_FEATURE],
+        features: [FRAME_CHUNK_FEATURE, FRAME_FEATURE_I18N],
       },
       false,
     )
@@ -716,7 +746,7 @@ export const createFrameHost = (options: FrameHostOptions): FrameHost => {
         kind: 'ready',
         message: '插件已就绪',
       })
-      options.onReady?.()
+      options.onReady?.(supportsLiveLocale())
       return
     }
     if (message.type === 'tool.result' || message.type === 'provider.result') {
@@ -751,16 +781,27 @@ export const createFrameHost = (options: FrameHostOptions): FrameHost => {
   const onLoad = (): void => {
     clearHandshake()
     handshakeTimer = window.setTimeout(() => {
-      if (nonce === null) fail('插件界面握手超时')
+      if (nonce === null) fail('插件界面握手超时', 'timeout')
     }, FRAME_HANDSHAKE_TIMEOUT_MS)
   }
 
+  const unsubscribeLocale = subscribeUiLocale(() => {
+    if (!nonce || !supportsLiveLocale()) return
+    post({
+      channel: FRAME_CHANNEL,
+      type: 'event',
+      event: FRAME_LOCALE_CHANGED,
+      nonce,
+      payload: localization(),
+    })
+  })
   window.addEventListener('message', onMessage)
   frame.addEventListener('load', onLoad)
 
   const dispose = (): void => {
     if (disposed) return
     disposed = true
+    unsubscribeLocale()
     bindings.revoke(binding.contextId)
     eventBridge.dispose()
     clearHandshake()

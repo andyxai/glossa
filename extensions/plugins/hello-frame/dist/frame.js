@@ -3,15 +3,55 @@ const REQUEST_TIMEOUT = 30_000
 
 let nonce = null
 let seq = 0
-let booted = false
+let localization = null
+let renderOutput = null
 const pending = new Map()
 const output = document.getElementById('output')
 
-const write = (text) => {
-  output.textContent = text
+// This protocol-only sample uses plain messages. SDK plugins can use client.t() for plural forms.
+const textMessage = (id, fallback) => localization ? text(id) : fallback
+
+const text = (id, params = {}) => {
+  const message = localization?.messages[id]?.message
+  return typeof message === 'string'
+    ? message.replace(/\{(\w+)\}/g, (match, key) => {
+        const value = params[key]
+        return typeof value === 'number'
+          ? new Intl.NumberFormat(localization.formattingLocale).format(value)
+          : value ?? match
+      })
+    : id
+}
+
+const list = (items) =>
+  new Intl.ListFormat(localization.locale).format(items)
+
+const paintOutput = () => {
+  output.textContent = renderOutput?.() ?? text('panel.waiting')
   window.requestAnimationFrame(() => {
     send({ type: 'request', nonce, id: `resize-${++seq}`, method: 'ui.resize', params: { height: document.documentElement.scrollHeight } })
   })
+}
+
+const show = (id, params) => {
+  renderOutput = () => text(id, typeof params === 'function' ? params() : params)
+  paintOutput()
+}
+
+const showError = (error) => {
+  if (error.messageId) show(error.messageId)
+  else show('panel.failed', { code: error.code ?? 'INTERNAL' })
+}
+
+const applyLocalization = (next) => {
+  localization = next
+  document.documentElement.lang = next.locale
+  document.documentElement.dir = next.dir
+  for (const node of document.querySelectorAll('[data-message]')) {
+    node.textContent = text(node.dataset.message)
+    node.lang = next.messages[node.dataset.message]?.locale ?? next.locale
+  }
+  paintOutput()
 }
 
 const send = (message) => {
@@ -24,7 +64,7 @@ const request = (method, params) =>
     pending.set(id, { resolve, reject })
     send({ type: 'request', nonce, id, method, params })
     window.setTimeout(() => {
-      if (pending.delete(id)) reject(new Error('宿主请求超时'))
+      if (pending.delete(id)) reject(Object.assign(new Error('TIMEOUT'), { messageId: 'panel.timeout' }))
     }, REQUEST_TIMEOUT)
   })
 
@@ -41,7 +81,7 @@ const currentBook = async () => {
   if (bookId) return bookId
   const books = await callCap('library.list')
   const first = Array.isArray(books) ? books[0] : null
-  if (!first || typeof first.id !== 'string') throw new Error('书架为空，找不到可查询的书')
+  if (!first || typeof first.id !== 'string') throw Object.assign(new Error('NO_BOOK'), { messageId: 'panel.no-book' })
   bookId = first.id
   return bookId
 }
@@ -52,7 +92,7 @@ const tools = {
   'hello.count-chars': (input) => {
     const text = typeof input?.text === 'string' ? input.text : ''
     if (!text.trim()) {
-      return { ok: false, error: { code: 'INVALID_INPUT', message: 'text 不能为空' } }
+      return { ok: false, error: { code: 'INVALID_INPUT', message: textMessage('panel.input-text', 'Text is required.') } }
     }
     return { ok: true, result: { chars: [...text.replace(/\s+/g, '')].length } }
   },
@@ -74,7 +114,7 @@ const providers = {
     lookup: (input) => {
       const term = typeof input?.term === 'string' ? input.term.trim() : ''
       if (!term) {
-        return { ok: false, error: { code: 'INVALID_INPUT', message: 'term 不能为空' } }
+        return { ok: false, error: { code: 'INVALID_INPUT', message: textMessage('panel.input-term', 'A term is required.') } }
       }
       const entry = GLOSSARY[term.toLowerCase()]
       return {
@@ -128,7 +168,7 @@ const providers = {
         .map((item) => (item && typeof item.cfi === 'string' ? item.cfi.trim() : ''))
         .find((value) => value.length > 0)
       if (!cfi) {
-        return { ok: false, error: { code: 'INVALID_INPUT', message: '缺少可定位的出题材料' } }
+        return { ok: false, error: { code: 'INVALID_INPUT', message: textMessage('panel.input-excerpts', 'Source excerpts with locations are required.') } }
       }
       const count = Number.isInteger(input?.count) ? input.count : 1
       const includeSummary = input?.includeSummary === true
@@ -160,7 +200,7 @@ const runTool = (message) => {
   const handler = tools[message.tool]
   let reply
   if (!handler) {
-    reply = { ok: false, error: { code: 'NOT_FOUND', message: `未知能力：${message.tool}` } }
+    reply = { ok: false, error: { code: 'NOT_FOUND', message: `Unknown tool: ${message.tool}` } }
   } else {
     try {
       reply = handler(message.input || {})
@@ -178,7 +218,7 @@ const runProvider = async (message) => {
   if (!handler) {
     reply = {
       ok: false,
-      error: { code: 'NOT_FOUND', message: `未知 provider 方法：${message.provider}/${message.method}` },
+      error: { code: 'NOT_FOUND', message: `Unknown provider method: ${message.provider}/${message.method}` },
     }
   } else {
     try {
@@ -226,12 +266,18 @@ window.addEventListener('message', (event) => {
   if (event.source !== parent) return
   const data = event.data
   if (!data || data.channel !== CHANNEL) return
-  if (data.type === 'init') {
+  if (data.type === 'init' && nonce === null) {
     nonce = data.nonce
     applyTheme(data.theme)
-    if (!booted) {
-      booted = true
-      write(`已连接宿主。可用能力：${(data.capabilities || []).join('、') || '无'}`)
+    if (data.localization) {
+      applyLocalization(data.localization)
+      const capabilities = data.capabilities || []
+      show('panel.connected', () => ({
+        caps: capabilities.length ? list(capabilities) : text('panel.none'),
+      }))
+      document.querySelectorAll('button').forEach((button) => { button.disabled = false })
+    } else {
+      output.textContent = 'This demo requires a host with i18n.v1 support.'
     }
     return
   }
@@ -247,8 +293,12 @@ window.addEventListener('message', (event) => {
     applyTheme(data.payload)
     return
   }
-  if (data.type === 'event' && data.nonce === nonce) {
-    write(`收到事件 ${data.event}\n${JSON.stringify(data.payload, null, 2)}`)
+  if (data.type === 'event' && data.nonce === nonce && data.event === 'locale.changed') {
+    applyLocalization(data.payload)
+    return
+  }
+  if (data.type === 'event' && data.nonce === nonce && localization) {
+    show('panel.event', { event: data.event, payload: JSON.stringify(data.payload, null, 2) })
     return
   }
   if (data.type === 'response' && data.nonce === nonce) {
@@ -256,16 +306,16 @@ window.addEventListener('message', (event) => {
     if (!entry) return
     pending.delete(data.id)
     if (data.ok) entry.resolve(data.result)
-    else entry.reject(new Error((data.error && data.error.message) || '请求失败'))
+    else entry.reject(Object.assign(new Error(data.error?.message), { code: data.error?.code }))
   }
 })
 
 document.getElementById('count').addEventListener('click', async () => {
   try {
     const count = await request('storage.get', { key: 'count' })
-    write(`插件存储里的 count = ${count === null || count === undefined ? 0 : count}`)
+    show('panel.read-count', { count: count ?? 0 })
   } catch (error) {
-    write(`读取失败：${error.message}`)
+    showError(error)
   }
 })
 
@@ -274,66 +324,47 @@ document.getElementById('increment').addEventListener('click', async () => {
     const current = await request('storage.get', { key: 'count' })
     const next = (typeof current === 'number' ? current : 0) + 1
     await request('storage.set', { key: 'count', value: next })
-    write(`已写入 count = ${next}`)
+    show('panel.write-count', { count: next })
   } catch (error) {
-    write(`写入失败：${error.message}`)
+    showError(error)
   }
 })
 
-const bind = (id, run) => {
+const bindRows = (id, load, empty, format) => {
   document.getElementById(id).addEventListener('click', async () => {
     try {
-      write(await run())
+      const rows = summarize(await load())
+      renderOutput = () => rows.length === 0 ? text(empty) : rows.map(format).join('\n')
+      paintOutput()
     } catch (error) {
-      write(`能力调用失败：${error.message}`)
+      showError(error)
     }
   })
 }
 
-bind('books', async () => {
-  const list = summarize(await callCap('library.list'))
-  return list.length === 0 ? '书架为空。' : list.map((book) => `${book.title}（${book.format}）`).join('\n')
-})
+bindRows('books', () => callCap('library.list'), 'panel.empty-books',
+  (book) => text('panel.with-type', { name: book.title, type: book.format }))
 
-bind('annotations', async () => {
-  const rows = summarize(await callCap('annotations.list', await currentBook()))
-  return rows.length === 0
-    ? '这本书还没有标注。'
-    : rows.map((row) => `「${row.quote}」${row.note ? ` — ${row.note}` : ''}`).join('\n')
-})
+bindRows('annotations', async () => callCap('annotations.list', await currentBook()), 'panel.empty-annotations',
+  (row) => row.note ? `${row.quote} — ${row.note}` : row.quote)
 
-bind('notes', async () => {
-  const rows = summarize(await callCap('notes.list', await currentBook(), { limit: 5 }))
-  return rows.length === 0
-    ? '还没有概念笔记。'
-    : rows.map((row) => `${row.definition ?? '(无定义)'}${row.truncated ? '…' : ''}`).join('\n')
-})
+bindRows('notes', async () => callCap('notes.list', await currentBook(), { limit: 5 }), 'panel.empty-notes',
+  (row) => `${row.definition ?? text('panel.no-definition')}${row.truncated ? '…' : ''}`)
 
-bind('wiki', async () => {
-  const rows = summarize(await callCap('wiki.list', await currentBook(), { limit: 5 }))
-  return rows.length === 0 ? '还没有编译 Wiki。' : rows.map((row) => row.title).join('\n')
-})
+bindRows('wiki', async () => callCap('wiki.list', await currentBook(), { limit: 5 }), 'panel.empty-wiki',
+  (row) => row.title)
 
-bind('entities', async () => {
-  const rows = summarize(await callCap('entities.list', await currentBook(), { limit: 5 }))
-  return rows.length === 0
-    ? '还没有抽取实体。'
-    : rows.map((row) => `${row.name}（${row.type}）`).join('\n')
-})
+bindRows('entities', async () => callCap('entities.list', await currentBook(), { limit: 5 }), 'panel.empty-entities',
+  (row) => text('panel.with-type', { name: row.name, type: row.type }))
 
-bind('mastery', async () => {
-  const rows = summarize(await callCap('mastery.list', undefined, { limit: 5 }))
-  return rows.length === 0
-    ? '还没有掌握度记录。'
-    : rows.map((row) => `${row.name}：${row.state} ${Math.round(row.value * 100)}%`).join('\n')
-})
+bindRows('mastery', () => callCap('mastery.list', undefined, { limit: 5 }), 'panel.empty-mastery',
+  (row) => {
+    const percent = new Intl.NumberFormat(localization.formattingLocale, { style: 'percent' }).format(row.value)
+    return text('panel.with-type', { name: row.name, type: percent })
+  })
 
-bind('review', async () => {
-  const rows = summarize(await callCap('review.list', undefined, { limit: 5 }))
-  return rows.length === 0
-    ? '复习队列为空。'
-    : rows.map((row) => `${row.name}（第 ${row.reps} 次）`).join('\n')
-})
+bindRows('review', () => callCap('review.list', undefined, { limit: 5 }), 'panel.empty-review',
+  (row) => text('panel.repetitions', { name: row.name, count: row.reps }))
 
 document.getElementById('subscribe').addEventListener('click', async () => {
   try {
@@ -341,10 +372,10 @@ document.getElementById('subscribe').addEventListener('click', async () => {
       topics: ['reading.opened', 'reading.chapterFinished', 'annotation.created', 'wiki.compiled'],
     })
     const topics = Array.isArray(reply?.topics) ? reply.topics : []
-    write(`已订阅：${topics.join('、')}\n打开书籍、读完一章、添加标注或编译知识后会在这里显示事件。`)
+    show('panel.subscribed', () => ({ topics: list(topics) }))
   } catch (error) {
-    write(`订阅失败：${error.message}`)
+    showError(error)
   }
 })
 
-send({ type: 'ready' })
+send({ type: 'ready', features: ['i18n.v1'] })

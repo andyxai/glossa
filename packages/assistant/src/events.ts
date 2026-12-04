@@ -1,3 +1,7 @@
+import type { CitationReport } from './context/citations.ts'
+
+export type CitationAssessment = Pick<CitationReport, 'sourceStatus' | 'support'>
+
 /** 事件名与插件契约一致；UI 只消费事件流，不保存第二份会话状态。 */
 export type AssistantEvent =
   | { type: 'run.started'; runId: string }
@@ -25,6 +29,7 @@ export type AssistantEvent =
   | {
       type: 'run.finished'
       reason: 'completed' | 'max_steps' | 'budget'
+      citationAssessment?: CitationAssessment
     }
   | { type: 'run.aborted' }
   | { type: 'run.failed'; message: string }

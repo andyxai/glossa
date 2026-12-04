@@ -32,6 +32,33 @@ const coverTone = (key: string): number => {
   return hash % 6
 }
 
+export const BookCoverArtwork = ({
+  cover,
+  title,
+  format,
+  author,
+  detailed = false,
+}: Pick<Book, 'title' | 'format'> & {
+  cover?: string | null
+  author?: string | null
+  detailed?: boolean
+}) =>
+  cover ? (
+    <img src={cover} alt="" loading="lazy" decoding="async" />
+  ) : detailed ? (
+    <div className="cover-fallback is-detailed" data-tone={coverTone(title)} aria-hidden="true">
+      <span className="cover-fallback-format">{format}</span>
+      <span className="cover-fallback-title" dir="auto">
+        {title}
+      </span>
+      {author && <span className="cover-fallback-author">{author}</span>}
+    </div>
+  ) : (
+    <div className="cover-fallback" aria-hidden="true">
+      <span>{title.slice(0, 1)}</span>
+    </div>
+  )
+
 export const BookCoverImage = ({ book, className, detailed = false, children }: CoverProps) => {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
@@ -73,23 +100,13 @@ export const BookCoverImage = ({ book, className, detailed = false, children }: 
 
   return (
     <div ref={ref} className={className}>
-      {cover ? (
-        <img src={cover} alt="" loading="lazy" decoding="async" />
-      ) : detailed ? (
-        <div
-          className="cover-fallback is-detailed"
-          data-tone={coverTone(book.title)}
-          aria-hidden="true"
-        >
-          <span className="cover-fallback-format">{book.format}</span>
-          <span className="cover-fallback-title">{book.title}</span>
-          {book.author && <span className="cover-fallback-author">{book.author}</span>}
-        </div>
-      ) : (
-        <div className="cover-fallback" aria-hidden="true">
-          <span>{book.title.slice(0, 1)}</span>
-        </div>
-      )}
+      <BookCoverArtwork
+        cover={cover}
+        title={book.title}
+        format={book.format}
+        author={book.author}
+        detailed={detailed}
+      />
       {children}
     </div>
   )

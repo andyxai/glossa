@@ -12,7 +12,8 @@ import {
   openBook,
 } from '@glossa/reader'
 import { type TextFlowPreset } from '@glossa/text-flow'
-import { Headphones, Moon, Sun } from 'lucide-react'
+import { ExternalLink, Headphones, Moon, Sun } from 'lucide-react'
+import { useAndroidBack } from '../hooks/use-android-back'
 import { type CSSProperties, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { FeatureHint } from './FeatureHint'
 import { HeaderMenu, type HeaderMenuItem } from './HeaderMenu'
@@ -141,6 +142,7 @@ import { type ReadingBound, indexBookChunks } from '../services/retrieval.ts'
 import {
   engineLabel,
   getChapterTranslationStatus,
+  indexSectionTranslations,
   hashText,
   loadSectionTranslations,
   loadTranslationSettings,
@@ -328,7 +330,7 @@ export const Reader = ({
   const [status, setStatus] = useState<Status>('loading')
   const platform = platformCapabilities()
   const knowledgeUnavailableId = useId()
-  const [stage, setStage] = useState(() => t('正在读取书籍文件…'))
+  const [stage, setStage] = useState('正在读取书籍文件…')
   const [origin, setOrigin] = useState<BookOrigin>(initialOrigin)
   const [caps, setCaps] = useState<BookCapabilities>(() =>
     deriveCapabilities(profileFor(initialOrigin), initialOrigin, { format }),
@@ -1191,6 +1193,7 @@ export const Reader = ({
       if (!doc || !isFoliateTextFormat(format)) return
       const settings = await loadTranslationSettings(book.id).catch(() => null)
       if (!settings) return
+      // 来源用来匹配保存的译文。断网或凭证失效只影响新请求。
       const resolution = await resolveTranslationEngine(settings)
       if (!resolution.ok || !resolution.engine) return
       // 只有执行过整章 / 全文翻译的章节才自动回放，划词译文仍按需展示
@@ -1208,20 +1211,20 @@ export const Reader = ({
         glossary: settings.glossary,
       })
       if (entries.length === 0 || docsRef.current.get(index) !== doc) return
-      const cached = new Map(entries.map((entry) => [entry.paragraphId, entry]))
+      const findCached = indexSectionTranslations(entries)
       const memory = translationMemoryRef.current.get(index) ?? new Map<string, InlineTranslation>()
       for (const paragraph of translationParagraphs(doc)) {
         const id = `${index}:${paragraph.ordinal}`
         if (memory.has(id)) continue
-        const hit = cached.get(id)
-        if (!hit || hit.sourceHash !== hashText(paragraph.text)) continue
+        const hit = findCached(id, hashText(paragraph.text))
+        if (!hit) continue
         const entry: InlineTranslation = {
           key: hashText(id),
           blockText: paragraph.text,
           ordinal: paragraph.ordinal,
           text: hit.translatedText,
           lang: resolution.engine.targetLang,
-          label: engineLabel(resolution.engine),
+          label: t('本机缓存'),
         }
         if (injectTranslation(doc, entry)) memory.set(id, entry)
       }
@@ -1365,7 +1368,7 @@ export const Reader = ({
         setPanelTextFlowId(initialFlow.id)
 
         const openStarted = performance.now()
-        setStage(t('正在解析与排版…'))
+        setStage('正在解析与排版…')
         // 原版 Markdown/HTML 的清洗与图片内联在后端完成；Word 由前端 docx-preview 渲染。
         const rendered = format === 'md' || format === 'html' ? await renderDocument(book.id) : null
         const file = new File([bytes], `${book.title || 'book'}.${format}`, {
@@ -1950,6 +1953,62 @@ export const Reader = ({
     [format, showToast],
   )
 
+  const dismissReaderLayer = useCallback(() => {
+    if (pdfSelecting) setPdfSelecting(false)
+    else if (settingsDialogOpen) setSettingsDialogOpen(false)
+    else if (paletteOpen) closePalette()
+    else if (shortcutsOpen) setShortcutsOpen(false)
+    else if (dictionaryOpen) setDictionaryOpen(false)
+    else if (lookup) setLookup(null)
+    else if (translation) closeTranslation()
+    else if (searchOpen) closeSearch()
+    else if (notesOpen) closeNotes()
+    else if (knowledgeOpen) setKnowledgeOpen(false)
+    else if (assistantOpen) closeAssistant()
+    else if (selection) {
+      if (!annotationBusy) setSelection(null)
+    } else if (settingsOpen) closeSettings()
+    else if (bookmarksOpen) closeBookmarks()
+    else if (tocOpen) setTocOpen(false)
+    else return false
+    return true
+  }, [
+    pdfSelecting,
+    settingsDialogOpen,
+    paletteOpen,
+    shortcutsOpen,
+    dictionaryOpen,
+    lookup,
+    translation,
+    searchOpen,
+    notesOpen,
+    knowledgeOpen,
+    assistantOpen,
+    selection,
+    annotationBusy,
+    settingsOpen,
+    bookmarksOpen,
+    tocOpen,
+    closePalette,
+    closeTranslation,
+    closeSearch,
+    closeNotes,
+    closeAssistant,
+    closeSettings,
+    closeBookmarks,
+  ])
+
+  useAndroidBack('reader', () => {
+    if (settingsDialogOpen) {
+      setSettingsInitialSection(undefined)
+      setSettingsDialogOpen(false)
+    } else if (footnote) setFootnote(null)
+    else if (imageView) setImageView(null)
+    else if (speechRequest) setSpeechRequest(null)
+    else if (!dismissReaderLayer()) closeReader()
+    return true
+  })
+
   useEffect(() => {
     if (status !== 'ready' || readerTool) return
     const onKey = (event: KeyboardEvent) => {
@@ -1967,67 +2026,7 @@ export const Reader = ({
       if (event.key === 'Escape') {
         // 翻译弹层自己处理过按键（preventDefault），不要再关书
         if (event.defaultPrevented) return
-        if (pdfSelecting) {
-          setPdfSelecting(false)
-          return
-        }
-        if (settingsDialogOpen) {
-          setSettingsDialogOpen(false)
-          return
-        }
-        if (paletteOpen) {
-          closePalette()
-          return
-        }
-        if (shortcutsOpen) {
-          setShortcutsOpen(false)
-          return
-        }
-        if (dictionaryOpen) {
-          setDictionaryOpen(false)
-          return
-        }
-        if (lookup) {
-          setLookup(null)
-          return
-        }
-        if (translation) {
-          closeTranslation()
-          return
-        }
-        if (searchOpen) {
-          closeSearch()
-          return
-        }
-        if (notesOpen) {
-          closeNotes()
-          return
-        }
-        if (knowledgeOpen) {
-          setKnowledgeOpen(false)
-          return
-        }
-        if (assistantOpen) {
-          closeAssistant()
-          return
-        }
-        if (selection) {
-          if (!annotationBusy) setSelection(null)
-          return
-        }
-        if (settingsOpen) {
-          closeSettings()
-          return
-        }
-        if (bookmarksOpen) {
-          closeBookmarks()
-          return
-        }
-        if (tocOpen) {
-          setTocOpen(false)
-          return
-        }
-        closeReader()
+        if (!dismissReaderLayer()) closeReader()
         return
       }
 
@@ -2113,12 +2112,6 @@ export const Reader = ({
     notesOpen,
     assistantOpen,
     knowledgeOpen,
-    pdfSelecting,
-    selection,
-    annotationBusy,
-    lookup,
-    translation,
-    dictionaryOpen,
     shortcutsOpen,
     paletteOpen,
     footnote,
@@ -2127,15 +2120,10 @@ export const Reader = ({
     rtlReading,
     layoutAxis,
     turnPage,
-    closeSearch,
-    closeNotes,
-    closeAssistant,
-    closeBookmarks,
-    closeSettings,
-    closeTranslation,
     closePalette,
     openPalette,
     closeReader,
+    dismissReaderLayer,
   ])
 
   // 触控板双指滑动翻页：foliate-js 只注册 touch，macOS 滑动只派发 wheel，由宿主消费。
@@ -2197,6 +2185,9 @@ export const Reader = ({
     }
     let edge: EdgeGesture | null = null
     const renderer = () => openedRef.current?.view.renderer
+    const onPageTurnSurface = (target: EventTarget | null) =>
+      target === stage ||
+      (target instanceof Element && target.closest('.reader-turn')?.parentElement === stage)
 
     const brightness = {
       id: -1,
@@ -2209,6 +2200,8 @@ export const Reader = ({
     }
     const onBrightnessStart = (event: TouchEvent) => {
       if (!swipeBrightnessOn || event.touches.length !== 1) return
+      const target = event.target
+      if (!(target instanceof Node && host.contains(target)) && !onPageTurnSurface(target)) return
       const touch = event.changedTouches[0]
       const rect = stage.getBoundingClientRect()
       // 只有左侧竖带区域起手才可能认领亮度，其余区域直接交给翻页
@@ -2269,10 +2262,8 @@ export const Reader = ({
       else if (last !== null) rw.update({ ...rw.value, brightness: last })
     }
 
-    const edgeEligible = (target: EventTarget | null) =>
-      paginated && target instanceof Node && !host.contains(target)
     const onEdgeStart = (event: TouchEvent) => {
-      if (!edgeEligible(event.target) || event.touches.length !== 1) return
+      if (!paginated || !onPageTurnSurface(event.target) || event.touches.length !== 1) return
       const touch = event.changedTouches[0]
       edge = {
         id: touch.identifier,
@@ -3503,6 +3494,17 @@ export const Reader = ({
               <NotesIcon />
             </button>
           )}
+          {android && status === 'ready' && (
+            <button
+              type="button"
+              className="icon-button reader-external-ask"
+              aria-label={t('问外部 AI')}
+              onClick={() => setReaderTool({ mode: 'ask', quote: '' })}
+            >
+              <span aria-hidden="true">AI</span>
+              <ExternalLink size={12} aria-hidden="true" />
+            </button>
+          )}
           {assistantAvailable && caps.assistantBookScope && (
             <button
               className="icon-button"
@@ -4149,7 +4151,7 @@ export const Reader = ({
         {status === 'loading' && (
           <div className="reader-overlay">
             <div className="spinner" />
-            <p>{stage}</p>
+            <p>{t(stage)}</p>
           </div>
         )}
 

@@ -549,7 +549,18 @@ export async function startAssistant(input: AssistantAskInput): Promise<Assistan
             parentId: input.resume ? null : userMessageId,
             role: 'assistant',
             contentJson: JSON.stringify({ role: 'assistant', content: answer.content }),
-            uiJson: sources.length > 0 ? JSON.stringify({ sources }) : null,
+            uiJson:
+              citations || sources.length > 0
+                ? JSON.stringify({
+                    sources,
+                    ...(citations && {
+                      citationAssessment: {
+                        sourceStatus: citations.sourceStatus,
+                        support: citations.support,
+                      },
+                    }),
+                  })
+                : null,
           })
           if (modeState) {
             await assistantSessionModeStateSet(sessionId, JSON.stringify(modeState))

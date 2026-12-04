@@ -1,3 +1,4 @@
+import type { CitationAssessment } from '@glossa/assistant'
 import { isDesktop, assistantSessionEnsure, assistantMessagesList } from '../../lib/api'
 import { type AssistantHistoryMessage } from './contracts.ts'
 
@@ -33,13 +34,14 @@ export async function loadAssistantHistory(
         (parsed.role === 'user' || parsed.role === 'assistant') &&
         typeof parsed.content === 'string'
       ) {
-        const { sources, sourceLabel } = metadataFromUi(message.uiJson)
+        const { sources, sourceLabel, citationAssessment } = metadataFromUi(message.uiJson)
         history.push({
           id: message.id,
           role: parsed.role,
           content: parsed.content,
           ...(sources.length > 0 ? { sources } : {}),
           ...(sourceLabel ? { sourceLabel } : {}),
+          ...(citationAssessment ? { citationAssessment } : {}),
         })
       }
     } catch {
@@ -83,11 +85,23 @@ const metadataFromUi = (
 ): {
   sources: NonNullable<AssistantHistoryMessage['sources']>
   sourceLabel?: string
+  citationAssessment?: CitationAssessment
 } => {
   if (!uiJson) return { sources: [] }
   try {
-    const parsed = JSON.parse(uiJson) as { sources?: unknown; sourceLabel?: unknown }
+    const parsed = JSON.parse(uiJson) as {
+      sources?: unknown
+      sourceLabel?: unknown
+      citationAssessment?: Partial<CitationAssessment>
+    }
+    const { sourceStatus, support } = parsed.citationAssessment ?? {}
+    const citationAssessment =
+      (sourceStatus === 'resolved' || sourceStatus === 'partial' || sourceStatus === 'missing') &&
+      (support === 'checked-consistent' || support === 'unsupported' || support === 'uncertain')
+        ? { sourceStatus, support }
+        : undefined
     return {
+      citationAssessment,
       sources: normalizeSources(parsed.sources),
       sourceLabel:
         typeof parsed.sourceLabel === 'string' ? parsed.sourceLabel.slice(0, 128) : undefined,

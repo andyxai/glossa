@@ -1,6 +1,6 @@
 # Glossa 插件架构与 Agent 契约
 
-> 0.1 定版导航：实际交付与验证范围见 [版本基线](releases/v0.1.0.md)，代码分层见 [架构地图](ARCHITECTURE.md)。本文保留契约及历次实施记录；带日期的状态只描述当时结果。公开 SDK 已拆为 manifest/protocol/contracts/client/testing 子入口，接口事实以对应源码为准；未发布独立 npm SDK。
+> 0.1 定版导航：实际交付与验证范围见 [版本基线](releases/v0.1.3.md)，代码分层见 [架构地图](ARCHITECTURE.md)。本文保留契约及历次实施记录；带日期的状态只描述当时结果。公开 SDK 已拆为 manifest/protocol/contracts/client/testing 子入口，接口事实以对应源码为准；未发布独立 npm SDK。
 
 - 版本：v1.12.7
 - 日期：2026-11-12

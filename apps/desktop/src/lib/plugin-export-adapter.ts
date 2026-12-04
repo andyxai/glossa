@@ -57,8 +57,9 @@ const normalizeBinary = (raw: unknown): { bytes: Uint8Array; count?: number } =>
 export const exportAdapter: ProviderAdapter = {
   slot: 'export.target',
   methods: ['render'],
-  create({ pluginName, exportTarget, providerId, call }) {
-    const label = exportTarget?.label ?? pluginName
+  create(context) {
+    const { exportTarget, providerId, call } = context
+    const label = () => context.exportLabel ?? exportTarget?.label ?? context.pluginName
     const extension = exportTarget?.extension ?? 'txt'
     const binary = exportTarget?.binary === true
     const render = (bookId: string | null) =>
@@ -67,7 +68,9 @@ export const exportAdapter: ProviderAdapter = {
     if (binary) {
       const target: ExportTarget = {
         id: providerId,
-        label,
+        get label() {
+          return label()
+        },
         extension,
         binary: true,
         render: async () => '',
@@ -78,7 +81,9 @@ export const exportAdapter: ProviderAdapter = {
 
     const target: ExportTarget = {
       id: providerId,
-      label,
+      get label() {
+        return label()
+      },
       extension,
       render: async (bookId) => normalizeText(await render(bookId)).content,
       renderWithCount: async (bookId) => {

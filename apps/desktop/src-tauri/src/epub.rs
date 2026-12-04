@@ -1,6 +1,6 @@
 use roxmltree::Document;
 use std::fs::File;
-use std::io::Read;
+use std::io::{Read, Seek};
 use std::path::Path;
 use zip::ZipArchive;
 
@@ -18,9 +18,16 @@ pub struct ParsedEpub {
 
 pub fn parse(path: &Path) -> Result<ParsedEpub, String> {
     let file = File::open(path).map_err(|error| format!("无法打开 EPUB：{error}"))?;
+    parse_reader(file, None)
+}
+
+pub(crate) fn parse_reader<R: Read + Seek>(
+    file: R,
+    limit: Option<u64>,
+) -> Result<ParsedEpub, String> {
     let mut archive = ZipArchive::new(file).map_err(|error| format!("EPUB 容器损坏：{error}"))?;
 
-    let container_xml = read_entry(&mut archive, "META-INF/container.xml")?;
+    let container_xml = read_entry(&mut archive, "META-INF/container.xml", limit)?;
     let container_text =
         String::from_utf8(container_xml).map_err(|_| "container.xml 不是 UTF-8".to_string())?;
     let container = Document::parse(&container_text)
@@ -33,7 +40,7 @@ pub fn parse(path: &Path) -> Result<ParsedEpub, String> {
         .ok_or_else(|| "EPUB 缺少 rootfile".to_string())?
         .to_string();
 
-    let opf_xml = read_entry(&mut archive, &rootfile)?;
+    let opf_xml = read_entry(&mut archive, &rootfile, limit)?;
     let opf_text = String::from_utf8(opf_xml).map_err(|_| "OPF 不是 UTF-8".to_string())?;
     let opf = Document::parse(&opf_text).map_err(|error| format!("OPF 解析失败：{error}"))?;
 
@@ -89,7 +96,7 @@ pub fn parse(path: &Path) -> Result<ParsedEpub, String> {
     let cover = match cover_item {
         Some((href, extension)) => {
             let name = resolve_href(&rootfile, &href);
-            match read_entry(&mut archive, &name) {
+            match read_entry(&mut archive, &name, limit) {
                 Ok(bytes) if !bytes.is_empty() => Some(Cover { bytes, extension }),
                 _ => None,
             }
@@ -114,17 +121,31 @@ fn child_text(node: roxmltree::Node<'_, '_>, name: &str) -> Option<String> {
         .map(str::to_string)
 }
 
-fn read_entry<R: Read + std::io::Seek>(
+fn read_entry<R: Read + Seek>(
     archive: &mut ZipArchive<R>,
     name: &str,
+    limit: Option<u64>,
 ) -> Result<Vec<u8>, String> {
     let mut entry = archive
         .by_name(name)
         .map_err(|_| format!("EPUB 缺少文件：{name}"))?;
     let mut bytes = Vec::new();
-    entry
-        .read_to_end(&mut bytes)
-        .map_err(|error| format!("读取 EPUB 文件失败：{error}"))?;
+    if let Some(limit) = limit {
+        if entry.size() > limit {
+            return Err("epub_preview_entry_too_large".into());
+        }
+        entry
+            .take(limit + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|error| format!("读取 EPUB 文件失败：{error}"))?;
+        if bytes.len() as u64 > limit {
+            return Err("epub_preview_entry_too_large".into());
+        }
+    } else {
+        entry
+            .read_to_end(&mut bytes)
+            .map_err(|error| format!("读取 EPUB 文件失败：{error}"))?;
+    }
     Ok(bytes)
 }
 

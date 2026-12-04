@@ -18,7 +18,9 @@ npm --prefix examples/sdk-sample run build   # 产出 examples/sdk-sample/dist/m
 本目录不属于 npm workspace。当前 `@glossa/plugin-api` 仍是仓内私有包，尚未发布 npm 构建与类型产物；直接复制到仓外后执行 `npm install` 不能假设公共 registry 存在同名版本。样板验证的是公开 SDK 接口和自包含打包边界。
 
 宿主加载 `manifest.json` 与 `index.html`；页面会在 `init` 后显示已授予的能力清单，
-并在 `body[data-book-id]` 存在时把目标书籍带给单书能力。
+并在 `body[data-book-id]` 存在时把目标书籍带给单书能力。英文和简体中文文案放在
+`manifest.i18n.messages`。SDK 的 `onLocaleChange` 和 `client.t()` 更新已打开面板，
+保留输入和最近一次调用结果。
 
 ## 发布前自检
 

@@ -16,6 +16,7 @@ interface Props {
   busyLabel?: string
   error?: string | null
   tone?: 'danger' | 'default'
+  panelClassName?: string
   onCancel(): void
   onConfirm(): void
 }
@@ -33,6 +34,7 @@ export const ConfirmDialog = ({
   busyLabel,
   error = null,
   tone = 'default',
+  panelClassName,
   onCancel,
   onConfirm,
 }: Props) => {
@@ -47,7 +49,7 @@ export const ConfirmDialog = ({
   }, [busy, onCancel])
 
   return (
-    <DialogShell open={open} onClose={requestClose} title={title}>
+    <DialogShell open={open} onClose={requestClose} title={title} panelClassName={panelClassName}>
       <div className="dialog-body">{description}</div>
       {children}
       {error && (

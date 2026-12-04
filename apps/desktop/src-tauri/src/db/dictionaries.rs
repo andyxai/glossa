@@ -130,6 +130,29 @@ pub fn delete_dictionary(conn: &Connection, id: &str) -> Result<Dictionary, Stri
     Ok(dictionary)
 }
 
+#[cfg(feature = "ai")]
+pub fn install_downloaded_dictionary(
+    conn: &Connection,
+    id: &str,
+    name: &str,
+    source: &str,
+    lang: &str,
+    entry_count: i64,
+    path: &str,
+) -> Result<(), String> {
+    let updated = conn
+        .execute(
+            "UPDATE dictionaries SET name = ?2, source = ?3, lang = ?4, entry_count = ?5, path = ?6
+         WHERE id = ?1 AND builtin = 0",
+            params![id, name, source, lang, entry_count, path],
+        )
+        .map_err(|error| error.to_string())?;
+    if updated == 0 {
+        insert_user_dictionary(conn, id, name, source, lang, entry_count, path)?;
+    }
+    Ok(())
+}
+
 pub fn set_dictionary_priority(conn: &Connection, ids: &[String]) -> Result<(), String> {
     with_transaction(conn, |conn| {
         for (index, id) in ids.iter().enumerate() {

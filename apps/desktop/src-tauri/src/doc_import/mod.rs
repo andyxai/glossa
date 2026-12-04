@@ -293,7 +293,7 @@ fn split_by_size(html: &str, fallback_title: &str) -> Vec<ChapterHtml> {
     chapters
 }
 
-fn detect_kind(path: &Path) -> Option<&'static str> {
+pub(crate) fn detect_kind(path: &Path) -> Option<&'static str> {
     match path
         .extension()
         .and_then(|value| value.to_str())

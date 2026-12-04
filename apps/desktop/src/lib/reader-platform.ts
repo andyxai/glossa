@@ -3,24 +3,52 @@ import { invoke } from '@tauri-apps/api/core'
 export const openReaderSearch = (url: string): Promise<void> =>
   invoke('open_reader_search', { url })
 
-export const shareReaderQuestion = (text: string, title: string): Promise<void> =>
-  invoke('share_reader_question', { text, title })
+export const ANDROID_ASK_APPS = [
+  { id: 'doubao', name: '豆包' },
+  { id: 'qianwen', name: '千问' },
+  { id: 'chatgpt', name: 'ChatGPT' },
+  { id: 'grok', name: 'Grok' },
+] as const
+
+export type AndroidAskApp = (typeof ANDROID_ASK_APPS)[number]['id']
+export type AndroidAskTarget = 'system' | AndroidAskApp
+
+export const installedReaderAskApps = (): Promise<AndroidAskApp[]> =>
+  invoke('installed_reader_ask_apps')
+
+export const shareReaderQuestion = (
+  text: string,
+  title: string,
+  target: AndroidAskTarget = 'system',
+): Promise<void> =>
+  invoke('share_reader_question', { text, title, target: target === 'system' ? null : target })
 
 export const openReaderChatGptApp = (): Promise<void> => invoke('open_reader_chatgpt_app')
 
 export const lookupReaderText = (text: string, title: string): Promise<void> =>
   invoke('lookup_reader_text', { text, title })
 
+export interface ReaderBookCandidate {
+  name: string
+  supported: boolean
+  relativePath?: string
+  sizeBytes?: number
+}
+
 export interface ReaderBookSelection {
   id: string
-  files: Array<{ name: string; supported: boolean; relativePath?: string }>
+  files: ReaderBookCandidate[]
 }
+
+export const DEFAULT_SCAN_FORMATS = ['pdf', 'epub'] as const
 
 export interface ReaderScanFolder {
   id: string
   name: string
+  preset?: 'downloads' | 'documents' | null
+  location?: string
   available: boolean
-  includeTxt: boolean
+  formats?: string[]
   excluded: string[]
   pending: number
 }
@@ -42,8 +70,10 @@ export const listReaderFolders = async (): Promise<ReaderScanFolder[]> =>
 export const refreshReaderFolders = async (): Promise<ReaderScanFolder[]> =>
   (await invoke<{ folders: ReaderScanFolder[] }>('refresh_reader_folders')).folders
 
-export const pickReaderFolder = (sourceId: string | null): Promise<ReaderScanFolder | null> =>
-  invoke('pick_reader_folder', { sourceId })
+export const pickReaderFolder = (
+  sourceId: string | null,
+  downloads = false,
+): Promise<ReaderScanFolder | null> => invoke('pick_reader_folder', { sourceId, downloads })
 
 export const forgetReaderFolder = (sourceId: string): Promise<void> =>
   invoke('forget_reader_folder', { sourceId })
@@ -54,11 +84,17 @@ export const cancelReaderScan = (sourceId: string): Promise<void> =>
 export const scanReaderFolder = (
   sourceId: string,
   offset: number,
-  includeTxt: boolean,
+  formats: string[],
   excluded: string[],
   changesOnly = false,
 ): Promise<ReaderScanResult> =>
-  invoke('scan_reader_folder', { sourceId, offset, includeTxt, excluded, changesOnly })
+  invoke('scan_reader_folder', { sourceId, offset, formats, excluded, changesOnly })
+
+export const readScanPreview = (
+  batchId: string,
+  index: number,
+  range?: { offset: number; length: number },
+): Promise<ArrayBuffer> => invoke('read_reader_scan_preview', { batchId, index, range })
 
 export interface StagedReaderBooks {
   paths: string[]
@@ -68,8 +104,10 @@ export interface StagedReaderBooks {
 export const pickReaderBooks = (downloads: boolean): Promise<ReaderBookSelection | null> =>
   invoke('pick_reader_books', { downloads })
 
-export const stageReaderBooks = (batchId: string): Promise<StagedReaderBooks> =>
-  invoke('stage_reader_books', { batchId })
+export const stageReaderBooks = (
+  batchId: string,
+  selectedIndexes?: number[],
+): Promise<StagedReaderBooks> => invoke('stage_reader_books', { batchId, selectedIndexes })
 
 export const releaseReaderBooks = (batchId: string, completedPaths: string[] = []): Promise<void> =>
   invoke('release_reader_books', { batchId, completedPaths })

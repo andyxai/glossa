@@ -8,6 +8,7 @@ import {
   type AiSourceId,
 } from '../services/ai/settings.ts'
 import { detectAiCli, sourceOptions, type AiSourceOption } from '../services/ai/sources.ts'
+import { ChevronDownIcon } from './icons'
 
 export function useAiSources() {
   const [value, setValue] = useState<{ settings: AiSettings; options: AiSourceOption[] } | null>(
@@ -43,19 +44,15 @@ const groups = [
   ['cli', '本机 CLI'],
 ] as const
 
-export function AiSourceSelect({
-  label,
-  value,
-  options,
-  onChange,
-  disabled,
-}: {
+interface AiSourceSelectProps {
   label: string
   value: AiSourceId | undefined
   options: AiSourceOption[]
   onChange: (value: AiSourceId | undefined) => void
   disabled?: boolean
-}) {
+}
+
+export function AiSourceSelect({ label, value, options, onChange, disabled }: AiSourceSelectProps) {
   const { t } = useI18n()
   return (
     <select
@@ -85,5 +82,25 @@ export function AiSourceSelect({
         )
       })}
     </select>
+  )
+}
+
+export function AiSourceControls({
+  onOpenSettings,
+  ...select
+}: AiSourceSelectProps & { onOpenSettings?(): void }) {
+  const { t } = useI18n()
+  return (
+    <div className="assistant-source-row">
+      <div className="assistant-source-picker">
+        <AiSourceSelect {...select} />
+        <ChevronDownIcon width={14} height={14} aria-hidden="true" />
+      </div>
+      {onOpenSettings && (
+        <button type="button" className="assistant-source-settings" onClick={onOpenSettings}>
+          {t('AI 与模型')}
+        </button>
+      )}
+    </div>
   )
 }

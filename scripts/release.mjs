@@ -10,9 +10,11 @@ import { inspectAndroidProfile } from './lib/android-profile.mjs'
 import {
   androidOutputFolders,
   auditAndroidBundle,
+  expectedAndroidCertificate,
   expectedAndroidVersion,
   inspectAndroidApk,
   inspectAndroidBundle,
+  verifyAndroidDistributionSigner,
 } from './lib/android-bundles.mjs'
 import {
   androidAbis,
@@ -69,16 +71,29 @@ function requireOk(result, message) {
   return result.out
 }
 
+function readCleanDistributionRevision() {
+  const head = requireOk(run('git', ['rev-parse', '--verify', 'HEAD']), '无法确认分发构建提交')
+  const status = requireOk(
+    run('git', ['status', '--porcelain', '--untracked-files=all']),
+    '无法确认分发构建工作树状态',
+  )
+  if (status.trim()) throw new Error('Android 分发构建要求工作树干净')
+  return head.trim()
+}
+
 function planRelease() {
   const { values: flags } = parseArgs({
     options: {
       help: { type: 'boolean' },
       platform: { type: 'string' },
       'release-id': { type: 'string' },
+      distribution: { type: 'boolean' },
       'dry-run': { type: 'boolean' },
       'android-package': { type: 'string' },
+      'android-debug': { type: 'boolean' },
       'android-version-code': { type: 'string' },
       'previous-android-version-code': { type: 'string' },
+      'expected-android-certificate-sha256': { type: 'string' },
       'android-target': { type: 'string' },
       'macos-target': { type: 'string' },
       dictionaries: { type: 'string', default: 'all' },
@@ -92,10 +107,13 @@ function planRelease() {
     console.log(`用法：npm run release -- [选项]
   --platform macos|android|windows|linux
   --release-id rc.N|local.<构建标识>
+  --distribution（仅 Android，需显式提供两代版本编号和预期签名证书指纹）
   --dry-run
   --macos-target aarch64-apple-darwin|x86_64-apple-darwin|universal-apple-darwin
   --android-package all|direct|play
+  --android-debug（本地签名 APK，仅 direct）
   --android-version-code <编号> [--previous-android-version-code <编号>]
+  --expected-android-certificate-sha256 <指纹>
   --android-target aarch64|armv7|i686|x86_64
   --dictionaries all|en|zh|none
   --max-size-mib <MiB>
@@ -110,6 +128,16 @@ function planRelease() {
   if (!Object.hasOwn(platforms, platform)) throw new Error(`不支持的平台 ${platform}`)
   const android = platform === 'android'
   const macos = platform === 'macos'
+  if (flags.distribution && !android) throw new Error('--distribution 目前仅支持 Android')
+  if (flags.distribution && flags['release-id']?.startsWith('local.')) {
+    throw new Error('--distribution 使用正式或候选版本标识')
+  }
+  if (flags.distribution && flags['skip-build']) {
+    throw new Error('--distribution 必须从当前提交构建')
+  }
+  if (!flags.distribution && flags['expected-android-certificate-sha256'] !== undefined) {
+    throw new Error('--expected-android-certificate-sha256 需要 --distribution')
+  }
   if (!android && Object.keys(flags).some((key) => key.includes('android'))) {
     throw new Error('Android 参数需要 --platform android')
   }
@@ -133,6 +161,7 @@ function planRelease() {
   const requested = []
   let architectures = null
   let versionCode = null
+  let distribution = null
   let output = path.join(tauri, 'target/release/bundle')
   const variant = [platform]
   const source = flags['bundle-source'] ? path.resolve(flags['bundle-source']) : null
@@ -140,14 +169,38 @@ function planRelease() {
     bundle.resources = packageResources(conf.bundle.resources, dictionaries)
 
   if (android) {
-    versionCode = expectedAndroidVersion(conf, flags['android-version-code'])
+    const current = flags['android-version-code']
     const previous = flags['previous-android-version-code']
-    if (previous !== undefined && versionCode <= expectedAndroidVersion(conf, previous)) {
+    if (flags.distribution && (current === undefined || previous === undefined)) {
+      throw new Error(
+        '--distribution 需要显式提供 --android-version-code 和 --previous-android-version-code',
+      )
+    }
+    versionCode = expectedAndroidVersion(conf, current)
+    const previousVersionCode =
+      previous === undefined
+        ? null
+        : flags.distribution && previous === '0'
+          ? 0
+          : expectedAndroidVersion(conf, previous)
+    if (previousVersionCode !== null && versionCode <= previousVersionCode) {
       throw new Error('Android versionCode 必须大于上一版本')
+    }
+    if (flags.distribution) {
+      distribution = {
+        previousVersionCode,
+        certificateSha256: expectedAndroidCertificate(flags['expected-android-certificate-sha256']),
+      }
     }
     const mode = flags['android-package'] ?? 'all'
     if (!['all', 'play', 'direct'].includes(mode))
       throw new Error('--android-package 支持 all、play、direct')
+    if (
+      flags['android-debug'] &&
+      (mode !== 'direct' || !flags['release-id']?.startsWith('local.') || flags['skip-build'])
+    ) {
+      throw new Error('--android-debug 需要 local.<标识> 和新构建的 direct APK')
+    }
     const target = flags['android-target'] ?? (mode === 'direct' ? 'aarch64' : null)
     if (target && !Object.hasOwn(androidAbis, target))
       throw new Error(`不支持的 Android 架构 ${target}`)
@@ -156,9 +209,11 @@ function planRelease() {
     if (mode !== 'play') requested.push('.apk')
     if (mode !== 'direct') requested.push('.aab')
     buildArgs.push('--', '--ci', ...requested.map((ext) => `--${ext.slice(1)}`))
+    if (flags['android-debug']) buildArgs.push('--debug')
     if (target) buildArgs.push('--target', target)
     bundle.android = { versionCode }
     output = path.join(tauri, 'gen/android/app/build/outputs')
+    if (flags['android-debug']) output = path.join(output, 'apk/universal/debug')
     variant.push(String(versionCode), target ? `${mode}-${androidAbis[target]}` : mode)
   } else if (macos) {
     const explicit = flags['macos-target']
@@ -182,6 +237,7 @@ function planRelease() {
     macos,
     profile,
     releaseVersion,
+    distribution,
     dryRun: Boolean(flags['dry-run']),
     architectures,
     dictionaries,
@@ -190,6 +246,7 @@ function planRelease() {
     buildArgs,
     requested,
     output: source ?? output,
+    outputRoot: Boolean(flags['android-debug']),
     source,
     sizeLimit,
     skipBuild: Boolean(flags['skip-build']),
@@ -200,7 +257,10 @@ function planRelease() {
 
 function collect(plan, startedAt) {
   const spec = platforms[plan.platform]
-  const dirs = plan.source ? [plan.source] : spec.dirs.map((dir) => path.join(plan.output, dir))
+  const dirs =
+    plan.source || plan.outputRoot
+      ? [plan.output]
+      : spec.dirs.map((dir) => path.join(plan.output, dir))
   const files = dirs.flatMap((dir) => readdir(dir).map((name) => path.join(dir, name)))
   const artifacts = files.filter((file) => {
     const ext = path.extname(file).toLowerCase()
@@ -265,6 +325,83 @@ function verifyMacApp(file, plan) {
   }
 }
 
+function withMountedImage(image, mount, options, action) {
+  requireOk(
+    run('hdiutil', ['attach', '-nobrowse', '-mountpoint', mount, ...options, image]),
+    '挂载 DMG 失败',
+  )
+  try {
+    action()
+  } finally {
+    requireOk(run('hdiutil', ['detach', mount]), '卸载 DMG 失败')
+  }
+}
+
+function createMacImage(app, dmg, stage) {
+  const contents = path.join(app, 'Contents')
+  const iconFile = requireOk(
+    run('/usr/libexec/PlistBuddy', [
+      '-c',
+      'Print CFBundleIconFile',
+      path.join(contents, 'Info.plist'),
+    ]),
+    '无法读取 macOS 应用图标',
+  ).trim()
+  const icon = path.join(contents, 'Resources', iconFile)
+  const work = fs.mkdtempSync(path.join(stage, '.dmg-work-'))
+  const source = path.join(work, 'source')
+  const mount = path.join(work, 'mount')
+  const writable = path.join(work, 'writable.dmg')
+  const volumeIcon = '.VolumeIcon.icns'
+
+  fs.mkdirSync(source)
+  fs.mkdirSync(mount)
+  fs.cpSync(app, path.join(source, path.basename(app)), { recursive: true, verbatimSymlinks: true })
+  fs.symlinkSync('/Applications', path.join(source, 'Applications'))
+  fs.copyFileSync(icon, path.join(source, volumeIcon))
+  requireOk(
+    run('hdiutil', [
+      'create',
+      '-srcfolder',
+      source,
+      '-volname',
+      product,
+      '-format',
+      'UDRW',
+      writable,
+    ]),
+    '创建 DMG 失败',
+  )
+  // Finder 的自定义卷图标标志需要写到映像的卷根目录。
+  withMountedImage(writable, mount, [], () => {
+    requireOk(run('SetFile', ['-a', 'C', mount]), '设置 DMG 卷图标失败')
+  })
+  requireOk(run('hdiutil', ['convert', writable, '-format', 'UDZO', '-o', dmg]), '压缩 DMG 失败')
+  requireOk(run('hdiutil', ['verify', dmg]), 'DMG 映像校验失败')
+  withMountedImage(dmg, mount, ['-readonly', '-noverify'], () => {
+    const custom = requireOk(run('GetFileInfo', ['-aC', mount]), '无法检查 DMG 卷图标').trim()
+    if (custom !== '1' || sha256(path.join(mount, volumeIcon)) !== sha256(icon)) {
+      throw new Error('DMG 卷图标校验失败')
+    }
+  })
+
+  // 给 Finder 中的 DMG 文件本身设置图标，卷图标则保存在映像数据中。
+  const setFileIcon = `
+    ObjC.import('AppKit')
+    function run(argv) {
+      const icon = $.NSImage.alloc.initWithContentsOfFile(argv[0])
+      if (!$.NSWorkspace.sharedWorkspace.setIconForFileOptions(icon, argv[1], 0)) {
+        throw new Error('NSWorkspace.setIcon failed')
+      }
+    }
+  `
+  requireOk(
+    run('osascript', ['-l', 'JavaScript', '-e', setFileIcon, icon, dmg]),
+    '设置 DMG 文件图标失败',
+  )
+  fs.rmSync(work, { recursive: true, force: true })
+}
+
 function androidTool(name) {
   const tools =
     process.env.GLOSSA_ANDROID_BUILD_TOOLS ??
@@ -323,16 +460,36 @@ async function verifyAndroid(file, plan) {
     requireOk(run(androidTool('zipalign'), ['-c', '-P', '16', '4', file]), 'APK 16 KB 对齐校验失败')
     android.zipAlignment = '16 KiB'
   }
+  if (plan.distribution) {
+    verifyAndroidDistributionSigner(android.certificateSha256, plan.distribution.certificateSha256)
+  }
   return { ...contents, android, androidProfile: profile }
 }
 
-async function packageRelease(plan, stage) {
+async function packageRelease(plan, stage, sourceRevision) {
+  if (!plan.skipBuild) {
+    const missing = plan.expectedDictionaries.filter((name) => {
+      const info = fs.statSync(path.join(tauri, 'resources', 'dicts', name), {
+        throwIfNoEntry: false,
+      })
+      return !info?.isFile() || !info.size
+    })
+    if (missing.length) {
+      throw new Error(
+        `缺少内置词典 ${missing.join('、')}。从已校验的源数据运行 npm run dicts:build 后重试。`,
+      )
+    }
+  }
+  if (plan.outputRoot) fs.rmSync(path.join(plan.output, 'app-universal-debug.apk'), { force: true })
   const startedAt = Date.now()
   const log = path.join(stage, 'build.log')
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+  const npmScript = process.env.npm_execpath
   const result = plan.skipBuild
     ? { ok: true, status: 0, out: '复用已有构建产物\n' }
-    : run(npm, plan.buildArgs, desktop)
+    : npmScript
+      ? run(process.execPath, [npmScript, ...plan.buildArgs], desktop)
+      : run(npm, plan.buildArgs, desktop)
   fs.writeFileSync(log, result.out)
   if (!result.ok) throw new Error(`构建失败（exit ${result.status}）。详见 ${relative(log)}`)
   const artifacts = []
@@ -354,29 +511,9 @@ async function packageRelease(plan, stage) {
       ...metadata,
     })
     if (plan.macos) {
-      const imageSource = fs.mkdtempSync(path.join(stage, '.dmg-source-'))
       const dmgName = releaseArtifactName(plan, '.dmg')
       const dmg = path.join(stage, dmgName)
-      try {
-        fs.cpSync(dest, path.join(imageSource, name), { recursive: true, verbatimSymlinks: true })
-        fs.symlinkSync('/Applications', path.join(imageSource, 'Applications'))
-        requireOk(
-          run('hdiutil', [
-            'create',
-            '-srcfolder',
-            imageSource,
-            '-volname',
-            product,
-            '-format',
-            'UDZO',
-            dmg,
-          ]),
-          '创建 DMG 失败',
-        )
-        requireOk(run('hdiutil', ['verify', dmg]), 'DMG 映像校验失败')
-      } finally {
-        fs.rmSync(imageSource, { recursive: true, force: true })
-      }
+      createMacImage(dest, dmg, stage)
       artifacts.push({ name: dmgName, kind: 'file', bytes: treeBytes(dmg), sha256: sha256(dmg) })
     }
   }
@@ -392,8 +529,11 @@ async function packageRelease(plan, stage) {
         `${excess.name} 为 ${(excess.bytes / MiB).toFixed(1)} MiB，超过 ${plan.sizeLimit} MiB`,
       )
   }
-  const gitHead = run('git', ['rev-parse', 'HEAD'])
-  const gitDirty = run('git', ['status', '--porcelain'])
+  if (sourceRevision && readCleanDistributionRevision() !== sourceRevision) {
+    throw new Error('Android 分发构建期间提交已变更，请重试')
+  }
+  const gitHead = sourceRevision ?? (run('git', ['rev-parse', 'HEAD']).out.trim() || null)
+  const gitDirty = sourceRevision ? null : run('git', ['status', '--porcelain'])
   const manifest = {
     product,
     version,
@@ -402,8 +542,12 @@ async function packageRelease(plan, stage) {
     versionCode: plan.versionCode,
     outcome: 'ok',
     builtAt: new Date().toISOString(),
-    commit: plan.skipBuild ? null : gitHead.out.trim() || null,
-    commitDirty: plan.skipBuild || !gitDirty.ok ? null : !!gitDirty.out.trim(),
+    commit: plan.skipBuild ? null : gitHead,
+    commitDirty: sourceRevision
+      ? false
+      : plan.skipBuild || !gitDirty.ok
+        ? null
+        : !!gitDirty.out.trim(),
     buildCommand: plan.skipBuild ? null : ['npm', ...plan.buildArgs],
     skippedBuild: plan.skipBuild,
     profile: plan.profile,
@@ -413,6 +557,13 @@ async function packageRelease(plan, stage) {
     maxSizeMiB: plan.sizeLimit,
     artifacts,
     sourceBundleDir: relative(plan.output),
+    ...(plan.distribution && {
+      distribution: {
+        ...plan.distribution,
+        sourceRevisionVerified: true,
+        certificateVerified: true,
+      },
+    }),
   }
   fs.writeFileSync(path.join(stage, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
   fs.writeFileSync(
@@ -425,6 +576,7 @@ async function packageRelease(plan, stage) {
 async function main() {
   const plan = planRelease()
   if (!plan) return
+  const sourceRevision = plan.distribution ? readCleanDistributionRevision() : null
   if (plan.dryRun) {
     const extensions = plan.macos ? ['.dmg'] : plan.requested
     console.log(
@@ -437,6 +589,7 @@ async function main() {
           directory: relative(plan.releaseDir),
           downloads: extensions.map((ext) => releaseArtifactName(plan, ext)).filter(Boolean),
           buildCommand: plan.skipBuild ? null : ['npm', ...plan.buildArgs],
+          ...(plan.distribution && { distribution: { ...plan.distribution, sourceRevision } }),
         },
         null,
         2,
@@ -463,7 +616,7 @@ async function main() {
     fs.mkdirSync(parent, { recursive: true })
     stage = fs.mkdtempSync(path.join(parent, '.packaging-'))
     console.log(`release: ${plan.platform} → ${relative(stage)}`)
-    const artifacts = await packageRelease(plan, stage)
+    const artifacts = await packageRelease(plan, stage, sourceRevision)
     const backup = exists ? `${stage}.previous` : null
     if (backup) fs.renameSync(plan.releaseDir, backup)
     try {

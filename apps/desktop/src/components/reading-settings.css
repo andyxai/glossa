@@ -48,10 +48,16 @@
 
 .reading-settings-body {
   flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
   overflow-y: auto;
-  margin: 0;
   padding: 18px 20px 24px;
+}
+
+.reading-settings-controls {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   border: 0;
 }
 

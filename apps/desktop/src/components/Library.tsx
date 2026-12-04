@@ -40,6 +40,7 @@ import { DictionaryPanel } from './DictionaryPanel'
 import { EditBookDialog } from './EditBookDialog'
 import { ExportDialog } from './ExportDialog'
 import { HeaderMenu } from './HeaderMenu'
+import { BookImportMenu } from './BookImportMenu'
 import { LibrarySearchPanel } from './LibrarySearchPanel'
 import type { FormatFilter, LibraryView, SortKey, StatusFilter } from './LibraryToolbar'
 import { LibraryToolbar } from './LibraryToolbar'
@@ -673,16 +674,13 @@ export const Library = ({
             },
           ]}
         />
-        <button
-          type="button"
-          className="primary-button app-header-import"
-          onClick={onImport}
-          disabled={importing}
-          aria-label={importing ? t('导入中…') : t('导入书籍')}
-        >
-          <PlusIcon width={17} height={17} />
-          <span>{importing ? t('导入中…') : t(isAndroidShell() ? '导入' : '导入书籍')}</span>
-        </button>
+        <BookImportMenu
+          onImport={onImport}
+          onScanFolders={onScanFolders}
+          onImportDownloads={onImportDownloads}
+          importing={importing}
+          compact={isAndroidShell()}
+        />
       </AppHeader>
 
       <div className="library-content">
@@ -800,6 +798,16 @@ export const Library = ({
               <PlusIcon />
               {importing ? t('导入中…') : t('选择书籍文件')}
             </button>
+            {onScanFolders && (
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={onScanFolders}
+                disabled={importing}
+              >
+                {t('扫描指定文件夹')}
+              </button>
+            )}
           </div>
         ) : visibleEntries.length === 0 ? (
           <div className="library-state empty">

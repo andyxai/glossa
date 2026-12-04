@@ -4,10 +4,11 @@ use super::time::now_millis;
 use rusqlite::{params, Connection};
 use serde_json::{Map, Value};
 
-pub const SETTING_KEYS: [&str; 34] = [
+pub const SETTING_KEYS: [&str; 35] = [
     "reader.typography",
     "reader.mode",
     "reader.webSearch",
+    "reader.externalAskTarget",
     "reader.resumeOnStart",
     "reader.androidDisplay",
     "reader.desktopDisplay",
@@ -649,6 +650,12 @@ pub fn validate_setting(key: &str, value: &Value) -> Result<(), String> {
             }
         }
         "lookup.order" => validate_lookup_order(value),
+        "reader.externalAskTarget"
+            if string_in(value, &["system", "doubao", "qianwen", "chatgpt", "grok"]) =>
+        {
+            Ok(())
+        }
+        "reader.externalAskTarget" => Err("外部提问应用设置无效".to_string()),
         "reader.webSearch" => {
             if value.get("version").and_then(Value::as_u64) == Some(1)
                 && value.to_string().len() <= 100 * 1024

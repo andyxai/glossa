@@ -7,6 +7,8 @@ pub(crate) mod backup;
 pub(crate) mod checkpoints;
 pub(crate) mod compile;
 #[cfg(desktop)]
+pub(crate) mod desktop_folders;
+#[cfg(desktop)]
 pub(crate) mod desktop_speech;
 pub(crate) mod diagnostics;
 pub(crate) mod dictionary;

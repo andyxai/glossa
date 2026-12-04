@@ -711,6 +711,9 @@ export interface AttributionSetResult {
 export const listWrongAnswers = (bookId: string | null, limit = 10): Promise<QuizWrongRow[]> =>
   invoke('learning_quiz_wrong_list', { bookId, limit })
 
+export const countPendingQuizWrongAnswers = (): Promise<number> =>
+  invoke('learning_quiz_wrong_pending_count')
+
 /** 归因可后补；答对只接受 guessed。 */
 export const setAnswerAttribution = (input: {
   answerId: string

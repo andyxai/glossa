@@ -8,7 +8,12 @@ import { App } from './App'
 import { FeatureHintsProvider } from './components/FeatureHint'
 import { I18nProvider } from './lib/i18n'
 import { initLayoutMode } from './lib/phone-layout'
-import { resolveFormattingLocale, resolveUiLocale, setActiveUiLocale } from './lib/language'
+import {
+  resolveFormattingLocale,
+  resolveUiLocale,
+  setActiveUiLocale,
+  setSystemLocale,
+} from './lib/language'
 import { loadSystemLocale, loadUiLocaleSetting } from './lib/language-settings'
 import { applyUiTheme, initUiTheme, initialUiTheme } from './lib/ui-theme'
 import './styles.css'
@@ -29,8 +34,9 @@ void (async () => {
     loadSystemLocale(),
     initUiTheme(),
   ])
-  const locale = resolveUiLocale(setting, system)
-  setActiveUiLocale(locale, resolveFormattingLocale(locale, setting, system))
+  setSystemLocale(system.tag, system.contentLocale)
+  const locale = resolveUiLocale(setting, system.tag)
+  setActiveUiLocale(locale, resolveFormattingLocale(locale, setting, system.tag))
   createRoot(container).render(
     <I18nProvider initialSetting={setting}>
       <FeatureHintsProvider>

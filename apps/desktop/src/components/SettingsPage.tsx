@@ -1,6 +1,11 @@
+import { PluginFrame } from './PluginFrame'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { settingsSections, SettingsScopeContext, type SettingsSection } from './settings/sections'
+import {
+  settingsSections,
+  SettingsScopeContext,
+  type SettingsPageSection,
+} from './settings/sections'
 import { useI18n } from '../lib/i18n'
 import { PLUGIN_SETTINGS_CHANGED } from '../lib/plugins'
 import {
@@ -50,11 +55,11 @@ const SECTION_ICONS: Record<string, typeof SettingsIcon> = {
 const PLUGIN_HOST_SECTION_ID = 'settings.capabilities'
 
 export const SettingsPage = ({ onClose, bookId = null, bookTitle, initialSection }: Props) => {
-  const { t, locale } = useI18n()
+  const { t, locale, formattingLocale } = useI18n()
   const pageRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLButtonElement>(null)
   const restoreRef = useRef<HTMLElement | null>(null)
-  const [sections, setSections] = useState<SettingsSection[]>(settingsSections)
+  const [sections, setSections] = useState<SettingsPageSection[]>(settingsSections)
   const [activeId, setActiveId] = useState(() => {
     const available = settingsSections()
     return initialSection && available.some((section) => section.id === initialSection)
@@ -87,7 +92,7 @@ export const SettingsPage = ({ onClose, bookId = null, bookTitle, initialSection
     sync()
     window.addEventListener(PLUGIN_SETTINGS_CHANGED, sync)
     return () => window.removeEventListener(PLUGIN_SETTINGS_CHANGED, sync)
-  }, [locale])
+  }, [locale, formattingLocale])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -135,7 +140,7 @@ export const SettingsPage = ({ onClose, bookId = null, bookTitle, initialSection
     return [...user.slice(0, insertAt), ...injected, ...user.slice(insertAt)]
   })()
 
-  const renderNavItem = (section: SettingsSection, sub = false) => {
+  const renderNavItem = (section: SettingsPageSection, sub = false) => {
     const Icon = SECTION_ICONS[section.id] ?? SettingsIcon
     return (
       <button
@@ -227,18 +232,19 @@ export const SettingsPage = ({ onClose, bookId = null, bookTitle, initialSection
           )}
 
           <SettingsScopeContext.Provider value={{ bookId, bookTitle }}>
-            {sections.map((section) => {
-              const Section = section.render
-              return (
-                <div
-                  key={section.id}
-                  className="settings-section-panel"
-                  hidden={section.id !== active?.id}
-                >
-                  <Section />
-                </div>
-              )
-            })}
+            {sections.map((section) => (
+              <div
+                key={section.id}
+                className="settings-section-panel"
+                hidden={section.id !== active?.id}
+              >
+                {'frame' in section ? (
+                  <PluginFrame contribution={section.frame} />
+                ) : (
+                  <section.render />
+                )}
+              </div>
+            ))}
           </SettingsScopeContext.Provider>
         </main>
       </div>

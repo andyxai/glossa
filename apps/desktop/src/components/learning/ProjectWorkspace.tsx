@@ -99,7 +99,7 @@ export const ProjectWorkspace = ({
   onOpenChapter,
   onOpenWiki,
 }: Props) => {
-  const { t } = useI18n()
+  const { formattingLocale, t } = useI18n()
   const [project, setProject] = useState<ProjectRow | null>(null)
   const [activity, setActivity] = useState<ProjectActivityRow[]>([])
   const [section, setSection] = useState<Section>(initialSection)
@@ -269,7 +269,7 @@ export const ProjectWorkspace = ({
       meta: t('讲稿、大纲、观点对照或读书会提纲'),
       action: t('去产出'),
     }
-  }, [project, t])
+  }, [project, formattingLocale, t])
 
   const gotoSection = (next: Section, bookId?: string) => {
     setSection(next)

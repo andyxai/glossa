@@ -52,6 +52,10 @@ CH4_BODY = (
 PNG_BYTES = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 )
+EPUB_CONTAINER = """<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>"""
 
 
 
@@ -66,13 +70,7 @@ def chapter(title, body):
 def build_epub(path):
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("mimetype", "application/epub+zip", compress_type=zipfile.ZIP_STORED)
-        z.writestr(
-            "META-INF/container.xml",
-            """<?xml version="1.0" encoding="UTF-8"?>
-<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
-  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
-</container>""",
-        )
+        z.writestr("META-INF/container.xml", EPUB_CONTAINER)
         z.writestr(
             "OEBPS/content.opf",
             """<?xml version="1.0" encoding="utf-8"?>
@@ -113,6 +111,38 @@ def build_epub(path):
         z.writestr("OEBPS/ch3.xhtml", chapter("第三章 归途", P3))
         z.writestr("OEBPS/ch4.xhtml", chapter("第四章 抵达", CH4_BODY))
         z.writestr("OEBPS/pic.png", PNG_BYTES)
+
+
+def build_long_toc_epub(path):
+    numbers = range(1, 49)
+    manifest = "".join(
+        f'<item id="ch{n}" href="ch{n}.xhtml" media-type="application/xhtml+xml"/>'
+        for n in numbers
+    )
+    spine = "".join(f'<itemref idref="ch{n}"/>' for n in numbers)
+    groups = []
+    for start in (1, 17, 33):
+        entries = "".join(
+            f'<li><a href="ch{n}.xhtml">Entry {n:02d}</a></li>' for n in range(start, start + 16)
+        )
+        groups.append(f'<li><a href="ch{start}.xhtml">Part {len(groups) + 1}</a><ol>{entries}</ol></li>')
+    nav = '<nav epub:type="toc"><ol>' + "".join(groups) + "</ol></nav>"
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        z.writestr("mimetype", "application/epub+zip", compress_type=zipfile.ZIP_STORED)
+        z.writestr("META-INF/container.xml", EPUB_CONTAINER)
+        z.writestr("OEBPS/content.opf", f"""<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="bookid">urn:glossa:qa:long-toc</dc:identifier>
+    <dc:title>Glossa Long Contents QA</dc:title>
+    <dc:language>en</dc:language>
+  </metadata>
+  <manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>{manifest}</manifest>
+  <spine>{spine}</spine>
+</package>""")
+        z.writestr("OEBPS/nav.xhtml", chapter("Contents", nav))
+        for n in numbers:
+            z.writestr(f"OEBPS/ch{n}.xhtml", chapter(f"QA Chapter {n:02d}", P1))
 
 
 def build_txt(path, encoding="utf-8"):
@@ -193,12 +223,14 @@ def simple_pdf(pages):
 
 
 epub_path = os.path.join(OUT, "test.epub")
+long_toc_path = os.path.join(OUT, "long-toc.epub")
 txt_path = os.path.join(OUT, "test.txt")
 gbk_path = os.path.join(OUT, "test-gbk.txt")
 pdf_path = os.path.join(OUT, "text.pdf")
 scan_path = os.path.join(OUT, "scan.pdf")
 cover_path = os.path.join(OUT, "cover.png")
 build_epub(epub_path)
+build_long_toc_epub(long_toc_path)
 build_txt(txt_path)
 build_txt(gbk_path, encoding="gbk")
 with open(pdf_path, "wb") as f:
@@ -216,6 +248,7 @@ def b64(path):
 
 fixtures = {
     "epub": b64(epub_path),
+    "longToc": b64(long_toc_path),
     "txt": b64(txt_path),
     "gbk": b64(gbk_path),
     "pdf": b64(pdf_path),

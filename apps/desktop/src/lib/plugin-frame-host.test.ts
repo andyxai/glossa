@@ -12,6 +12,8 @@ import type { PluginManifest } from '@glossa/plugin-api'
 const STUBS: Record<string, string> = {
   language: `
     export const currentUiLocale = () => 'zh-Hans'
+    export const currentFormattingLocale = () => 'zh-CN'
+    export const subscribeUiLocale = () => () => {}
     export const directionForLanguageTag = () => 'ltr'
   `,
   'plugin-provider-adapters': 'export const providerMethodsFor = () => undefined',
@@ -199,7 +201,8 @@ test('宿主持握手、能力清单、事件订阅与销毁释放', async () =>
   assert.deepEqual([...init.context.capabilities].sort(), [...init.capabilities].sort())
   assert.equal(typeof init.context.expiresAt, 'number')
   assert.ok(init.context.expiresAt > Date.now())
-  assert.deepEqual(init.features, ['chunk'])
+  assert.deepEqual(init.features, ['chunk', 'i18n.v1'])
+  assert.equal(init.localization, undefined)
 
   const request = (id: string, method: string, params: unknown) =>
     env.deliver({

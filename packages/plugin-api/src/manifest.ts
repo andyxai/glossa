@@ -1,8 +1,9 @@
+import { validatePluginManifestLocalization, type PluginLocalization } from './localization.ts'
 import type { ToolSideEffect, ValidationResult } from './contracts.ts'
 import { compare, satisfies, valid, validRange } from 'semver'
 
 export const API_VERSION = 1
-export const HOST_VERSION = '0.1.0'
+export const HOST_VERSION = '0.1.5'
 
 /** 契约版本支持 N/N-1；v1 阶段即 {1, 0}。 */
 const SUPPORTED_API_VERSIONS = new Set<number>([API_VERSION, API_VERSION - 1])
@@ -781,6 +782,7 @@ export interface ManifestContributions extends Partial<Record<ContributionKind, 
 export interface PluginManifest {
   id: string
   name: string
+  i18n?: PluginLocalization
   /** 缺省 capability；未知类型拒绝加载。 */
   type?: PluginType
   version: string
@@ -1397,7 +1399,7 @@ export const validateManifest = (
 ): ValidationResult => {
   if (!isRecord(input)) return { ok: false, errors: ['manifest must be an object'] }
 
-  const errors: string[] = []
+  const errors = validatePluginManifestLocalization(input)
   const manifest = input as Partial<PluginManifest>
 
   if (!isNonEmptyString(manifest.id) || !ID_PATTERN.test(manifest.id)) {

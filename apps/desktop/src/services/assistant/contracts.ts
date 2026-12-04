@@ -1,3 +1,4 @@
+import type { CitationAssessment } from '@glossa/assistant'
 import {
   type AssistantEvent,
   type AssistantRunScope,
@@ -50,6 +51,7 @@ export interface AssistantAskInput {
 
 /** 恢复历史时一并带回来源，重开面板后仍可点回原文。 */
 export interface AssistantHistoryMessage extends ChatMessage {
+  citationAssessment?: CitationAssessment
   sourceLabel?: string
   sources?: Array<{
     cfi?: string

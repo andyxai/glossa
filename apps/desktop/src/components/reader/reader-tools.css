@@ -30,8 +30,239 @@
   justify-self: start;
 }
 
+.reader-ask-dialog .ui-dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-block-end: 0;
+}
+
+.reader-ask-dialog .dialog-actions {
+  position: sticky;
+  z-index: 1;
+  inset-block-end: 0;
+  padding-block: 8px 12px;
+  background: var(--surface);
+}
+
+.reader-ask-dialog .dialog-actions .dialog-button {
+  min-height: 44px;
+}
+
+.reader-ask-apps {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reader-ask-apps legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.reader-ask-apps p,
+.reader-ask-apps small {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.reader-tools-fields .reader-ask-apps label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reader-ask-apps input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.reader-ask-apps small {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.reader-ask-default {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reader-ask-default button {
+  min-height: 44px;
+}
+
 .reader-import-files {
   max-height: 40vh;
   overflow: auto;
   overflow-wrap: anywhere;
+}
+
+.reader-scan-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-block-end: 12px;
+}
+
+.reader-scan-formats label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.reader-scan-exclusions summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+.reader-scan-exclusions textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-block-start: 6px;
+}
+
+.reader-scan-actions {
+  flex-wrap: wrap;
+}
+
+.reader-scan-dialog.has-results {
+  height: min(840px, calc(100dvh - 40px));
+  overflow: hidden;
+}
+
+.reader-scan-dialog.has-results .ui-dialog-body,
+.reader-scan-dialog.has-results .reader-scan-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.reader-scan-dialog.has-results .reader-scan-actions {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.reader-scan-settings-details {
+  flex: 0 0 auto;
+  max-height: min(38dvh, 340px);
+  overflow: auto;
+  margin-block-end: 8px;
+}
+
+.reader-scan-settings-details summary {
+  cursor: pointer;
+}
+
+.reader-scan-settings-details .reader-scan-settings {
+  padding-block-start: 8px;
+}
+
+.reader-scan-selection {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: var(--text-sm);
+}
+
+.reader-scan-selection label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 540px) {
+  .reader-scan-actions {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: 0;
+    gap: 6px;
+    margin-block-end: -8px;
+    padding-block: 8px;
+    background: var(--surface);
+  }
+
+  .reader-scan-actions .dialog-button {
+    padding-inline: 12px;
+  }
+
+  .reader-scan-actions .reader-scan-dismiss-action {
+    display: none;
+  }
+}
+
+.reader-scan-results {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 126px), 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 16px 12px;
+  padding: 4px 4px 10px;
+  margin-block: 12px 0;
+  list-style: none;
+  overflow: auto;
+}
+
+@media (max-width: 420px) {
+  .reader-scan-results {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
+  }
+}
+
+.reader-scan-card-label {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.reader-scan-card-check {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.reader-scan-card[data-selected='true'] .book-cover,
+.reader-scan-card:focus-within .book-cover {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.reader-scan-card .book-cover img {
+  object-fit: contain;
+}
+
+.reader-scan-card .cover-fallback-title {
+  font-size: var(--text-sm);
+}
+
+.reader-scan-file-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-scan-file-size {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }

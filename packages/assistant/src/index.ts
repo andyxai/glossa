@@ -7,6 +7,7 @@ export {
   type BudgetDecision,
   type BudgetGuard,
   type ChatMessage,
+  type CitationAssessment,
   type Gateway,
   type GatewayChunk,
   type GatewayRequest,

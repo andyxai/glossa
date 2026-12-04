@@ -4,7 +4,7 @@
  */
 
 export const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary:first-of-type, [tabindex]:not([tabindex="-1"])'
 
 /**
  * 焦点圈定：给定可聚焦元素数量与当前焦点下标，返回需要「绕回」的目标下标。

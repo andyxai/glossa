@@ -1,6 +1,6 @@
 {
   "name": "@glossa/plugins-system",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -13,9 +13,9 @@
   },
   "types": "./src/index.ts",
   "dependencies": {
-    "@glossa/core": "0.1.0",
-    "@glossa/knowledge": "0.1.0",
-    "@glossa/learning": "0.1.0",
-    "@glossa/plugin-api": "0.1.0"
+    "@glossa/core": "0.1.5",
+    "@glossa/knowledge": "0.1.5",
+    "@glossa/learning": "0.1.5",
+    "@glossa/plugin-api": "0.1.5"
   }
 }

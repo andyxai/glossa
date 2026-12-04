@@ -5,6 +5,10 @@
 `provider.call` / `provider.result`。插件运行在 `sandbox="allow-scripts"` 的不透明源里，
 拿不到 `localStorage`、宿主 DOM 或 Tauri IPC。
 
+插件清单的 `i18n.version: 1` 提供英文、简体中文和阿拉伯语目录。设置导航、插件标题、
+命令、能力名称和面板共用这些资源。切换应用语言时，面板通过 `locale.changed` 重绘
+文字、方向与数字，保留当前结果和订阅。未覆盖的语言按字段回退英文。
+
 主题注入遵循「frame UI 视觉契约」（开发指南 §5.8）：`init.theme` 与 `theme.changed`
 事件除七个颜色通道外，还携带宿主的字体栈（`fontSans` / `fontSerif` / `fontMono`）、
 七档字号（`textSizes.xs` … `textSizes['3xl']`，像素值字符串）与间距档
@@ -59,7 +63,7 @@ node scripts/plugin-pack.mjs extensions/plugins/hello-frame \
 需要签名时追加 `--key <pem>`；密钥可用 `--generate-key <pem>` 生成。
 
 
-安装后自动热重载，不需要重启应用；这个插件会以「你好，沙箱」分区出现在设置页。
+安装后自动热重载，不需要重启应用；这个插件会以「沙箱演示」分区出现在简体中文设置页。
 安装入口在「设置 → 能力与插件 → 第三方插件 → 安装插件包…」，开发构建默认允许手动安装。
 插件产物只依赖 `dist/frame.html` 与 `dist/frame.js`；`dist/index.js` 仅用于满足 iframe
 包的 `entry` 契约。完整的开发、打包与排错说明见

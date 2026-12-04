@@ -10,9 +10,8 @@ import { AiSection } from './ai.tsx'
 import { CapabilitiesSection } from './capabilities.tsx'
 import { ObservabilitySection } from '../ObservabilitySection'
 import { type PluginManifest, uiRegistry, registerBuiltinUi } from '@glossa/core'
-import { type FrameUiContribution } from '../../lib/plugin-surfaces'
+import { frameUiTitle, type FrameUiContribution } from '../../lib/plugin-surfaces'
 import { translate } from '../../lib/i18n'
-import { PluginFrame } from '../PluginFrame'
 import { platformCapabilities } from '../../lib/capabilities'
 import { isMobileShell } from '../../lib/api'
 
@@ -156,13 +155,16 @@ if (import.meta.env.DEV) {
 const isFrameContribution = (value: unknown): value is FrameUiContribution =>
   typeof value === 'object' && value !== null && (value as { kind?: unknown }).kind === 'frame'
 
-const frameSection = (frame: FrameUiContribution): SettingsSection => ({
-  id: `plugin-frame.${frame.pluginId}.${frame.title}`,
-  title: frame.title,
+type FrameSettingsSection = Omit<SettingsSection, 'render'> & { frame: FrameUiContribution }
+export type SettingsPageSection = SettingsSection | FrameSettingsSection
+
+const frameSection = (id: string, frame: FrameUiContribution): FrameSettingsSection => ({
+  id: `plugin-frame.${frame.pluginId}.${id}`,
+  title: frameUiTitle(frame),
   description: translate('由 {plugin} 提供，运行在隔离沙箱中。', { plugin: frame.pluginId }),
   // 注入分区跟随宿主分类：导航上排在「插件」分区之后（见 SettingsPage）。
   group: 'plugin',
-  render: () => <PluginFrame contribution={frame} />,
+  frame,
 })
 
 const localizeSection = (section: SettingsSection): SettingsSection => {
@@ -186,7 +188,7 @@ const MOBILE_HIDDEN_SECTIONS = new Set([
   'settings.observability',
 ])
 
-export const settingsSections = (): SettingsSection[] =>
+export const settingsSections = (): SettingsPageSection[] =>
   uiRegistry
     .listEnabledOrdered<SettingsSection | FrameUiContribution>('settings.sections')
     .filter((entry) => {
@@ -196,7 +198,9 @@ export const settingsSections = (): SettingsSection[] =>
       return !isFrameContribution(entry.value)
     })
     .map((entry) =>
-      isFrameContribution(entry.value) ? frameSection(entry.value) : localizeSection(entry.value),
+      isFrameContribution(entry.value)
+        ? frameSection(entry.id, entry.value)
+        : localizeSection(entry.value),
     )
 
 export type { SettingsSection } from './contracts.tsx'

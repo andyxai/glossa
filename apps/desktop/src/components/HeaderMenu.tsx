@@ -6,6 +6,8 @@ import {
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useAndroidBack } from '../hooks/use-android-back'
+import { isAndroidShell } from '../lib/api'
 import { MoreIcon } from './library-icons'
 
 export interface HeaderMenuItem {
@@ -18,12 +20,13 @@ export interface HeaderMenuItem {
 interface Props {
   label: string
   items: HeaderMenuItem[]
+  trigger?: { content: ReactNode; className: string; disabled?: boolean }
 }
 
 const MENU_WIDTH = 208
 const ITEM_HEIGHT = 40
 
-export const HeaderMenu = ({ label, items }: Props) => {
+export const HeaderMenu = ({ label, items, trigger }: Props) => {
   const [open, setOpen] = useState(false)
   const [position, setPosition] = useState<{ top: number; left: number; maxHeight: number } | null>(
     null,
@@ -31,6 +34,13 @@ export const HeaderMenu = ({ label, items }: Props) => {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuHeight = items.length * ITEM_HEIGHT + 12
+
+  useAndroidBack('menu', () => {
+    if (!open) return false
+    setOpen(false)
+    triggerRef.current?.focus()
+    return true
+  })
 
   const openMenu = () => {
     const trigger = triggerRef.current
@@ -65,7 +75,7 @@ export const HeaderMenu = ({ label, items }: Props) => {
       setOpen(false)
       triggerRef.current?.focus()
     }
-    const onPointerDown = (event: PointerEvent) => {
+    const onOutsidePress = (event: Event) => {
       const target = event.target as Node | null
       if (!target) return
       if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return
@@ -73,7 +83,8 @@ export const HeaderMenu = ({ label, items }: Props) => {
     }
     const onViewportChange = () => close()
     document.addEventListener('keydown', onKeyDown, true)
-    document.addEventListener('pointerdown', onPointerDown, true)
+    const outsidePress = isAndroidShell() ? 'click' : 'pointerdown'
+    document.addEventListener(outsidePress, onOutsidePress, true)
     const onScroll = (event: Event) => {
       if (!(event.target instanceof Node) || !menuRef.current?.contains(event.target)) close()
     }
@@ -81,7 +92,7 @@ export const HeaderMenu = ({ label, items }: Props) => {
     window.addEventListener('resize', onViewportChange)
     return () => {
       document.removeEventListener('keydown', onKeyDown, true)
-      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener(outsidePress, onOutsidePress, true)
       window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', onViewportChange)
     }
@@ -105,7 +116,8 @@ export const HeaderMenu = ({ label, items }: Props) => {
       <button
         ref={triggerRef}
         type="button"
-        className="icon-button header-menu-trigger"
+        className={trigger?.className ?? 'icon-button header-menu-trigger'}
+        disabled={trigger?.disabled}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -120,7 +132,7 @@ export const HeaderMenu = ({ label, items }: Props) => {
           openMenu()
         }}
       >
-        <MoreIcon />
+        {trigger?.content ?? <MoreIcon />}
       </button>
 
       {open &&
@@ -143,6 +155,7 @@ export const HeaderMenu = ({ label, items }: Props) => {
                 disabled={item.disabled}
                 onClick={() => {
                   setOpen(false)
+                  triggerRef.current?.focus()
                   item.onSelect()
                 }}
               >

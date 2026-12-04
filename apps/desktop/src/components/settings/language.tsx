@@ -1,5 +1,5 @@
 import { useI18n } from '../../lib/i18n'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   type OutputLanguage,
   OUTPUT_LANGUAGE_AUTO,
@@ -16,11 +16,12 @@ import { loadOutputLanguage, saveOutputLanguage } from '../../lib/language-setti
 import { messageOf } from './contracts.tsx'
 
 export const LanguageSection = () => {
-  const { t, locale, setting: uiLocale, setLocale } = useI18n()
+  const { t, locale, setting: uiLocale, localeSaveStatus, setLocale } = useI18n()
+  const localeInput = useRef<HTMLSelectElement>(null)
   const [value, setValue] = useState<OutputLanguage | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [savedOutputLanguage, setSavedOutputLanguage] = useState<OutputLanguage | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -41,16 +42,10 @@ export const LanguageSection = () => {
     setValue(next)
     setBusy(true)
     setError(null)
-    setNotice(null)
+    setSavedOutputLanguage(null)
     try {
       await saveOutputLanguage(next)
-      setNotice(
-        next === OUTPUT_LANGUAGE_AUTO
-          ? t('已保存：AI 生成内容跟随界面语言。')
-          : t('已保存：AI 生成内容使用{name}。', {
-              name: languageDefinition(next)?.nativeName ?? next,
-            }),
-      )
+      setSavedOutputLanguage(next)
     } catch (cause) {
       setError(messageOf(cause))
     } finally {
@@ -69,6 +64,7 @@ export const LanguageSection = () => {
         <div className="ai-grid">
           <label className="ai-field">
             <select
+              ref={localeInput}
               aria-label={t('应用界面语言')}
               value={uiLocale}
               onChange={(event) => void setLocale(normalizeUiLocaleSetting(event.target.value))}
@@ -87,6 +83,28 @@ export const LanguageSection = () => {
           </label>
         </div>
         <p className="settings-ai-note">{t('界面语言与 AI 生成语言互不影响。')}</p>
+        {localeSaveStatus === 'saving' && (
+          <p className="settings-ai-note" role="status">
+            {t('保存中…')}
+          </p>
+        )}
+        {localeSaveStatus === 'failed' && (
+          <>
+            <p className="dialog-error" role="alert">
+              {t('界面语言未能保存。本次切换已生效，重启后可能恢复为原设置。')}
+            </p>
+            <button
+              type="button"
+              className="dialog-button"
+              onClick={() => {
+                localeInput.current?.focus()
+                void setLocale(uiLocale)
+              }}
+            >
+              {t('重试')}
+            </button>
+          </>
+        )}
       </div>
 
       <div className="settings-ai-block">
@@ -122,9 +140,13 @@ export const LanguageSection = () => {
           {error}
         </div>
       )}
-      {notice && (
+      {savedOutputLanguage && (
         <p className="settings-ai-note" role="status">
-          {notice}
+          {savedOutputLanguage === OUTPUT_LANGUAGE_AUTO
+            ? t('已保存：AI 生成内容跟随界面语言。')
+            : t('已保存：AI 生成内容使用{name}。', {
+                name: languageDefinition(savedOutputLanguage)?.nativeName ?? savedOutputLanguage,
+              })}
         </p>
       )}
     </div>

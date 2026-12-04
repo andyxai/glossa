@@ -34,6 +34,13 @@ html[data-layout='phone'] .reader-bar-android {
   min-height: 44px;
 }
 
+.reader-bar-android .reader-external-ask {
+  gap: 2px;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
 html[data-layout='phone'] .header-menu-item {
   min-height: 44px;
 }
@@ -111,6 +118,17 @@ html[data-layout='phone'] .bookmarks-panel {
     flex-direction: column;
     flex: none;
     gap: 0;
+  }
+
+  .reader-bar-android .reader-indicators {
+    flex-shrink: 1;
+    overflow: hidden;
+  }
+
+  .reader-bar-android .reader-stable-page {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .reader-percent,

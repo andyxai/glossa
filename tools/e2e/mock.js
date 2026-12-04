@@ -202,7 +202,7 @@
       const row = { ...base, id: `seed-${index + 1}`, author: null, ...book }
       // 种子书必须把真实字节挂到自己的 id 下：否则 get_book_file 抛「找不到书籍文件」，
       // 阅读器永远只渲染失败页，RD-* 断言就变成假绿（只验到工具条，没验到正文）。
-      const fixtureKey = row.format === 'pdf' ? 'pdf' : row.format === 'txt' ? 'txt' : 'epub'
+      const fixtureKey = book.fixture ?? (row.format === 'pdf' ? 'pdf' : row.format === 'txt' ? 'txt' : 'epub')
       const bytes = book.bytes || FIXTURES[fixtureKey]
       if (bytes) FILES[row.id] = typeof bytes === 'string' ? decode(bytes) : bytes
       return row
@@ -460,7 +460,7 @@
       execution: item.execution || 'sandbox',
       platforms: item.platforms || ['desktop'],
       entry: item.entry || 'index.js',
-      permissions: item.permissions || { required: [], optional: [] },
+      permissions: { required: [], optional: [], ...item.permissions },
       resources: [],
       root: `/mock/plugins/${item.id}`,
       source: null,
@@ -469,6 +469,8 @@
       error: null,
     }))
   }
+
+  const seededPluginManifests = new Map((SEED.plugins || []).filter((item) => item.manifest).map((item) => [item.id, item.manifest]))
 
   const bump = () => {
     model.revision += 1
@@ -1259,6 +1261,11 @@
       return { global: state.settings.global || {}, book }
     },
     list_dictionaries: () => [...state.dictionaries].sort((a, b) => a.priority - b.priority),
+    available_dictionary_packages: () => [],
+    install_dictionary_package: () => {
+      throw new Error('dictionary-package-unavailable')
+    },
+    cancel_dictionary_package: () => false,
     set_dictionary_priority: ({ ids }) => {
       ids.forEach((id, index) => {
         const dictionary = state.dictionaries.find((item) => item.id === id)
@@ -1326,6 +1333,7 @@
     plugin_list_installed: () => [],
     system_locale: () => SEED.locale ?? null,
     open_reader_search: () => null,
+    installed_reader_ask_apps: () => [],
     share_reader_question: () => null,
     pick_reader_books: () => null,
     list_reader_folders: () => ({ folders: [] }),
@@ -1334,6 +1342,7 @@
     forget_reader_folder: () => null,
     scan_reader_folder: () => ({ status: 'permission' }),
     cancel_reader_scan: () => null,
+    read_reader_scan_preview: () => { throw new Error('invalid_batch') },
     stage_reader_books: () => ({ paths: [], failures: [] }),
     release_reader_books: () => null,
     apply_reading_window: () => null,
@@ -2812,6 +2821,12 @@
       if (attempt) attempt.finishedAt = Date.now()
       return null
     },
+    learning_quiz_wrong_pending_count: () => {
+      seedWrongAnswer(null)
+      return model.answers.filter((item) =>
+        !item.retestId && (item.correct === false || (item.correct == null && item.score != null && item.score < 1)),
+      ).length
+    },
     learning_quiz_wrong_list: ({ bookId, limit }) => {
       seedWrongAnswer(bookId)
       return model.answers
@@ -3594,6 +3609,7 @@
     plugin_read_manifest: ({ id }) => {
       const plugin = model.plugins.find((item) => item.id === id)
       if (!plugin) throw new Error('插件未安装')
+      if (seededPluginManifests.has(id)) return seededPluginManifests.get(id)
       return {
         id: plugin.id,
         name: plugin.name,
@@ -4138,6 +4154,7 @@
   let callbackSeq = 0
 
   window.__TAURI_INTERNALS__ = {
+    convertFileSrc: (path, protocol) => `/${protocol}/${encodeURIComponent(path)}`,
     metadata: {
       currentWebview: { label: 'main' },
       currentWindow: { label: 'main' },

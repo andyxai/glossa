@@ -39,6 +39,7 @@ test('DialogShell 保留当前焦点，Esc 调用最新的 onClose，关闭后�
   let refIndex = 0
   let previousDeps: unknown[] | undefined
   let cleanup: (() => void) | void
+  let androidBack: (() => boolean) | undefined
   const pendingEffects: (() => void)[] = []
   const dependencies: Record<string, unknown> = {
     react: {
@@ -59,6 +60,11 @@ test('DialogShell 保留当前焦点，Esc 调用最新的 onClose，关闭后�
       },
     },
     'react/jsx-runtime': jsxRuntime,
+    '../../hooks/use-android-back': {
+      useAndroidBack: (_: string, handler: () => boolean) => {
+        androidBack = handler
+      },
+    },
     'react-dom': {
       createPortal(view: PortalView) {
         view.props.ref.current = layer
@@ -110,7 +116,10 @@ test('DialogShell 保留当前焦点，Esc 调用最新的 onClose，关闭后�
   assert.equal(window.dispatchEvent(escape), false)
   assert.equal(originalClose.mock.callCount(), 0)
   assert.equal(latestClose.mock.callCount(), 1)
+  assert.equal(androidBack?.(), true)
+  assert.equal(latestClose.mock.callCount(), 2)
 
   render(false, latestClose)
+  assert.equal(androidBack?.(), false)
   assert.equal(activeElement, trigger)
 })

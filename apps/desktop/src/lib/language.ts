@@ -169,6 +169,15 @@ export function resolveTranslationMode(input: {
   return sameLanguage(source, input.targetLang) ? 'explain' : 'translate'
 }
 
+const uiLocaleListeners = new Set<() => void>()
+
+export const subscribeUiLocale = (listener: () => void): (() => void) => {
+  uiLocaleListeners.add(listener)
+  return () => {
+    uiLocaleListeners.delete(listener)
+  }
+}
+
 let activeUiLocale: CatalogLocale = 'en'
 let activeFormattingLocale: string = 'en'
 const makePercentFormatter = (locale: string): Intl.NumberFormat =>
@@ -185,12 +194,14 @@ export const setActiveUiLocale = (
   locale: CatalogLocale,
   formattingLocale: string = locale,
 ): void => {
+  const changed = locale !== activeUiLocale || formattingLocale !== activeFormattingLocale
   activeUiLocale = locale
   if (formattingLocale !== activeFormattingLocale) {
     percentFormatter = makePercentFormatter(formattingLocale)
   }
   activeFormattingLocale = formattingLocale
   applyDocumentLocale(locale)
+  if (changed) uiLocaleListeners.forEach((listener) => listener())
 }
 
 export const OUTPUT_LANGUAGE_AUTO = 'auto'

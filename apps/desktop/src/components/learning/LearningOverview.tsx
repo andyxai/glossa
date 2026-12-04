@@ -9,7 +9,7 @@ import { AppHeader, type AppView } from '../AppHeader'
 import { SettingsIcon } from '../icons'
 import { translate, useI18n } from '../../lib/i18n'
 import { describeDataError } from '../../lib/error-text'
-import { listWrongAnswers } from '../../lib/learning-api'
+import { countPendingQuizWrongAnswers } from '../../lib/learning-api'
 import {
   listProjectActivity,
   listProjects,
@@ -116,16 +116,16 @@ export const LearningOverview = ({
     void Promise.all([
       listProjects(true),
       listProjectActivity(null, 8),
-      listWrongAnswers(null, 20).catch((cause) => {
+      countPendingQuizWrongAnswers().catch((cause) => {
         wrongFailure = describeDataError(cause)
-        return []
+        return 0
       }),
     ])
       .then(([rows, recent, wrong]) => {
         if (cancelled) return
         setProjects(rows)
         setActivity(recent)
-        setWrongCount(wrong.filter((row) => !row.retestId).length)
+        setWrongCount(wrong)
         setWrongError(wrongFailure)
         setError(null)
       })

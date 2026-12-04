@@ -21,7 +21,7 @@ test('样板只依赖 SDK 子入口，打包结果不含仓库内部模块', asy
     bundle: true,
     write: false,
     metafile: true,
-    format: 'esm',
+    format: 'iife',
     platform: 'browser',
     logLevel: 'silent',
   })

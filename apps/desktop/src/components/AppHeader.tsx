@@ -3,13 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { useI18n } from '../lib/i18n'
 import { platformCapabilities } from '../lib/capabilities'
 import { isAndroidShell } from '../lib/api'
-import {
-  AssistantIcon,
-  BookIcon,
-  HomeIcon,
-  KnowledgeGraphIcon,
-  LearningIcon,
-} from './icons'
+import { AssistantIcon, BookIcon, HomeIcon, KnowledgeGraphIcon, LearningIcon } from './icons'
 
 /**
  * 学习/知识页的助手入口由 App 注入：页面自己不用逐层传回调，

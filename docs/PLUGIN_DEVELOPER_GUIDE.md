@@ -1,10 +1,10 @@
 # Glossa 第三方插件开发指南
 
-> 0.1 补充：公开 SDK 子入口与构建样板见 [sdk-sample](../examples/sdk-sample/README.md)。运行支持以宿主 `init.capabilities` 为准；已实现接口和已验证平台见 [版本基线](releases/v0.1.0.md)。下文带日期的实现记录保留历史口径，不代表 SDK 已独立分发。
+> 0.1 补充：公开 SDK 子入口与构建样板见 [sdk-sample](../examples/sdk-sample/README.md)。运行支持以宿主 `init.capabilities` 为准；已实现接口和已验证平台见 [版本基线](releases/v0.1.3.md)。下文带日期的实现记录保留历史口径，不代表 SDK 已独立分发。
 
 - 版本：v1.4
 - 日期：2026-11-12
-- 适用：插件 API v1（宿主 `HOST_VERSION` 为 `0.1.0`）
+- 适用：插件 API v1。当前 `HOST_VERSION` 见[清单校验实现](../packages/plugin-api/src/manifest.ts)。
 - 读者：要开发、打包、安装第三方插件的开发者
 - 配套文档：[插件架构与 Agent 契约](PLUGIN_ARCHITECTURE.md)（决策与完整契约）、[hello-frame 示例](../extensions/plugins/hello-frame/README.md)
 
@@ -102,7 +102,14 @@ my-dict/
 ```json
 {
   "id": "com.example.my-dict",
-  "name": "我的词典",
+  "name": "My Dictionary",
+  "i18n": {
+    "version": 1,
+    "messages": {
+      "en": { "plugin.name": "My Dictionary", "panel.connected": "Connected to host" },
+      "zh-Hans": { "plugin.name": "我的词典", "panel.connected": "已连接宿主" }
+    }
+  },
   "type": "capability",
   "version": "0.1.0",
   "apiVersion": 1,
@@ -138,10 +145,10 @@ CSP 不允许内联脚本，必须外链：
 
 ```html
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>我的词典</title>
+    <title>My Dictionary</title>
     <style>
       /* 兜底默认 + 只消费变量：frame UI 视觉契约见 5.8 */
       :root { --surface: #fbfaf7; --ink: #1f2328; --sans: -apple-system, "PingFang SC", sans-serif; --text-sm: 13px; --space-3: 12px; }
@@ -149,7 +156,7 @@ CSP 不允许内联脚本，必须外链：
     </style>
   </head>
   <body>
-    <p id="status">等待宿主握手…</p>
+    <p id="status">Connecting to host…</p>
     <script src="./frame.js"></script>
   </body>
 </html>
@@ -180,6 +187,13 @@ const lookup = (input) => {
   }
 }
 
+const renderLanguage = ({ locale, dir, messages }) => {
+  document.documentElement.lang = locale
+  document.documentElement.dir = dir
+  document.title = messages['plugin.name'].message
+  document.getElementById('status').textContent = messages['panel.connected'].message
+}
+
 window.addEventListener('message', (event) => {
   if (event.source !== parent) return
   const data = event.data
@@ -187,7 +201,12 @@ window.addEventListener('message', (event) => {
 
   if (data.type === 'init') {
     nonce = data.nonce
-    document.getElementById('status').textContent = '已连接宿主'
+    if (data.localization) renderLanguage(data.localization)
+    return;
+  }
+
+  if (data.type === 'event' && data.nonce === nonce && data.event === 'locale.changed') {
+    renderLanguage(data.payload)
     return
   }
 
@@ -202,7 +221,7 @@ window.addEventListener('message', (event) => {
   }
 })
 
-send({ type: 'ready' })
+send({ type: 'ready', features: ['i18n.v1'] })
 ```
 
 要点：
@@ -220,7 +239,7 @@ node scripts/plugin-pack.mjs extensions/plugins/my-dict \
   --out /tmp/my-dict.glossa.zip
 ```
 
-脚本会做确定性打包（按 UTF-8 路径字节排序），自动排除 `.DS_Store`、`node_modules` 和旧的 `signature.json`。zip 根目录必须直接包含 `manifest.json`，不能多包一层目录。
+脚本会做确定性打包（按 UTF-8 路径字节排序），自动排除 `.DS_Store`、`node_modules` 和旧的 `signature.json`。zip 根目录直接包含 `manifest.json`。发布包默认要求 `i18n.version: 1` 和完整英文基础目录。既有插件重打包可显式使用 `--legacy-i18n`。
 
 ### 1.6 运行与安装
 
@@ -859,6 +878,7 @@ font-src 'self' glossa-plugin: http://glossa-plugin.localhost
 | `nonce` | 后续所有消息必须携带 |
 | `pluginId` | 插件 id |
 | `locale` / `dir` | 界面语言与方向 |
+| `localization` | 双方支持 `i18n.v1` 时的界面语言快照，见 5.9 |
 | `theme` | 宿主主题 token：颜色 + 字体/字号/间距通道，见 5.8 |
 | `capabilities` | 可用的能力名，如 `library.list` |
 | `tools` | 已声明的工具 id |
@@ -875,7 +895,7 @@ font-src 'self' glossa-plugin: http://glossa-plugin.localhost
 | `init` | 见上 | 握手 |
 | `tool.call` | `{ nonce, id, tool, input }` | 调用工具 |
 | `provider.call` | `{ nonce, id, slot, provider, method, input }` | 调用提供方 |
-| `event` | `{ nonce, event, payload, bookId?, at? }` | 主题变化（`theme.changed`）或订阅的内核事件 |
+| `event` | `{ nonce, event, payload, bookId?, at? }` | 主题变化（`theme.changed`）、语言变化（`locale.changed`）或订阅的内核事件 |
 | `response` | `{ nonce, id, ok, result?, error? }` | 对插件 `request` 的应答 |
 | `frame.chunk` | `{ transferId, index, total, chunk }` | 大消息分片，见下文 |
 
@@ -1084,6 +1104,49 @@ frame 内 CSS 不在宿主仓库的设计检查器范围内，靠本契约与示
 
 ---
 
+### 5.9 界面本地化协议 `i18n.v1`
+
+插件把消息目录写入 `manifest.json` 的 `i18n.messages`。键使用稳定 ID，例如
+`panel.ready`。每条消息都提供英文基础译文，其他语言可以逐条补齐。
+语言标签使用规范的 BCP 47 写法，例如 `pt-BR`、`zh-Hant`。宿主按选定界面的区域标签、
+同地区的默认文字系统、对应文字系统、兼容的基础语言和 `en` 逐条匹配。繁体中文缺译时按这套规则回退到英文。
+界面语言和方向由宿主设置决定，数字格式跟随宿主提供的 `formattingLocale`。
+
+清单中的展示字段保留英文字符串，便于旧宿主展示。英文目录里同 ID 的字符串必须与清单一致。
+其他语言可为这些稳定字段提供译文。
+
+| 展示字段 | 消息 ID |
+| --- | --- |
+| 插件 `name` | `plugin.name` |
+| 面板、业务模块标题 | `ui.<id>.title`、`modules.<id>.title` |
+| 命令标题、提示 | `commands.<id>.title`、`commands.<id>.hint` |
+| 工具、技能名称和描述 | `tools.<id>.displayname`、`tools.<id>.description`，技能用 `skills` 前缀 |
+| 助手角色名称 | `agents.<id>.displayname` |
+| 阅读主题名称 | `themes.<id>.name` |
+| 导出菜单名称 | `export.<id>.label` |
+
+运行时消息支持 `{name}` 参数。复数消息可用
+`{ "one": "{count} item", "other": "{count} items" }`，按**译文所属语言**的复数规则选分支，
+数字按宿主地区格式显示。不同语言目录使用同一组参数，静态清单字段使用普通文本。
+一个包最多声明 32 个语言目录和 1024 条英文基础消息，目录 JSON 上限为 128 KiB 字符。
+
+- 使用 SDK 时，`createFrameClient` 自动声明 `i18n.v1`，通过 `onLocaleChange` 通知首轮
+  语言和随后的更新。通过 `client.localization` 读取快照，通过 `client.t(id, params)`
+  取文案。快照尚未到达或消息未知时，`t` 返回 `undefined`。
+- 直接使用帧协议时，在 `ready.features` 声明 `i18n.v1`。双方支持时，宿主通过
+  `init.localization` 和同一会话里的 `locale.changed` 事件提供
+  `{ locale, formattingLocale, dir, messages }`。每条已解析消息带
+  `{ locale, message }`。更新沿用原有 nonce 和上下文。面板应重绘文案并更新自身
+  `<html lang dir>`，保留输入、在途调用和已展示的结果。
+- 旧插件仍可加载。未声明实时语言能力的可见面板在语言变动后重新握手。
+  宿主管理菜单、提示、无障碍标签和错误摘要。运行时错误可用结构化错误码选择界面消息，
+  原始诊断、书籍内容、用户输入和 AI 输出由各自的业务流程处理。
+
+发布前用英文系统启动，打开面板后切换到另一语言，检查宿主入口、表单标签、当前结果和
+方向是否同步。再切换到插件缺译的语言，检查英文回退。真实 sandbox 页面和 SDK 样板见
+[hello-frame](../extensions/plugins/hello-frame/README.md) 与
+[sdk-sample](../examples/sdk-sample/README.md)。
+
 ## 6. 权限
 
 ### 6.1 权限全表
@@ -1137,6 +1200,7 @@ frame 内 CSS 不在宿主仓库的设计检查器范围内，靠本契约与示
 ```sh
 node scripts/plugin-pack.mjs <插件目录> \
   [--out <zip 路径>] \
+  [--legacy-i18n] \
   [--key <私钥.pem>] \
   [--generate-key <私钥.pem>] \
   [--publisher <发布者名>]
@@ -1513,7 +1577,7 @@ Git 来源同样受开发门控限制：仅 debug 构建或 `GLOSSA_PLUGIN_DEV_I
 
 - `apiVersion`：当前 1；宿主接受 1 与 0（N / N-1）。
 - 槽位契约：`contract` 当前都是 1；宿主接受 1 与 0。
-- `engines.glossa`：必须满足宿主版本；当前宿主 `HOST_VERSION = 0.1.0`。
+- `engines.glossa`：声明插件支持的宿主版本范围，校验以[实际 `HOST_VERSION`](../packages/plugin-api/src/manifest.ts) 为准。
 - 清单版本：严格 semver，不接受 `v` 前缀。
 - 已安装插件必须显式写 `execution`。
 - 新增字段通常向后兼容；删除或改名属于契约升级，会同时提升 `apiVersion` / `contract`，宿主保留 N-1 兼容窗口。

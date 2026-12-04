@@ -43,6 +43,8 @@ if (cargoAction) {
   )
 } else {
   if (profileName === 'android') {
+    // The Android release library only needs its dynamic symbols at runtime.
+    if (action === 'build') env.CARGO_PROFILE_RELEASE_STRIP ??= 'symbols'
     execute(process.execPath, [fileURLToPath(new URL('configure-android.mjs', import.meta.url))])
     // Tauri copies selected resources into the generated Android project. Drop any
     // previous bundled dictionaries so changing the resource selection takes effect.

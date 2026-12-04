@@ -44,6 +44,7 @@ import {
   rememberLearningDraft,
 } from '../../lib/learning-draft-pointers'
 import { translate, useI18n } from '../../lib/i18n'
+import { frameUiTitle } from '../../lib/plugin-surfaces'
 import { describeWorkbench, selectWorkbenchModule } from '../../lib/workbench-modules'
 import { currentFormattingLocale } from '../../lib/language'
 import { useOnline } from '../../lib/use-online'
@@ -1115,7 +1116,7 @@ export const LearningWorkbench = (props: Props) => {
               className={module.id === active.id ? 'is-active' : undefined}
               onClick={() => setSelected(module.id)}
             >
-              {translate(module.title)}
+              {module.kind === 'frame' ? frameUiTitle(module.frame) : translate(module.title)}
             </FeatureHint>
           ))}
         </div>

@@ -39,6 +39,22 @@ export function expectedAndroidVersion(config, explicit) {
   return version
 }
 
+export function expectedAndroidCertificate(value) {
+  const fingerprint = value?.trim() ?? ''
+  if (!/^(?:[\da-f]{64}|[\da-f]{2}(?::[\da-f]{2}){31})$/i.test(fingerprint)) {
+    throw new Error(
+      '--expected-android-certificate-sha256 须为 SHA-256 证书指纹，支持十六进制或冒号分隔格式',
+    )
+  }
+  return fingerprint.replaceAll(':', '').toLowerCase()
+}
+
+export function verifyAndroidDistributionSigner(actual, expected) {
+  if (actual?.toLowerCase() !== expected) {
+    throw new Error('Android 安装包签名证书与指定的分发指纹不一致')
+  }
+}
+
 function bundletool(run, args) {
   const jar = process.env.GLOSSA_BUNDLETOOL_JAR
   return jar ? run(hostJava('java'), ['-jar', jar, ...args]) : run('bundletool', args)

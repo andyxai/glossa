@@ -1,33 +1,50 @@
 {
   "id": "com.example.sdk-sample",
-  "name": "SDK 样板",
-  "version": "0.1.0",
+  "name": "SDK Example",
+  "version": "0.2.0",
   "apiVersion": 1,
-  "engines": { "glossa": ">=0.1 <1" },
+  "engines": {
+    "glossa": ">=0.1 <1"
+  },
   "license": "MIT",
   "entry": "dist/main.js",
   "execution": "iframe",
-  "ui": { "entry": "index.html" },
+  "ui": {
+    "entry": "index.html"
+  },
   "provides": [],
   "contributes": {
     "tools": [
       {
         "id": "sample.summarize",
-        "displayName": "样板摘要",
-        "description": "把选中的段落压缩成一句话摘要",
+        "displayName": "Summarize a passage",
+        "description": "Summarize a selected passage in one sentence",
         "module": "learning",
         "scope": "book",
         "cost": "slow",
         "sideEffects": "none",
-        "dataScopes": ["data:read:content", "ai:complete"],
+        "dataScopes": [
+          "data:read:content",
+          "ai:complete"
+        ],
         "exposure": "manual",
         "inputSchema": {
           "type": "object",
-          "required": ["text"],
-          "properties": { "text": { "type": "string" } }
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
         },
-        "whenToUse": ["用户想快速概括当前章节"],
-        "whenNotToUse": ["需要逐字引用原文时"]
+        "whenToUse": [
+          "The reader wants a short chapter summary."
+        ],
+        "whenNotToUse": [
+          "The reader needs an exact quotation."
+        ]
       }
     ]
   },
@@ -39,6 +56,45 @@
       "data:write:artifacts",
       "events:subscribe"
     ],
-    "optional": ["storage:plugin"]
+    "optional": [
+      "storage:plugin"
+    ]
+  },
+  "i18n": {
+    "version": 1,
+    "messages": {
+      "en": {
+        "plugin.name": "SDK Example",
+        "tools.sample.summarize.displayname": "Summarize a passage",
+        "tools.sample.summarize.description": "Summarize a selected passage in one sentence",
+        "sample.connecting": "Connecting to host…",
+        "sample.connected": "{plugin} connected · Scope {scope} · {count} capabilities",
+        "sample.error": "Request failed ({code}).",
+        "sample.event": "Event {event}",
+        "sample.search": "Search",
+        "sample.query": "Enter a search query",
+        "sample.generate": "Generate",
+        "sample.question": "Ask a question about this chapter",
+        "sample.artifacts": "Artifacts",
+        "sample.summary": "Enter a sample summary",
+        "sample.artifact-title": "Sample chapter summary"
+      },
+      "zh-Hans": {
+        "plugin.name": "SDK 样板",
+        "tools.sample.summarize.displayname": "样板摘要",
+        "tools.sample.summarize.description": "把选中的段落压缩成一句话摘要",
+        "sample.connecting": "正在连接宿主…",
+        "sample.connected": "{plugin} 已连接 · 作用域 {scope} · {count} 项能力",
+        "sample.error": "请求失败（{code}）。",
+        "sample.event": "事件 {event}",
+        "sample.search": "检索",
+        "sample.query": "输入检索词",
+        "sample.generate": "生成",
+        "sample.question": "询问关于本章的问题",
+        "sample.artifacts": "产物",
+        "sample.summary": "输入样板摘要",
+        "sample.artifact-title": "章节摘要（样板）"
+      }
+    }
   }
 }

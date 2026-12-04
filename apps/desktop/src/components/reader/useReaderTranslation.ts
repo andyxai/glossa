@@ -13,10 +13,13 @@ import type { Book } from '../../lib/types'
 import {
   type ChapterTranslationStatus,
   type EngineChoice,
+  type TranslationResult,
   type TranslationSettings,
   TranslationError,
   engineLabel,
+  ensureTranslationRequestAvailable,
   hashText,
+  loadCachedParagraphTranslation,
   loadTranslationSettings,
   resolveTranslationEngine,
   resolveTranslationMode,
@@ -212,6 +215,19 @@ export function useReaderTranslation({
             bookLanguage: book.language,
             targetLang: settings.targetLang,
           })
+          const input = {
+            bookId: book.id,
+            sectionIndex: info.section,
+            paragraphId: paragraphKey(info, source),
+            sourceHash: hashText(source),
+            text: source,
+            engine,
+            glossary: settings.glossary,
+            mode,
+            ai,
+            signal: controller.signal,
+          }
+          let cached: TranslationResult | null = null
           let authorizedIdentity: string | undefined
           const resolvedSource: AiSourceId =
             selected ?? (engine.cli ? `cli:${engine.cli}` : `provider:${engine.providerId}`)
@@ -225,47 +241,47 @@ export function useReaderTranslation({
               authorizedIdentity,
             ])
             if (options.approval !== snapshot) {
-              setTranslation((current) =>
-                current
-                  ? {
-                      ...current,
-                      engine,
-                      mode,
-                      source: selected,
-                      loading: false,
-                      approval: {
-                        snapshot,
-                        destination: sourceDestination(resolvedSource),
-                        text: source,
-                        instruction,
-                      },
-                    }
-                  : current,
-              )
-              return
+              cached = await loadCachedParagraphTranslation(input)
+              if (translationSessionRef.current !== session) return
+              if (!cached) {
+                await ensureTranslationRequestAvailable(engine, ai)
+                if (translationSessionRef.current !== session) return
+                setTranslation((current) =>
+                  current
+                    ? {
+                        ...current,
+                        engine,
+                        mode,
+                        source: selected,
+                        loading: false,
+                        approval: {
+                          snapshot,
+                          destination: sourceDestination(resolvedSource),
+                          text: source,
+                          instruction,
+                        },
+                      }
+                    : current,
+                )
+                return
+              }
             }
           }
           setTranslation((current) =>
             current ? { ...current, engine, mode, source: selected } : current,
           )
-          const result = await translateParagraph({
-            bookId: book.id,
-            sectionIndex: info.section,
-            paragraphId: paragraphKey(info, source),
-            sourceHash: hashText(source),
-            text: source,
-            engine,
-            glossary: settings.glossary,
-            mode,
-            authorizedIdentity,
-            signal: controller.signal,
-            onDelta: (delta) => {
-              if (translationSessionRef.current !== session) return
-              setTranslation((current) =>
-                current ? { ...current, streamingText: current.streamingText + delta } : current,
-              )
-            },
-          })
+          const result =
+            cached ??
+            (await translateParagraph({
+              ...input,
+              authorizedIdentity,
+              onDelta: (delta) => {
+                if (translationSessionRef.current !== session) return
+                setTranslation((current) =>
+                  current ? { ...current, streamingText: current.streamingText + delta } : current,
+                )
+              },
+            }))
           if (translationSessionRef.current !== session) return
           setTranslation((current) =>
             current
@@ -454,7 +470,7 @@ export function useReaderTranslation({
               ordinal,
               text: result.text,
               lang: resolved.engine.targetLang,
-              label: engineLabel(resolved.engine),
+              label: result.cached ? t('本机缓存') : engineLabel(resolved.engine),
             }
             if (injectTranslation(liveDoc, entry)) {
               rememberTranslation(index, result.id, entry)

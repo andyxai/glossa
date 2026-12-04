@@ -4,6 +4,7 @@ import { KNOWLEDGE_PROVIDER_ID } from '../lib/lookup-results'
 import type { LookupHistoryEntry, LookupResponse, LookupResult } from '../lib/types'
 import { useI18n } from '../lib/i18n'
 import { CloseIcon } from './icons'
+import { DictionaryDownloads, lookupDictionaryLanguage } from './DictionaryDownloads'
 import './lookup.css'
 
 export interface LookupSourceOption {
@@ -271,6 +272,11 @@ export const LookupPopover = ({
         {!loading && !error && missing && (
           <div className="lookup-missing">
             <p>{t('没有找到「{term}」的释义。', { term })}</p>
+            <DictionaryDownloads
+              key={term}
+              lang={lookupDictionaryLanguage(term)}
+              onInstalled={onRetry}
+            />
             {uncompiled && (
               <p className="lookup-hint">
                 {t('本书尚未编译知识库，当前只查询了其他已编译的书与本地词典。')}

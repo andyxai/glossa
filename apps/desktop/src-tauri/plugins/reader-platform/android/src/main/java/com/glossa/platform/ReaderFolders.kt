@@ -18,6 +18,8 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 
+internal val DEFAULT_READER_SCAN_FORMATS = listOf("epub", "pdf")
+
 internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
     private val resolver = context.contentResolver
     private val sources = context.getSharedPreferences("reader_scan_sources", Context.MODE_PRIVATE)
@@ -25,12 +27,22 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
     private val inFlight = ConcurrentHashMap<String, CancellationSignal>()
     private val automatic = ConcurrentHashMap<String, CancellationSignal>()
     @Volatile private var foreground = true
+    @Volatile private var scanSnapshot: ScanSnapshot? = null
 
-    private data class Folder(val id: String, val uri: Uri, val name: String, val includeTxt: Boolean, val excluded: List<String>)
+    private data class Folder(val id: String, val uri: Uri, val name: String, val formats: List<String>, val excluded: List<String>)
     private data class Directory(val id: String, val path: String, val depth: Int)
     private data class Entry(val id: String, val name: String, val directory: Boolean, val size: Long?, val modified: Long?)
     private data class Found(val entry: Entry, val extension: String, val version: ReaderFileVersion)
     private data class Traversal(val found: Map<String, Found>, val visited: Int, val ignored: Int, val limited: Boolean)
+    private data class ScanSnapshot(
+        val folder: Folder,
+        val changesOnly: Boolean,
+        val matches: List<Found>,
+        val index: ReaderFolderIndex.Snapshot,
+        val visited: Int,
+        val ignored: Int,
+        val limited: Boolean,
+    )
 
     fun list(invoke: Invoke) {
         thread(name = "glossa-list-folders") { invoke.resolve(describeFolders()) }
@@ -102,16 +114,18 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
         resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val id = previous?.id ?: sameUri?.id ?: UUID.randomUUID().toString()
         val prior = previous ?: sameUri
-        val folder = Folder(id, uri, displayName(uri), prior?.includeTxt ?: true, prior?.excluded ?: emptyList())
+        val folder = Folder(id, uri, displayName(uri), prior?.formats ?: DEFAULT_READER_SCAN_FORMATS, prior?.excluded ?: emptyList())
         val edit = sources.edit().putString(id, encode(folder))
         if (sameUri != null && sameUri.id != id) {
             inFlight[sameUri.id]?.cancel()
+            if (scanSnapshot?.folder?.id == sameUri.id) scanSnapshot = null
             index.delete(sameUri.id)
             edit.remove(sameUri.id)
         }
         edit.apply()
         if (previous != null && previous.uri != uri) {
             inFlight[previous.id]?.cancel()
+            if (scanSnapshot?.folder?.id == previous.id) scanSnapshot = null
             index.delete(previous.id)
             release(previous.uri)
         }
@@ -121,6 +135,7 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
     fun forget(invoke: Invoke, id: String) {
         synchronized(this) {
             inFlight[id]?.cancel()
+            if (scanSnapshot?.folder?.id == id) scanSnapshot = null
             val folder = folder(id)
             if (folder != null) {
                 sources.edit().remove(id).apply()
@@ -136,7 +151,7 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
         invoke.resolve()
     }
 
-    fun scan(invoke: Invoke, id: String, offset: Int, includeTxt: Boolean, excluded: List<String>, changesOnly: Boolean) {
+    fun scan(invoke: Invoke, id: String, offset: Int, formats: List<String>, excluded: List<String>, changesOnly: Boolean) {
         val folder = folder(id)
         if (folder == null || !hasPermission(folder.uri)) {
             invoke.resolve(status("permission"))
@@ -147,7 +162,7 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
             invoke.resolve(status("busy"))
             return
         }
-        val options = folder.copy(includeTxt = includeTxt, excluded = excluded)
+        val options = folder.copy(formats = formats, excluded = excluded)
         synchronized(this) {
             if (folder(id)?.uri != folder.uri) signal.cancel()
             else sources.edit().putString(id, encode(options)).apply()
@@ -171,27 +186,44 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
     }
 
     private fun scanPage(folder: Folder, offset: Int, changesOnly: Boolean, signal: CancellationSignal): JSObject {
-        val traversal = walk(folder, signal)
-        val snapshot = updateIndex(folder, traversal, signal)
-        val matching = traversal.found.values.asSequence()
-            .filter { !changesOnly || snapshot.items[it.entry.id]?.pending == true }
-            .drop(offset)
-            .take(PAGE_SIZE + 1)
-            .toList()
-        val results = matching.take(PAGE_SIZE).map {
-            val uri = DocumentsContract.buildDocumentUriUsingTree(folder.uri, it.entry.id)
-            val version = snapshot.items[it.entry.id]?.version ?: it.version
-            val receipt = ReaderFolderReceipt(folder.id, folder.uri.toString(), it.entry.id, version)
-            ReaderFiles.PickedBook(uri, it.entry.name, it.extension, it.version.path, receipt)
+        // Keep the same sorted list for subsequent pages, even if the provider changes in the meantime.
+        val snapshot = scanSnapshot?.takeIf { offset > 0 && it.folder == folder && it.changesOnly == changesOnly }
+            ?: buildScanSnapshot(folder, changesOnly, signal)
+        val start = offset.coerceAtMost(snapshot.matches.size)
+        val end = (start + PAGE_SIZE).coerceAtMost(snapshot.matches.size)
+        val results = snapshot.matches.subList(start, end).map { file ->
+            val uri = DocumentsContract.buildDocumentUriUsingTree(folder.uri, file.entry.id)
+            val version = snapshot.index.items[file.entry.id]?.version ?: file.version
+            val receipt = ReaderFolderReceipt(folder.id, folder.uri.toString(), file.entry.id, version)
+            ReaderFiles.PickedBook(uri, file.entry.name, file.extension, file.version.path, receipt, sizeBytes = file.entry.size)
         }
         signal.throwIfCanceled()
         return status("ok").apply {
             if (results.isNotEmpty()) put("selection", files.createBatch(results))
-            if (matching.size > PAGE_SIZE) put("nextOffset", offset + results.size)
-            put("visited", traversal.visited)
-            put("ignored", traversal.ignored)
-            put("limited", traversal.limited)
+            if (end < snapshot.matches.size) put("nextOffset", end)
+            put("visited", snapshot.visited)
+            put("ignored", snapshot.ignored)
+            put("limited", snapshot.limited)
         }
+    }
+
+    private fun buildScanSnapshot(folder: Folder, changesOnly: Boolean, signal: CancellationSignal): ScanSnapshot {
+        val traversal = walk(folder, signal)
+        val snapshot = updateIndex(folder, traversal, signal)
+        val matches = traversal.found.values.asSequence()
+            .filter { !changesOnly || snapshot.items[it.entry.id]?.pending == true }
+            .sortedWith(
+                compareByDescending<Found> { it.entry.size ?: -1L }
+                    .thenBy { it.version.path }
+                    .thenBy { it.entry.id },
+            )
+            .toList()
+        val result = ScanSnapshot(folder, changesOnly, matches, snapshot, traversal.visited, traversal.ignored, traversal.limited)
+        synchronized(this) {
+            signal.throwIfCanceled()
+            scanSnapshot = result.takeIf { matches.size > PAGE_SIZE }
+        }
+        return result
     }
 
     private fun updateIndex(
@@ -199,7 +231,7 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
     ): ReaderFolderIndex.Snapshot = synchronized(this) {
         signal.throwIfCanceled()
         if (folder(folder.id) != folder) throw OperationCanceledException()
-        val policy = "${folder.includeTxt}:${JSONArray(folder.excluded.distinct().sorted())}"
+        val policy = "${JSONArray(folder.formats)}:${JSONArray(folder.excluded.distinct().sorted())}"
         val previous = index.read(folder.id)
         val result = index.reconcile(previous, policy, traversal.found.mapValues { it.value.version }, !traversal.limited)
         if (previous != result && (previous == null || previous.policy == policy || !traversal.limited)) {
@@ -230,6 +262,7 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
         val directories = mutableSetOf(rootId)
         val found = linkedMapOf<String, Found>()
         val excluded = folder.excluded.toHashSet()
+        val formats = folder.formats.toHashSet()
         var visited = 0
         var ignored = 0
         var limited = false
@@ -259,7 +292,9 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
                     continue
                 }
                 val extension = files.supportedExtension(entry.name)
-                if (extension == null || extension == "txt" && !folder.includeTxt) {
+                if (extension == null || extension !in formats
+                    || (entry.size ?: 0L) > MAX_READER_BOOK_BYTES
+                ) {
                     ignored++
                     continue
                 }
@@ -318,14 +353,15 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
     private fun decode(id: String, value: String): Folder? = runCatching {
         val json = JSONObject(value)
         val excluded = json.getJSONArray("excluded")
-        Folder(id, Uri.parse(json.getString("uri")), json.getString("name"), json.optBoolean("includeTxt", true),
+        val savedFormats = json.optJSONArray("formats")?.let { values -> List(values.length()) { values.getString(it) } }
+        Folder(id, Uri.parse(json.getString("uri")), json.getString("name"), savedFormats ?: DEFAULT_READER_SCAN_FORMATS,
             List(excluded.length()) { excluded.getString(it) })
     }.getOrNull()
 
     private fun encode(folder: Folder): String = JSONObject().apply {
         put("uri", folder.uri.toString())
         put("name", folder.name)
-        put("includeTxt", folder.includeTxt)
+        put("formats", JSONArray(folder.formats))
         put("excluded", JSONArray(folder.excluded))
     }.toString()
 
@@ -333,7 +369,7 @@ internal class ReaderFolders(context: Context, private val files: ReaderFiles) {
         put("id", folder.id)
         put("name", folder.name)
         put("available", available)
-        put("includeTxt", folder.includeTxt)
+        put("formats", JSONArray(folder.formats))
         put("excluded", JSONArray(folder.excluded))
         put("pending", if (available) index.read(folder.id)?.items?.values?.count { it.pending } ?: 0 else 0)
     }

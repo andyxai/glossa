@@ -130,6 +130,12 @@ test('问答图：检索 → 回答 → 引用校验 → 落库', async () => {
   )
   assert.equal(events.at(-1)?.type, 'run.finished')
 
+  const finish = events.find((event) => event.type === 'run.finished')
+  assert.deepEqual(finish?.citationAssessment, {
+    sourceStatus: 'resolved',
+    support: 'checked-consistent',
+  })
+
   const commit = commitCalls[0]
   assert.equal(commit?.sessionId, 'session-1')
   assert.deepEqual(
@@ -220,6 +226,8 @@ test('问答图：编号不存在时不产生引用，提交标记 unsupported',
   )
   assert.equal(commitCalls[0]?.citations?.verdict, 'unsupported')
   assert.deepEqual(commitCalls[0]?.citations?.invalidLabels, ['S9'])
+  const finish = events.find((event) => event.type === 'run.finished')
+  assert.deepEqual(finish?.citationAssessment, { sourceStatus: 'missing', support: 'unsupported' })
 })
 
 test('问答图：写工具需要审批，允许后执行', async () => {

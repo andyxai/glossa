@@ -3,6 +3,8 @@ package com.glossa.platform
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.speech.tts.TextToSpeech
+import android.util.AtomicFile
 import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
@@ -26,7 +29,17 @@ import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import java.io.File
+import org.json.JSONArray
+
+private val askAppPackages = mapOf(
+    "doubao" to listOf("com.larus.nova"),
+    "qianwen" to listOf("com.aliyun.tongyi", "com.aliyun.tongyi.gp", "com.tongyi.intl"),
+    "chatgpt" to listOf("com.openai.chatgpt"),
+    "grok" to listOf("ai.x.grok"),
+)
 
 @InvokeArg
 class OpenWebArgs {
@@ -37,6 +50,7 @@ class OpenWebArgs {
 class ShareTextArgs {
     lateinit var text: String
     lateinit var title: String
+    var target: String? = null
 }
 
 @InvokeArg
@@ -48,20 +62,28 @@ class PickBooksArgs {
 class BookBatchArgs {
     lateinit var batchId: String
     var completedPaths: List<String> = emptyList()
+    var selectedIndexes: List<Int>? = null
 }
 
 @InvokeArg
 class ReaderFolderArgs {
     var sourceId: String? = null
+    var downloads = false
 }
 
 @InvokeArg
 class ReaderScanArgs {
     lateinit var sourceId: String
     var offset = 0
-    var includeTxt = true
+    var formats: List<String> = DEFAULT_READER_SCAN_FORMATS
     var excluded: List<String> = emptyList()
     var changesOnly = false
+}
+
+@InvokeArg
+class ReaderScanPreviewArgs {
+    lateinit var batchId: String
+    var index = -1
 }
 
 @InvokeArg
@@ -121,6 +143,42 @@ class ReaderPlatform(private val host: Activity) : Plugin(host) {
     }
 
     override fun onDestroy(activity: AppCompatActivity) = speech.onDestroy()
+
+    @Command
+    fun prepareBundledDictionaries(invoke: Invoke) {
+        try {
+            val root = File(host.filesDir, "bundled-dictionaries")
+            val directory = File(root, "dicts")
+            check(directory.isDirectory || directory.mkdirs()) { "Cannot create dictionary directory" }
+            val installed = File(root, "apk")
+            val apk = host.applicationInfo.sourceDir
+            val stamp = "$apk:${File(apk).lastModified()}"
+            val assets = host.assets.list("resources/dicts").orEmpty().toSet()
+            val changed = !installed.isFile || installed.readText() != stamp
+            for (name in listOf("wordnet.sqlite3", "cedict.sqlite3")) {
+                val file = File(directory, name)
+                val atomic = AtomicFile(file)
+                if (name !in assets) {
+                    atomic.delete()
+                } else if (changed || !file.isFile) {
+                    host.assets.open("resources/dicts/$name").use { input ->
+                        val output = atomic.startWrite()
+                        try {
+                            input.copyTo(output)
+                            atomic.finishWrite(output)
+                        } catch (error: Exception) {
+                            atomic.failWrite(output)
+                            throw error
+                        }
+                    }
+                }
+            }
+            if (changed) installed.writeText(stamp)
+            invoke.resolve(JSObject().apply { put("path", root.absolutePath) })
+        } catch (error: Exception) {
+            invoke.reject("Cannot prepare bundled dictionaries", error)
+        }
+    }
 
     @Command
     fun readerVoices(invoke: Invoke) = speech.voices(invoke)
@@ -211,11 +269,19 @@ class ReaderPlatform(private val host: Activity) : Plugin(host) {
 
     @Command
     fun pickFolder(invoke: Invoke) {
+        val args = invoke.parseArgs(ReaderFolderArgs::class.java)
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
             Intent.FLAG_GRANT_READ_URI_PERMISSION
                 or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
                 or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
-        )
+        ).apply {
+            if (args.downloads && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val downloads = DocumentsContract.buildDocumentUri(
+                    "com.android.externalstorage.documents", "primary:Download"
+                )
+                putExtra(DocumentsContract.EXTRA_INITIAL_URI, downloads)
+            }
+        }
         host.runOnUiThread {
             try {
                 startActivityForResult(invoke, intent, "folderPicked")
@@ -250,12 +316,19 @@ class ReaderPlatform(private val host: Activity) : Plugin(host) {
     @Command
     fun scanFolder(invoke: Invoke) {
         val args = invoke.parseArgs(ReaderScanArgs::class.java)
-        folders.scan(invoke, args.sourceId, args.offset, args.includeTxt, args.excluded, args.changesOnly)
+        folders.scan(invoke, args.sourceId, args.offset, args.formats, args.excluded, args.changesOnly)
+    }
+
+    @Command
+    fun scanPreviewSource(invoke: Invoke) {
+        val args = invoke.parseArgs(ReaderScanPreviewArgs::class.java)
+        files.previewSource(invoke, args.batchId, args.index)
     }
 
     @Command
     fun stageBooks(invoke: Invoke) {
-        files.stage(invoke, invoke.parseArgs(BookBatchArgs::class.java).batchId)
+        val args = invoke.parseArgs(BookBatchArgs::class.java)
+        files.stage(invoke, args.batchId, args.selectedIndexes)
     }
 
     @Command
@@ -273,11 +346,37 @@ class ReaderPlatform(private val host: Activity) : Plugin(host) {
     }
 
     @Command
+    fun installedAskApps(invoke: Invoke) {
+        val manager = host.packageManager
+        val installed = askAppPackages.filterValues { packages ->
+            packages.any { packageName ->
+                try {
+                    @Suppress("DEPRECATION")
+                    manager.getPackageInfo(packageName, 0)
+                    true
+                } catch (_: PackageManager.NameNotFoundException) {
+                    false
+                }
+            }
+        }.keys
+        invoke.resolve(JSObject().apply { put("installed", JSONArray(installed)) })
+    }
+
+    @Command
     fun shareText(invoke: Invoke) {
         val args = invoke.parseArgs(ShareTextArgs::class.java)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, args.text)
+        }
+        val target = args.target
+        if (target != null) {
+            val packages = askAppPackages[target] ?: run {
+                invoke.reject("invalid_target")
+                return
+            }
+            shareToApp(invoke, intent, args, packages)
+            return
         }
         val chooser = Intent.createChooser(intent, args.title)
         val installedAiTargets = listOf("me.rerere.rikkahub", "com.skythinker.gptassistant")
@@ -290,6 +389,38 @@ class ReaderPlatform(private val host: Activity) : Plugin(host) {
             chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, installedAiTargets.toTypedArray())
         }
         launch(invoke, chooser)
+    }
+
+    private fun shareToApp(invoke: Invoke, share: Intent, args: ShareTextArgs, packages: List<String>) {
+        host.runOnUiThread {
+            try {
+                val manager = host.packageManager
+                for (packageName in packages) {
+                    val targeted = Intent(share).setPackage(packageName)
+                    try {
+                        host.startActivity(targeted)
+                        invoke.resolve()
+                        return@runOnUiThread
+                    } catch (_: ActivityNotFoundException) {
+                        // Try another edition, then fall back to the launcher.
+                    } catch (_: SecurityException) {
+                        // A handler can be present without being available to callers.
+                    }
+                }
+                val launcher = packages.firstNotNullOfOrNull(manager::getLaunchIntentForPackage)
+                if (launcher == null) {
+                    invoke.resolve(JSObject().apply { put("unavailable", true) })
+                    return@runOnUiThread
+                }
+                val clipboard = host.getSystemService(ClipboardManager::class.java)
+                    ?: throw IllegalStateException("clipboard unavailable")
+                clipboard.setPrimaryClip(ClipData.newPlainText(args.title, args.text))
+                host.startActivity(launcher)
+                invoke.resolve()
+            } catch (_: RuntimeException) {
+                invoke.reject("launch_failed")
+            }
+        }
     }
 
     @Command

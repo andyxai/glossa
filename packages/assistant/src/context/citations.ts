@@ -64,7 +64,10 @@ const MIN_CLAIM_CHARS = 6
 
 const LABEL_PATTERN = /\[S(\d+)\]/g
 const CFI_PATTERN = /epubcfi\([^)\s]*\)/gi
-const SENTENCE_PATTERN = /[^。！？!?\n]+[。！？!?]?/g
+const SENTENCE_END =
+  /(?:[。！？!?؟۔]+|\.+(?=\s|$|["'”’」』»)\]]|\[S\d+\]|\uE000))["'”’」』»)\]]*|[\r\n]+/gu
+const ABBREVIATION = /\b(?:dr|mr|mrs|ms|prof|vs|e\.g|i\.e)\.$/i
+const LEADING_LABELS = /^(?:\[S\d+\]\s*)+/
 
 /** cfi 里带 `!`、`:` 和括号，切句前先换成占位符，免得定位符被切成两半。 */
 const CFI_SLOT = /\uE000\d+\uE001/g
@@ -106,22 +109,59 @@ export function overlapScore(sentence: string, passage: string): number {
   return shared / Math.min(left.size, right.size)
 }
 
-const NEGATION_PATTERN = /不能|不会|不是|没有|没能|无法|并非|未曾|不存在|不支持|不可|不应|不必|不再/
+const NEGATION_PATTERNS = [
+  /不能|不会|不會|不是|没有|沒有|没能|沒能|无法|無法|并非|並非|未曾|不存在|不支持|不可|不应|不應|不必|不再/,
+  /\b(?:not|never|cannot|no(?!\.)|nunca|jamás|jamais|não|nem)\b|\b[a-z]+n['’]t\b/iu,
+  /ではない|じゃない|できない|しない|られない|なかった|ません|없|않|아니/,
+  /(?:^|[^\p{L}\p{M}])(?:لا|لم|لن|ليس|ليست)(?![\p{L}\p{M}])/u,
+]
 
-const NUMBER_PATTERN = /\d+(?:\.\d+)?%?/g
+const NUMBER_PATTERN = /[-+]?\d+(?:\.\d+)?(?:\s*%)?/g
 
 const withoutLocators = (text: string): string =>
   text.replace(CFI_PATTERN, '').replace(/\[s\d+\]/gi, '')
 
-const isNegated = (text: string): boolean => NEGATION_PATTERN.test(withoutLocators(text))
+const isNegated = (text: string): boolean => NEGATION_PATTERNS.some((pattern) => pattern.test(text))
 
-const numbersOf = (text: string): string[] => [
-  ...new Set(withoutLocators(text).match(NUMBER_PATTERN) ?? []),
-]
+const numbersOf = (text: string): string[] => {
+  const normalized = text
+    .normalize('NFKC')
+    .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 0xf))
+    .replace(/٫/g, '.')
+    .replace(/٬/g, '')
+    .replace(/٪/g, '%')
+    .replace(/−/g, '-')
+  const numbers = new Set<string>()
+  for (const match of normalized.matchAll(NUMBER_PATTERN)) {
+    const number = match[0].replace(/\s/g, '').replace(/^\+/, '')
+    const preceding = normalized[match.index - 1] ?? ''
+    // A hyphen immediately after a word or digit separates labels or a numeric range.
+    numbers.add(
+      number.startsWith('-') && /[\p{L}\p{N}]/u.test(preceding) ? number.slice(1) : number,
+    )
+  }
+  return [...numbers]
+}
+
+/** Middle periods in decimals and common abbreviations do not end a claim. */
+const sentenceSegments = (text: string): string[] => {
+  const segments: string[] = []
+  let start = 0
+  for (const match of text.matchAll(SENTENCE_END)) {
+    const end = match.index + match[0].length
+    const segment = text.slice(start, end).trim()
+    if (match[0] === '.' && end < text.length && ABBREVIATION.test(segment)) continue
+    if (segment) segments.push(segment)
+    start = end
+  }
+  const rest = text.slice(start).trim()
+  if (rest) segments.push(rest)
+  return segments
+}
 
 /** 用片段内与句子重叠最高的一句做极性/数字比较，避免整段多句互相稀释。 */
 const supportingText = (sentence: string, passage: string): string => {
-  const parts = passage.match(SENTENCE_PATTERN) ?? [passage]
+  const parts = sentenceSegments(passage)
   let best = passage
   let bestScore = -1
   for (const part of parts) {
@@ -140,10 +180,12 @@ const supportingText = (sentence: string, passage: string): string => {
  */
 const contradictionOf = (sentence: string, passage: string): 'negation' | 'number' | null => {
   const supportText = supportingText(sentence, passage)
-  if (isNegated(sentence) !== isNegated(supportText)) return 'negation'
-  const claimNumbers = numbersOf(sentence)
+  const claim = withoutLocators(sentence)
+  const source = withoutLocators(supportText)
+  if (isNegated(claim) !== isNegated(source)) return 'negation'
+  const claimNumbers = numbersOf(claim)
   if (claimNumbers.length > 0) {
-    const passageNumbers = new Set(numbersOf(supportText))
+    const passageNumbers = new Set(numbersOf(source))
     if (claimNumbers.some((value) => !passageNumbers.has(value))) return 'number'
   }
   return null
@@ -182,30 +224,35 @@ const cfisIn = (sentence: string): string[] => {
  * 会被切出来变成只有编号/定位符的碎片；并回上一句，否则引用等于没写。
  */
 const sentencesOf = (answer: string): string[] => {
-  const cfis = [...answer.matchAll(CFI_PATTERN)].map((match) => match[0])
-  let masked = answer
-  for (let index = 0; index < cfis.length; index += 1) {
-    masked = masked.replace(cfis[index], cfiSlot(index))
-  }
+  const cfis: string[] = []
+  const masked = answer.replace(CFI_PATTERN, (cfi) => {
+    const index = cfis.length
+    cfis.push(cfi)
+    return cfiSlot(index)
+  })
 
   const sentences: string[] = []
-  for (const raw of masked.match(SENTENCE_PATTERN) ?? []) {
-    const sentence = raw.trim()
-    if (!sentence) continue
-    const carriesSource = labelsIn(sentence).length > 0 || sentence.search(CFI_SLOT) >= 0
-    if (carriesSource && visibleLength(sentence) === 0) {
-      let target = sentences.length - 1
-      while (target >= 0 && visibleLength(sentences[target]) === 0) target -= 1
-      if (target >= 0) {
-        sentences[target] += sentence
+  let previousClaim = -1
+  for (const raw of sentenceSegments(masked)) {
+    let sentence = raw
+    if (previousClaim >= 0) {
+      const labels = sentence.match(LEADING_LABELS)?.[0]
+      if (labels) {
+        sentences[previousClaim] += ` ${labels.trim()}`
+        sentence = sentence.slice(labels.length).trim()
+      }
+      if (!sentence) continue
+      if (sentence.search(CFI_SLOT) >= 0 && visibleLength(sentence) === 0) {
+        sentences[previousClaim] += ` ${sentence}`
         continue
       }
     }
+    if (visibleLength(sentence) > 0) previousClaim = sentences.length
     sentences.push(sentence)
   }
 
   return sentences.map((sentence) =>
-    sentence.replace(CFI_SLOT, (slot) => cfis[Number(slot.replace(/[\uE000\uE001]/g, ''))] ?? slot),
+    sentence.replace(CFI_SLOT, (slot) => cfis[Number(slot.slice(1, -1))] ?? slot),
   )
 }
 
@@ -231,6 +278,8 @@ export function verifyCitations(
   const unsupported: UnsupportedClaim[] = []
   const uncited: string[] = []
   const seenCitations = new Set<string>()
+  let resolvedSources = false
+  let missingSources = false
 
   for (const sentence of sentencesOf(answer)) {
     if (visibleLength(sentence) < MIN_CLAIM_CHARS) continue
@@ -242,23 +291,26 @@ export function verifyCitations(
     }
 
     let best = 0
-    let hasKnownSource = false
     const candidates: CitationPassage[] = []
     for (const label of labels) {
       const passage = byLabel.get(label)
       if (!passage) {
+        missingSources = true
         if (!invalidLabels.includes(label)) invalidLabels.push(label)
         continue
       }
-      hasKnownSource = true
       candidates.push(passage)
     }
     for (const cfi of cfis) {
       const passage = passages.find((item) => item.cfi === cfi)
-      if (!passage || candidates.includes(passage)) continue
-      hasKnownSource = true
-      candidates.push(passage)
+      if (!passage) {
+        missingSources = true
+      } else if (!candidates.includes(passage)) {
+        candidates.push(passage)
+      }
     }
+
+    if (candidates.length > 0) resolvedSources = true
 
     let bestPassage: CitationPassage | undefined
     const accepted: CitationPassage[] = []
@@ -274,7 +326,7 @@ export function verifyCitations(
     }
 
     const labelsOrCfis = labels.length > 0 ? labels : cfis
-    if (!hasKnownSource || best < threshold) {
+    if (candidates.length === 0 || best < threshold) {
       unsupported.push({ sentence, labels: labelsOrCfis, score: best, reason: 'overlap' })
       continue
     }
@@ -305,13 +357,12 @@ export function verifyCitations(
   }
 
   const verdict: CitationReport['verdict'] =
-    invalidLabels.length > 0 || unsupported.length > 0
-      ? 'unsupported'
-      : uncited.length > 0
-        ? 'partial'
-        : 'ok'
-  const sourceStatus: CitationSourceStatus =
-    invalidLabels.length === 0 ? 'resolved' : citations.length > 0 ? 'partial' : 'missing'
+    missingSources || unsupported.length > 0 ? 'unsupported' : uncited.length > 0 ? 'partial' : 'ok'
+  const sourceStatus: CitationSourceStatus = resolvedSources
+    ? missingSources
+      ? 'partial'
+      : 'resolved'
+    : 'missing'
   const support: CitationSupportStatus =
     unsupported.length > 0 ? 'unsupported' : uncited.length > 0 ? 'uncertain' : 'checked-consistent'
 

@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import shutil
@@ -18,6 +19,15 @@ if os.path.isdir(SITE):
 shutil.copytree(os.path.join(ROOT, "dist"), SITE)
 shutil.copyfile(os.path.join(OUT, "fixtures.js"), os.path.join(SITE, "fixtures.js"))
 shutil.copyfile(os.path.join(HERE, "mock.js"), os.path.join(SITE, "mock.js"))
+
+# 用真实样例资源验证 sandbox iframe 与宿主握手。
+sample = os.path.join(REPO, "extensions", "plugins", "hello-frame")
+with open(os.path.join(sample, "manifest.json"), encoding="utf-8") as manifest:
+    plugin = json.load(manifest)
+shutil.copytree(
+    os.path.join(sample, "dist"),
+    os.path.join(SITE, "glossa-plugin", plugin["id"], plugin["version"], "dist"),
+)
 
 index = os.path.join(SITE, "index.html")
 html = open(index, encoding="utf-8").read()

@@ -63,6 +63,8 @@ export const pluginCommandViews = (
   entries: readonly CommandContributionEntry[],
   context: CommandContext,
   nameOf: (pluginId: string) => string | undefined,
+  localize: (pluginId: string, key: string, fallback: string) => string = (_, __, fallback) =>
+    fallback,
 ): CommandView[] => {
   const seen = new Set<string>()
   const views: CommandView[] = []
@@ -82,10 +84,11 @@ export const pluginCommandViews = (
           (item): item is string => typeof item === 'string' && item.length <= 24,
         )
       : []
+    const hint = text(value.hint, 24)
     views.push({
       id: entry.id,
-      label: title,
-      hint: text(value.hint, 24),
+      label: localize(entry.pluginId, `commands.${entry.id}.title`, title),
+      hint: hint && localize(entry.pluginId, `commands.${entry.id}.hint`, hint),
       keywords: [action, ...keywords],
       source: nameOf(entry.pluginId) ?? entry.pluginId,
       onRun: () => COMMAND_ACTION_RUNNERS[action as CommandAction](context),

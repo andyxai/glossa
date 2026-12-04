@@ -2,6 +2,12 @@
     <queries>
         <package android:name="me.rerere.rikkahub" />
         <package android:name="com.skythinker.gptassistant" />
+        <package android:name="com.larus.nova" />
+        <package android:name="com.aliyun.tongyi" />
+        <package android:name="com.aliyun.tongyi.gp" />
+        <package android:name="com.tongyi.intl" />
+        <package android:name="com.openai.chatgpt" />
+        <package android:name="ai.x.grok" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>

@@ -89,6 +89,8 @@ pub use settings::{
     delete_setting, get_settings, set_reader_settings_scope, set_setting, ReaderSettingsOverride,
 };
 mod dictionaries;
+#[cfg(feature = "ai")]
+pub use dictionaries::install_downloaded_dictionary;
 pub use dictionaries::{
     clear_lookup_history, delete_dictionary, get_dictionary, insert_user_dictionary,
     list_dictionaries, list_lookup_history, record_lookup, remove_missing_builtins,

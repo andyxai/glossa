@@ -6,6 +6,7 @@ import {
   FRAME_AI_TIMEOUT_MS,
   FRAME_CHANNEL,
   FRAME_DEFAULT_TIMEOUT_MS,
+  FRAME_FEATURE_I18N,
   frameRequestTimeoutMs,
 } from '@glossa/plugin-api/protocol'
 import { createFrameClient } from '@glossa/plugin-api/client'
@@ -31,6 +32,7 @@ test('协议计时：慢能力单独放宽，其余走默认值', () => {
   assert.equal(
     frameRequestTimeoutMs('capability.call', { cap: 'retrieval.search' }),
     FRAME_DEFAULT_TIMEOUT_MS,
+    FRAME_FEATURE_I18N,
   )
   assert.equal(
     frameRequestTimeoutMs('capability.call', { cap: 'ai.generate' }),
@@ -249,4 +251,58 @@ test('事件按 topic 分发，夹具消息通过信封校验', async () => {
   assert.throws(() => assertFrameMessage({ channel: 'other', type: 'init' }), /glossa\.frame\/v1/)
   client.dispose()
   host.dispose()
+})
+
+test('locale updates replace the SDK snapshot without replacing the handshake or pending requests', async () => {
+  const host = createMockHost({ features: [FRAME_FEATURE_I18N] })
+  const changes: string[] = []
+  const client = createFrameClient({
+    ...mockClientOptions(host),
+    onLocaleChange: (value) => changes.push(value.locale),
+  })
+  try {
+    const initial = {
+      locale: 'en',
+      dir: 'ltr' as const,
+      formattingLocale: 'en-GB',
+      messages: { 'panel.count': { locale: 'en', message: '{count} books' } },
+    }
+    const init = host.sendInit({ locale: 'en', localization: initial })
+    await client.whenReady()
+    assert.equal(client.t('panel.count', { count: 1000 }), '1,000 books')
+
+    let finish!: (result: ToolResult<number>) => void
+    host.handle(
+      'test.pending',
+      () =>
+        new Promise<ToolResult<number>>((resolve) => {
+          finish = resolve
+        }),
+    )
+    const pending = client.request('test.pending')
+    await wait(0)
+
+    const arabic = {
+      ...initial,
+      locale: 'ar',
+      dir: 'rtl' as const,
+      formattingLocale: 'ar-EG-u-nu-arab',
+      messages: { 'panel.count': { locale: 'ar', message: '{count} كتاب' } },
+    }
+    host.deliver({ ...fixtureEvent('locale.changed', arabic), nonce: 'expired' })
+    host.emitEvent('locale.changed', { ...arabic, formattingLocale: 'invalid_tag' })
+    assert.equal(client.localization?.locale, 'en')
+
+    host.emitEvent('locale.changed', arabic)
+    assert.equal(client.init?.nonce, init.nonce)
+    assert.equal(client.localization?.dir, 'rtl')
+    assert.equal(client.t('panel.count', { count: 1000 }), '١٬٠٠٠ كتاب')
+    assert.equal(client.t('constructor'), undefined)
+    assert.deepEqual(changes, ['en', 'ar'])
+    finish({ ok: true, data: 17 })
+    assert.deepEqual(await pending, { ok: true, data: 17 })
+  } finally {
+    client.dispose()
+    host.dispose()
+  }
 })

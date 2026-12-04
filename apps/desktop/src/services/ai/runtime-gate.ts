@@ -1,3 +1,4 @@
+import { translate } from '../../lib/i18n/catalog.ts'
 /**
  * M0 运行时门控：在真实 WebView + SQLite 上验证 LangGraph 运行时。
  *
@@ -27,7 +28,7 @@ export interface GateCheck {
   id: string
   label: string
   ok: boolean
-  detail: string
+  detail: () => string
   ms: number
 }
 
@@ -52,7 +53,13 @@ const makeWriteTool = (): ToolExecutor => ({
   execute: async (args) => ({ ok: true, echoed: args.text ?? null }),
 })
 
-const check = (id: string, label: string, ok: boolean, detail: string, ms: number): GateCheck => ({
+const check = (
+  id: string,
+  label: string,
+  ok: boolean,
+  detail: () => string,
+  ms: number,
+): GateCheck => ({
   id,
   label,
   ok,
@@ -117,7 +124,7 @@ export async function runGateStageOne(store: CheckpointStore): Promise<GateStage
       'graph.load',
       'LangGraph agent 在 WebView 里完成加载与执行',
       events.length > 0,
-      `原生事件 ${events.length} 条`,
+      () => translate('原生事件 {count} 条', { count: events.length }),
       performance.now() - started,
     ),
   )
@@ -126,7 +133,7 @@ export async function runGateStageOne(store: CheckpointStore): Promise<GateStage
       'stream.native',
       '框架原生流可送达 token',
       events.some((event) => event.type === 'text.delta'),
-      '收到 text.delta',
+      () => translate('收到 text.delta'),
       performance.now() - started,
     ),
   )
@@ -135,7 +142,10 @@ export async function runGateStageOne(store: CheckpointStore): Promise<GateStage
       'tool.interrupt',
       '写工具停在 humanInTheLoop 中断',
       pending !== null,
-      pending ? `待确认：${pending.name}` : '未产生 interrupt',
+      () =>
+        pending
+          ? translate('待确认：{name}', { name: pending.name })
+          : translate('未产生 interrupt'),
       performance.now() - started,
     ),
   )
@@ -144,7 +154,7 @@ export async function runGateStageOne(store: CheckpointStore): Promise<GateStage
       'tool.not_run',
       '中断期间写工具没有执行',
       !events.some((event) => event.type === 'tool.finished' && event.name === 'remember'),
-      '没有 remember 执行事件',
+      () => translate('没有 remember 执行事件'),
       performance.now() - started,
     ),
   )
@@ -154,9 +164,10 @@ export async function runGateStageOne(store: CheckpointStore): Promise<GateStage
       'checkpoint.write',
       '检查点经 SQLite 落盘',
       checkpoint !== null,
-      checkpoint
-        ? `checkpoint=…${checkpoint.checkpointId.slice(-8)} bytes=${checkpoint.bytes}`
-        : '未读到检查点',
+      () =>
+        checkpoint
+          ? `checkpoint=…${checkpoint.checkpointId.slice(-8)} bytes=${checkpoint.bytes}`
+          : translate('未读到检查点'),
       performance.now() - started,
     ),
   )
@@ -216,7 +227,8 @@ export async function runGateStageTwo(
       'checkpoint.restore',
       '新实例从 SQLite 读回中断检查点',
       before !== null,
-      before ? `checkpoint=…${before.checkpointId.slice(-8)}` : '没有可恢复检查点',
+      () =>
+        before ? `checkpoint=…${before.checkpointId.slice(-8)}` : translate('没有可恢复检查点'),
       performance.now() - started,
     ),
   )
@@ -225,7 +237,7 @@ export async function runGateStageTwo(
       'resume.command',
       'Command({ resume }) 让中断继续',
       finished !== undefined,
-      finished ? `run.finished=${finished.reason}` : '没有结束事件',
+      () => (finished ? `run.finished=${finished.reason}` : translate('没有结束事件')),
       performance.now() - started,
     ),
   )
@@ -234,7 +246,10 @@ export async function runGateStageTwo(
       'write.executed',
       outcome === 'allowed-once' ? '允许后写工具执行' : '拒绝后写工具未执行',
       outcome === 'allowed-once' ? toolFinished?.ok === true : toolFinished?.ok === false,
-      toolFinished ? `tool.finished ok=${String(toolFinished.ok)}` : '无写工具执行事件',
+      () =>
+        toolFinished
+          ? `tool.finished ok=${String(toolFinished.ok)}`
+          : translate('无写工具执行事件'),
       performance.now() - started,
     ),
   )
@@ -243,7 +258,7 @@ export async function runGateStageTwo(
       'checkpoint.advance',
       '恢复后产生新的检查点',
       after !== null && after.checkpointId !== before?.checkpointId,
-      after ? `checkpoint=…${after.checkpointId.slice(-8)}` : '恢复后没有检查点',
+      () => (after ? `checkpoint=…${after.checkpointId.slice(-8)}` : translate('恢复后没有检查点')),
       performance.now() - started,
     ),
   )
@@ -252,7 +267,7 @@ export async function runGateStageTwo(
       'run.finished',
       '本次运行以 completed 结束',
       finished?.reason === 'completed',
-      `reason=${String(finished?.reason)}`,
+      () => `reason=${String(finished?.reason)}`,
       performance.now() - started,
     ),
   )
@@ -291,7 +306,11 @@ export async function runGateSelfTest(): Promise<GateCheck[]> {
       'self.loop',
       '读工具循环：model → tools → model',
       gateway.calls.length === 2 && finished?.reason === 'completed',
-      `model 调用 ${gateway.calls.length} 次，reason=${String(finished?.reason)}`,
+      () =>
+        translate('model 调用 {count} 次，reason={reason}', {
+          count: gateway.calls.length,
+          reason: String(finished?.reason),
+        }),
       performance.now() - started,
     ),
   )
@@ -301,7 +320,7 @@ export async function runGateSelfTest(): Promise<GateCheck[]> {
       '工具与文本事件齐全',
       events.some((event) => event.type === 'tool.started') &&
         events.some((event) => event.type === 'text.delta'),
-      `${events.length} 条事件`,
+      () => translate('{count} 条事件', { count: events.length }),
       performance.now() - started,
     ),
   )

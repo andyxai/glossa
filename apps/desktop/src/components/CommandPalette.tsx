@@ -16,7 +16,7 @@ const matches = (command: CommandView, query: string): boolean => {
 }
 
 export const CommandPalette = ({ commands, onClose }: Props) => {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -30,7 +30,7 @@ export const CommandPalette = ({ commands, onClose }: Props) => {
         label: t(command.label),
         hint: command.hint ? t(command.hint) : undefined,
       })),
-    [commands, t],
+    [commands, locale, t],
   )
 
   const filtered = useMemo(

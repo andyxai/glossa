@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useAndroidBack } from '../../hooks/use-android-back'
 import { useI18n } from '../../lib/i18n'
 import { dialogPanelWidth, FOCUSABLE_SELECTOR, wrapFocusIndex } from './dialog.ts'
 import { PanelHeader } from './PanelHeader'
@@ -15,6 +16,7 @@ export interface DialogShellProps {
   children: ReactNode
   /** 数字按 px 解释并夹在视口内；字符串原样透传；缺省 440px。 */
   width?: number | string
+  panelClassName?: string
 }
 
 /**
@@ -29,6 +31,7 @@ export const DialogShell = ({
   labelledBy,
   children,
   width,
+  panelClassName,
 }: DialogShellProps) => {
   const { t } = useI18n()
   const titleId = useId()
@@ -37,15 +40,21 @@ export const DialogShell = ({
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
+  const isTopLayer = () => {
+    const layers = document.querySelectorAll('.ui-dialog-layer')
+    return layers[layers.length - 1] === layerRef.current
+  }
+
+  useAndroidBack('dialog', () => {
+    if (!open || !isTopLayer()) return false
+    onCloseRef.current()
+    return true
+  })
+
   useEffect(() => {
     if (!open) return
     const restoreTarget =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
-
-    const isTopLayer = () => {
-      const layers = document.querySelectorAll('.ui-dialog-layer')
-      return layers[layers.length - 1] === layerRef.current
-    }
 
     const timer = window.setTimeout(() => {
       const panel = panelRef.current
@@ -66,7 +75,9 @@ export const DialogShell = ({
       if (event.key !== 'Tab' || !isTopLayer()) return
       const panel = panelRef.current
       if (!panel) return
-      const focusables = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+      const focusables = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (element) => element.getClientRects().length > 0,
+      )
       const target = wrapFocusIndex(
         focusables.length,
         focusables.indexOf(document.activeElement as HTMLElement),
@@ -102,7 +113,7 @@ export const DialogShell = ({
       />
       <div
         ref={panelRef}
-        className="ui-dialog-panel"
+        className={panelClassName ? `ui-dialog-panel ${panelClassName}` : 'ui-dialog-panel'}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}

@@ -1,3 +1,5 @@
+import { translate } from './i18n/catalog.ts'
+
 const KNOWN_ERRORS: Array<{ test: RegExp; text: string }> = [
   { test: /database is locked/i, text: '数据库正被其他操作占用，请稍后重试' },
   { test: /no such table|no such column/i, text: '本地数据尚未初始化，请重启应用' },
@@ -13,8 +15,8 @@ const KNOWN_ERRORS: Array<{ test: RegExp; text: string }> = [
 /** 把底层错误翻成用户能看懂的一句话，原始信息留在括号里便于排查。 */
 export const describeDataError = (cause: unknown): string => {
   const raw = cause instanceof Error ? cause.message : String(cause)
-  if (!raw) return '未知错误'
+  if (!raw) return translate('未知错误')
   const known = KNOWN_ERRORS.find((item) => item.test.test(raw))
   if (!known || raw.includes(known.text)) return raw
-  return `${known.text}（${raw}）`
+  return translate('{message}（{detail}）', { message: translate(known.text), detail: raw })
 }

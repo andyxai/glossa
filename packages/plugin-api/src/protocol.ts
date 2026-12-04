@@ -1,3 +1,5 @@
+import type { ResolvedPluginMessage } from './localization.ts'
+
 /** frame 消息协议 `glossa.frame/v1` 的公共类型与边界值；宿主与插件共用同一份。 */
 export const FRAME_PROTOCOL_VERSION = 1
 
@@ -11,6 +13,34 @@ export const FRAME_REQUEST_ID_MAX = 128
 
 /** 生成式能力自身耗时远超默认值，协议层单独放宽。 */
 export const FRAME_AI_TIMEOUT_MS = 180_000
+
+export const FRAME_FEATURE_I18N = 'i18n.v1'
+export const FRAME_LOCALE_CHANGED = 'locale.changed'
+
+export interface FrameLocalization {
+  locale: string
+  formattingLocale: string
+  dir: 'ltr' | 'rtl'
+  messages: Record<string, ResolvedPluginMessage>
+}
+
+export const isFrameLocalization = (value: unknown): value is FrameLocalization => {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.messages) ||
+    (value.dir !== 'ltr' && value.dir !== 'rtl')
+  ) {
+    return false
+  }
+  return [value.locale, value.formattingLocale].every((tag) => {
+    if (typeof tag !== 'string') return false
+    try {
+      return Intl.getCanonicalLocales(tag).length === 1
+    } catch {
+      return false
+    }
+  })
+}
 
 export const FRAME_FEATURE_CHUNK = 'chunk'
 export const FRAME_CHUNK_TYPE = 'frame.chunk'
@@ -109,6 +139,7 @@ export interface FrameInitMessage {
   pluginId: string
   locale: string
   dir: 'ltr' | 'rtl'
+  localization?: FrameLocalization
   theme: FrameTheme
   context: FrameContextView
   capabilities: string[]

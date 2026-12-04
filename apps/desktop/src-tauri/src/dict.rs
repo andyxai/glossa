@@ -32,6 +32,23 @@ pub const BUILTINS: [BuiltinSpec; 2] = [
     },
 ];
 
+#[cfg(target_os = "android")]
+pub fn prepare_android_builtins(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    use tauri::Manager;
+    use tauri_plugin_reader_platform::ReaderPlatform;
+
+    #[derive(serde::Deserialize)]
+    struct PreparedDictionaries {
+        path: PathBuf,
+    }
+
+    app.state::<ReaderPlatform<tauri::Wry>>()
+        .0
+        .run_mobile_plugin::<PreparedDictionaries>("prepareBundledDictionaries", ())
+        .map(|prepared| prepared.path)
+        .map_err(|error| error.to_string())
+}
+
 pub fn builtin_dir(resource_dir: &Path) -> Option<PathBuf> {
     let bundled = [
         resource_dir.join("resources").join("dicts"),
