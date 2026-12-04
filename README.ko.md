@@ -2,12 +2,12 @@
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>책에 질문하고, 답의 근거가 되는 구절로 바로 이동하세요.</strong></p>
-<p align="center">내 EPUB과 PDF를 오프라인으로 읽으세요. 어려운 구절은 그 자리에서 번역하고, AI 답변은 원문과 대조하고, 읽은 내용은 연습과 복습으로 익히세요.</p>
+<p align="center"><strong>내 책을 검색하고 답변의 출처를 보여 주는 AI.</strong></p>
+<p align="center">여러 책을 함께 살펴보고, 읽는 자리에서 번역하고, 챕터를 연습 문제로 만드세요. 온라인 모델, 로컬 Ollama, 지원 CLI를 작업에 맞춰 고를 수 있습니다.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Glossa 다운로드</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#앨리스는-왜-흰-토끼를-따라갔을까요">Glossa 사용 예시</a>
-  &nbsp; · &nbsp; <a href="#구성">구성</a>
+  &nbsp; · &nbsp; <a href="#ai-설정">AI 설정</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <strong lang="ko">한국어</strong> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -19,9 +19,26 @@
 
 책과 답변이 한 화면에 나옵니다. 데스크톱 앱에서 인용을 누르면 흰 토끼의 회중시계가 나오는 1장의 구절로 이동합니다. 화면에는 예시 답변이 표시됩니다.
 
-- **어려운 문장도 그 자리에서 읽기.** 단어나 구절을 선택해 사전을 찾거나 번역하고, 같은 페이지에서 계속 읽으세요.
-- **답변을 원문에서 확인하기.** 구절이나 장에 관해 질문하고, 인용을 열어 저자가 실제로 쓴 내용을 확인하세요.
-- **한 장을 읽고 기억을 점검하기.** 데스크톱에서 장별 노트를 만들고 연습 문제를 풀고, 간격을 두고 다시 복습하세요.
+### 책과 함께 쓰는 Glossa의 AI
+
+- **답변의 근거를 찾아보세요.** “저자는 어디에서 이 생각을 설명하나요?”라고 물으면 관련 구절을 찾습니다. 인용이 없거나 근거가 약한 내용을 표시할 수 있으며, 출처를 누르면 해당 원문을 열 수 있습니다.
+- **여러 책과 내 노트를 비교하세요.** 데스크톱 서재에서 어시스턴트를 열고 “두 책이 같은 개념을 어떻게 정의하나요?”라고 물어보세요. 색인된 본문, 하이라이트, 메모, 지식 페이지를 검색할 수 있습니다. 읽는 중에는 선택한 구절이나 장으로 범위를 좁힐 수 있습니다.
+- **읽던 페이지에서 번역하세요.** 구절을 선택해 번역하거나 읽기 도구 모음에서 장 전체를 번역합니다. **언어 및 번역**에서 대상 언어와 용어집을 정하고, 저장한 번역은 기기에서 다시 엽니다.
+- **한 장을 복습 자료로 만드세요.** 데스크톱에서 출처가 있는 장별 노트와 개념 지도를 정리하고, 책을 바탕으로 문제를 만드세요. 자기 말로 설명한 뒤 피드백을 받고 FSRS로 다음 복습을 예약할 수 있습니다.
+
+## AI 설정
+
+**설정 → AI 및 모델**을 엽니다. 어시스턴트 입력창 옆의 **AI 및 모델**에서도 열 수 있습니다.
+
+1. **온라인 LLM API · 데스크톱 및 Android.** 제공업체 추가에서 Anthropic이나 Gemini 프리셋을 고르거나 OpenAI 호환 서비스의 API 유형과 Base URL을 입력합니다. 모델 ID와 API 키를 입력해 추가한 뒤, 어시스턴트의 기본 제공업체로 선택하고 AI 설정을 저장합니다.
+2. **로컬 모델 · 데스크톱.** **로컬 모델(Ollama)**에서 모델을 선택해 다운로드하고 활성화합니다. 이미 설치했다면 연결한 뒤 기본값으로 설정합니다. 호환 서버는 모델 ID와 `http://127.0.0.1:11434/v1` 같은 기기 내부 주소를 입력하고, 인증이 필요 없는 경우에만 키 없음 옵션을 선택합니다. 온라인 AI 호출을 끄면 Glossa는 로컬 모델만 사용합니다.
+3. **CLI · 데스크톱.** 터미널에서 Codex, Claude Code, Qwen Code 또는 Qoder를 설치하고 로그인합니다. CLI 설정에서 다시 검색하거나 실행 파일을 직접 선택합니다. 책에서 구절을 선택하고 어시스턴트에서 이번에 사용할 CLI를 고른 뒤 전송 미리보기를 확인합니다. Glossa는 질문과 전송을 승인한 구절을 전달하고, CLI는 자신의 계정과 온라인 서비스로 추론합니다.
+
+[![작업별 기본 AI 소스와 감지된 Codex CLI가 표시되는 데스크톱 설정](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+
+**책에서 사용해 보세요.** 어시스턴트로 질문하고, 텍스트를 선택해 번역하거나 요점을 정리하고, 읽기 도구 모음에서 장을 번역할 수 있습니다. 데스크톱에서 책 전체나 서재를 검색하려면 기본 AI 서비스를 사용하세요. 특정 온라인 모델이나 CLI로 선택한 구절을 다루려면 이번 요청의 소스를 바꾸세요. 기본 제공업체로 서재에 질문하고 Ollama로 번역하고 Codex로 요점을 정리하도록 작업별 기본값을 지정할 수 있습니다.
+
+## 다른 언어의 읽기 화면
 
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Glossa Chrome 확장 프로그램에서 발음 표기와 세로쓰기로 읽는 일본어 EPUB"></a>

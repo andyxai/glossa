@@ -2,12 +2,12 @@
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>向书提问，一键回到原文。</strong></p>
-<p align="center">离线读自己的 EPUB 和 PDF。难句当场翻译，回答回书里核对，读完还能练习和复习。</p>
+<p align="center"><strong>让 AI 查你的书库，带你回到原文。</strong></p>
+<p align="center">跨书对照、读到哪里翻译到哪里、读完一章还能出题。在线 LLM、本机 Ollama 和 CLI 都可以按任务选用。</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ 下载 Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#爱丽丝为什么跟着白兔跑">看看 Glossa 怎么用</a>
-  &nbsp; · &nbsp; <a href="#功能架构">架构</a>
+  &nbsp; · &nbsp; <a href="#配置-ai">配置 AI</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <strong lang="zh-CN">简体中文</strong> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -19,9 +19,26 @@
 
 答案和原文同屏。点桌面端助手里的引用，就能回到第一章写到白兔怀表的那段。图中是示例回答。
 
-- **难句就在原地读懂。** 划选生词或一段话，查词或翻译，留在当前页接着读。
-- **有答案，也能查出处。** 针对段落或章节提问，点开引用，看看作者在原文里是怎么写的。
-- **读完一章，试试还能记得多少。** 在桌面端把章节整理成笔记，做一道练习，再用间隔复习安排下一次回顾。
+### Glossa 的 AI 能力
+
+- **答案有出处，点一下就能核对。** 问「作者在哪里解释了这个观点？」助手会找相关片段，能提示缺少引用或证据不够扎实的陈述。点出处可重开对应原文。
+- **把几本书和自己的笔记放在一起对照。** 在桌面端从书库打开助手，问「这两本书对同一概念的定义有什么差异？」助手能检索已索引的原文、高亮、笔记和知识页。只想聊眼前的内容时，从阅读器用选段或本章限定范围。
+- **读到难的地方，当场翻译。** 划选段落直接翻译，也可用阅读工具栏翻译整章。在 **语言与翻译** 中选目标语言、设术语表，生成的译文可以在本机再次打开。
+- **把一章变成自己的学习材料。** 桌面端可整理带出处的章节笔记和概念图、从书中出题，用自己的话解释后看反馈，再用 FSRS 安排间隔复习。
+
+## 配置 AI
+
+打开 **设置 → AI 与模型**，也可以点助手输入框旁的 **AI 与模型**。选一个符合自己阅读习惯的方式开始。
+
+1. **在线 LLM API · 桌面和 Android。** 在 **服务商 → 新增服务商** 里选 Anthropic 或 Gemini 等预设，接入 OpenAI 兼容服务时，填写接口类型和 Base URL。填模型 ID、API Key 并添加。再到 **助手 → 默认服务商** 选择刚加的服务，点 **保存 AI 设置**。
+2. **本地模型 · 桌面。** 在 **本地模型（Ollama）** 选模型，点 **下载并启用**。已装好模型可直接点 **连接并设为默认**。自带兼容服务时，可添加模型 ID 和本机地址，例如 `http://127.0.0.1:11434/v1`。服务无需鉴权时才勾选免 Key。开启 **禁用在线 AI 调用** 可让 Glossa 只使用本地模型。
+3. **CLI · 桌面。** 先在终端安装并登录 Codex、Claude Code、Qwen Code 或 Qoder。到 **本机 CLI** 点 **重新检测 CLI**，找不到时点 **选择可执行文件**。在书里划出一段，打开助手，在 **本轮使用** 里选 CLI，核对发送预览。Glossa 把问题和你同意发送的选段交给 CLI，CLI 沿用自己的登录和在线推理服务。
+
+[![桌面端 AI 与模型设置，显示按任务配置的默认来源和检测到的 Codex CLI](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+
+**配好后怎么用。** 打开书，点 **问助手** 提问，划选文字去翻译或总结知识点，也可以在阅读工具栏翻译整章。桌面端做全书或全库检索问答时，让助手沿用 **默认 AI 服务**。想换成某个在线模型或 CLI 处理眼前这段，就划选原文，在 **本轮使用** 切换。比如让默认服务商负责书库问答、Ollama 负责选段翻译、Codex 负责知识点总结，可在 **任务默认来源** 里一次设好。
+
+## 其他语言的阅读体验
 
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Glossa Chrome 扩展的日文 EPUB 竖排阅读界面，保留注音"></a>

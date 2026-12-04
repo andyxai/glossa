@@ -2,12 +2,12 @@
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>Pregúntale al libro y ve directo al pasaje.</strong></p>
-<p align="center">Lee tus EPUB y PDF sin conexión. Traduce sobre la marcha, contrasta las respuestas de la IA con el libro y repasa lo que aprendiste.</p>
+<p align="center"><strong>Una IA que busca en tus libros y te muestra sus fuentes.</strong></p>
+<p align="center">Pregunta en toda tu biblioteca, traduce en el lector y convierte capítulos en ejercicios. Usa un modelo en línea, Ollama local o una CLI compatible.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Descargar Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#por-qué-sigue-alicia-al-conejo-blanco">Glossa en acción</a>
-  &nbsp; · &nbsp; <a href="#arquitectura">Arquitectura</a>
+  &nbsp; · &nbsp; <a href="#configurar-la-ia">Configurar la IA</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <strong lang="es">Español</strong> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -19,9 +19,26 @@
 
 La respuesta aparece junto al libro. En la app de escritorio, abre la cita para ir al pasaje del reloj de bolsillo del Conejo Blanco en el primer capítulo. La captura muestra una respuesta de ejemplo.
 
-- **Entiende una frase difícil sin salir de la página.** Selecciona una palabra o un pasaje para consultarlo en el diccionario o traducirlo, y sigue leyendo en la misma página.
-- **Comprueba la respuesta en el libro.** Pregunta sobre un pasaje o capítulo y abre la cita para leer lo que escribió el autor.
-- **Descubre cuánto recuerdas del capítulo.** En la app de escritorio, guarda notas, responde una pregunta de práctica y programa la próxima sesión con repetición espaciada.
+### Qué hace Glossa con tus libros
+
+- **Encuentra el pasaje que respalda la respuesta.** Pregunta «¿Dónde explica el autor esta idea?». Glossa busca fragmentos relevantes y puede avisarte cuando faltan citas o el respaldo es débil. Abre la fuente para volver al texto.
+- **Compara libros con tus notas a mano.** En el escritorio, abre el asistente desde la biblioteca y pregunta «¿Cómo definen estos dos libros el mismo concepto?». Puede buscar en pasajes indexados, subrayados, notas y páginas de conocimiento. En el lector, delimita la consulta a un pasaje o un capítulo.
+- **Traduce en la página que estás leyendo.** Selecciona un fragmento o traduce un capítulo desde la barra del lector. Elige el idioma de destino y el glosario en **Idioma y traducción**. Las traducciones guardadas se pueden volver a abrir en el dispositivo.
+- **Convierte un capítulo en una sesión de estudio.** En el escritorio, organiza notas enlazadas a fuentes y mapas conceptuales, genera preguntas, recibe comentarios sobre tu propia explicación y planifica repasos espaciados con FSRS.
+
+## Configurar la IA
+
+Abre **Configuración → IA y modelos**, también accesible desde el botón junto al cuadro del asistente. Elige una opción para empezar.
+
+1. **API de LLM en línea · escritorio y Android.** Añade un proveedor y elige un preajuste como Anthropic o Gemini, o indica el tipo de API y la Base URL de un servicio compatible con OpenAI. Introduce el ID del modelo y la clave API. Selecciona el proveedor añadido como predeterminado del asistente y guarda los ajustes de IA.
+2. **Modelo local · escritorio.** En **Modelo local (Ollama)**, elige un modelo y descárgalo y actívalo, o conecta el modelo instalado y ponlo como predeterminado. Para un servidor compatible en el dispositivo, indica el ID del modelo y una dirección local como `http://127.0.0.1:11434/v1`. Selecciona la opción sin clave solo si el servidor no requiere autenticación. Desactiva las llamadas de IA en línea para limitar Glossa a modelos locales.
+3. **CLI · escritorio.** Instala e inicia sesión en Codex, Claude Code, Qwen Code o Qoder desde la terminal. Vuelve a detectar las herramientas CLI en la configuración o elige el ejecutable. Selecciona un pasaje, elige la CLI como fuente del turno y revisa la vista previa. Glossa le entrega la pregunta y el pasaje cuyo envío aprobaste. La CLI usa su propia cuenta y servicio en línea para la inferencia.
+
+[![Ajustes de IA en escritorio con fuentes predeterminadas por tarea y una CLI de Codex detectada](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+
+**Pruébalo en un libro.** Pregunta al asistente, selecciona texto para traducir o extraer ideas clave, o traduce un capítulo desde la barra de lectura. En el escritorio, conserva el servicio de IA predeterminado para buscar en todo un libro o en la biblioteca. Para trabajar un pasaje con una CLI o un proveedor en línea concreto, selecciónalo y cambia la fuente del turno. Puedes guardar distintos valores por tarea, como el servicio predeterminado para la biblioteca, Ollama para traducir y Codex para los puntos clave.
+
+## Leer en otros idiomas
 
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="EPUB japonés en escritura vertical con guías de pronunciación en la extensión de Glossa para Chrome"></a>

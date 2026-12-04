@@ -2,12 +2,12 @@
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>Pergunte ao livro e vá direto ao trecho original.</strong></p>
-<p align="center">Leia seus EPUBs e PDFs off-line. Traduza sem sair da página, confira as respostas da IA no livro e revise o que aprendeu.</p>
+<p align="center"><strong>Uma IA que pesquisa nos seus livros e mostra as fontes.</strong></p>
+<p align="center">Faça perguntas sobre a biblioteca, traduza no leitor e transforme capítulos em exercícios. Use um modelo on-line, o Ollama local ou uma CLI compatível.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Baixar Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#por-que-alice-segue-o-coelho-branco">Glossa em ação</a>
-  &nbsp; · &nbsp; <a href="#arquitetura">Arquitetura</a>
+  &nbsp; · &nbsp; <a href="#configurar-a-ia">Configurar a IA</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <strong lang="pt-BR">Português do Brasil</strong>
@@ -19,9 +19,26 @@
 
 A resposta aparece ao lado do livro. No computador, abra a referência para ir ao trecho do relógio de bolso do Coelho Branco no primeiro capítulo. A captura mostra uma resposta de exemplo.
 
-- **Entenda uma frase difícil sem sair da página.** Selecione uma palavra ou um trecho para consultar o dicionário ou traduzir, e continue lendo na mesma página.
-- **Confira a resposta no livro.** Faça perguntas sobre um trecho ou capítulo e abra a referência para ler o que o autor escreveu.
-- **Veja quanto você lembra do capítulo.** No computador, faça anotações, responda a uma pergunta de prática e marque a próxima revisão usando repetição espaçada.
+### O que o Glossa faz com seus livros
+
+- **Encontre o trecho que sustenta a resposta.** Pergunte «Onde o autor explica essa ideia?». O Glossa busca trechos relevantes e pode sinalizar quando faltam referências ou quando o apoio é fraco. Abra a fonte para voltar ao texto original.
+- **Compare livros com suas anotações em mãos.** No computador, abra o assistente na biblioteca e pergunte «Como esses dois livros definem o mesmo conceito?». Ele pode pesquisar trechos indexados, destaques, anotações e páginas de conhecimento. No leitor, delimite a pergunta a um trecho ou capítulo.
+- **Traduza enquanto lê.** Selecione um trecho ou traduza um capítulo pela barra do leitor. Defina o idioma de destino e o glossário em **Idioma e tradução**. As traduções salvas podem ser reabertas no aparelho.
+- **Transforme um capítulo em uma sessão de estudo.** No computador, organize notas com fontes e mapas conceituais, gere questões, receba comentários sobre uma explicação sua e agende revisões espaçadas com FSRS.
+
+## Configurar a IA
+
+Abra **Configurações → IA e modelos**, também pelo botão ao lado do campo do assistente. Escolha como começar.
+
+1. **API de LLM on-line · computador e Android.** Adicione um provedor. Escolha uma predefinição como Anthropic ou Gemini, ou informe o tipo de API e a Base URL de um serviço compatível com OpenAI. Preencha o ID do modelo e a chave de API. Selecione o provedor adicionado como padrão do assistente e salve as configurações de IA.
+2. **Modelo local · computador.** Em **Modelo local (Ollama)**, escolha um modelo e baixe e ative, ou conecte o modelo já instalado e defina-o como padrão. Para um servidor compatível no aparelho, informe o ID do modelo e um endereço local como `http://127.0.0.1:11434/v1`. Use a opção sem chave só quando o servidor não exigir autenticação. Desative as chamadas de IA on-line para restringir o Glossa a modelos locais.
+3. **CLI · computador.** Instale e faça login no Codex, Claude Code, Qwen Code ou Qoder no terminal. Detecte as ferramentas CLI novamente nas configurações ou selecione o executável. Selecione um trecho, escolha a CLI como fonte dessa solicitação e confira a prévia de envio. O Glossa entrega a pergunta e o trecho que você aprovou. A CLI usa a própria conta e o serviço on-line para a inferência.
+
+[![Configurações de IA no computador com fontes padrão por tarefa e a CLI do Codex detectada](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+
+**Experimente em um livro.** Faça uma pergunta ao assistente, selecione texto para traduzir ou extrair pontos principais, ou traduza um capítulo pela barra de leitura. No computador, use o serviço de IA padrão para buscar no livro inteiro ou na biblioteca. Para usar uma CLI ou um provedor on-line específico com um trecho, selecione o texto e troque a fonte daquela solicitação. Defina padrões por tarefa, por exemplo, o serviço padrão para perguntas à biblioteca, Ollama para traduzir e Codex para resumir pontos principais.
+
+## Leitura em outros idiomas
 
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="EPUB japonês com escrita vertical e guias de pronúncia no Glossa para Chrome"></a>

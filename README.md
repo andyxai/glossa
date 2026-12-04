@@ -2,12 +2,12 @@
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>Ask your book a question. Go straight to the passage.</strong></p>
-<p align="center">Read your EPUBs and PDFs offline. Translate in place, check AI answers against the book, and review what you learned.</p>
+<p align="center"><strong>AI that searches your books and shows its sources.</strong></p>
+<p align="center">Ask across your library, translate in the reader, and turn chapters into practice. Use an online model, local Ollama, or a supported CLI.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Download Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#why-does-alice-follow-the-white-rabbit">See Glossa in action</a>
-  &nbsp; · &nbsp; <a href="#architecture">Architecture</a>
+  &nbsp; · &nbsp; <a href="#set-up-ai">Set up AI</a>
 </p>
 <p align="center" dir="ltr">
   <strong lang="en">English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -19,9 +19,26 @@
 
 Glossa shows the answer beside the book. Click the source in the desktop app to open the passage in Chapter 1. The screenshot shows a sample answer.
 
-- **Get past a difficult sentence.** Select a word or passage for a lookup or translation, then keep reading on the same page.
-- **Check the answer in the book.** Ask about a passage or chapter. Open a cited excerpt to see what the author actually wrote.
-- **See what you can recall.** On desktop, save chapter notes, try a practice question, and schedule another review with spaced repetition.
+### What Glossa can do with your books
+
+- **Find the evidence behind an answer.** Ask “Where does the author explain this?” Glossa retrieves relevant passages and can flag missing or weak citations. Click a source to reopen the relevant part of the book.
+- **Compare books with your notes in view.** On desktop, try “How do these two books define the same idea?” Open the assistant from your library to search indexed passages, highlights, notes, and knowledge pages. In the reader, use a passage or chapter to narrow the context.
+- **Translate where you read.** Select a passage or translate a chapter from the reader. Set a target language and glossary under **Language & translation**. Saved translations can be reopened on the device.
+- **Turn a chapter into a study session.** On desktop, compile linked chapter notes and concept maps, generate questions, get feedback on an explanation in your own words, and schedule spaced review with FSRS.
+
+## Set up AI
+
+Open **Settings → AI & models**, or click **AI & models** beside the assistant’s message box. Pick a setup that fits how you read.
+
+1. **Online LLM API · desktop and Android.** Under **Providers → Add provider**, choose an Anthropic or Gemini preset, or enter the API type and Base URL for an OpenAI-compatible service. Fill in the model ID and API key. Add the provider, then select it under **Assistant → Default provider** and choose **Save AI settings**.
+2. **Local model · desktop.** Under **Local model (Ollama)**, pick a model and choose **Download and enable** or **Connect and set as default** if it is installed. For a compatible server on the same device, add its model ID and loopback Base URL such as `http://127.0.0.1:11434/v1`. Enable the no-key option only if the server requires no authentication. Use **Disable online AI calls** to limit Glossa to local models.
+3. **CLI · desktop.** Install and sign in to Codex, Claude Code, Qwen Code, or Qoder in a terminal. Under **Installed CLI tools**, click **Detect CLI tools again**, or use **Choose executable**. Select text in a book, open the assistant, select your CLI under **Source for this turn**, and review the send preview. Glossa hands the question and the selected excerpt you approve to the CLI. The CLI uses its configured account and online service for inference.
+
+[![Desktop AI settings showing separate task defaults and a detected Codex CLI](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+
+**Try it in a book.** Open **Ask assistant** to ask a question, select text for translation or key points, or use the translation button for a chapter. On desktop, leave assistant Q&A on **Use the default AI service** for whole-book or library retrieval. For a focused question, select a passage and choose a CLI or online provider for that turn. For example, use the default provider for library Q&A, Ollama for passage translation, and Codex for key points. The desktop app lets you save those preferences under **Default sources by task**.
+
+## Reading in other languages
 
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Japanese EPUB with vertical text and ruby annotations in Glossa for Chrome"></a>
