@@ -1,6 +1,16 @@
 /*
 !/.gitignore
 !/README.md
+!/README.zh-CN.md
+!/README.zh-TW.md
+!/README.ja.md
+!/README.ko.md
+!/README.ar.md
+!/README.es.md
+!/README.pt-BR.md
+!/assets/
+/assets/*
+!/assets/glossa.png
 !/releases/
 /releases/*
 !/releases/*/
