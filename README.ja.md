@@ -1,18 +1,36 @@
 <p align="center">
-  <img src="assets/glossa.png" width="92" height="92" alt="">
+  <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>読書と学習のためのローカルファーストな EPUB・PDF リーダー</strong></p>
+<p align="center"><strong>本に問いかけ、答えの根拠を原文で読む。</strong></p>
+<p align="center">手元の EPUB や PDF をオフラインで読めます。難しい箇所はその場で翻訳し、AI の回答は原文で確認。読んだ内容は練習と復習に活かせます。</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Glossa をダウンロード</strong></kbd></a>
-  &nbsp; · &nbsp; <a href="#プラットフォーム別の機能">機能</a>
+  &nbsp; · &nbsp; <a href="#アリスはなぜ白ウサギを追いかけたのか">Glossa の使い方</a>
   &nbsp; · &nbsp; <a href="#構成">構成</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <strong lang="ja">日本語</strong> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
-Glossa では、手元の電子書籍を取り込んでオフラインで読み、ハイライトやメモを保存できます。難しい箇所は選択して辞書で調べたり翻訳したりできます。本について質問し、回答の引用から原文に戻って確かめることもできます。デスクトップ版では、章を学習ノートや練習問題にまとめ、FSRS で間隔を空けて復習できます。
+## アリスはなぜ白ウサギを追いかけたのか？
+
+[![デスクトップ版の『不思議の国のアリス』の冒頭と、原文に戻れるサンプル回答](assets/demo-reader.webp)](assets/demo-reader.webp)
+
+本と回答が同じ画面に並びます。デスクトップ版で引用を開くと、第1章の白ウサギと懐中時計のくだりに戻れます。画面はサンプル回答です。
+
+- **難しい一文もその場で読み解く。** 単語や一節を選択して辞書で調べたり翻訳したりし、そのページで読み続けられます。
+- **回答の根拠を原文で確かめる。** 段落や章について質問し、引用を開いて著者の言葉を確かめられます。
+- **読み終えた章を思い出す。** デスクトップ版では、章をノートにまとめ、練習問題を解き、間隔を空けて復習できます。
+
+<p align="center" dir="ltr">
+  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Glossa の Chrome 拡張機能で表示した、ルビ付き縦書きの日本語 EPUB"></a>
+  <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="英語、日本語、スペイン語の EPUB が並ぶ Glossa の Chrome 拡張機能の本棚"></a>
+</p>
+
+Chrome 拡張機能で表示した、ルビ付きの縦書き日本語と、3言語のサンプルを並べた本棚。
+
+**サンプル書籍** · [不思議の国のアリス](https://www.gutenberg.org/ebooks/11) · [銀河鉄道の夜](https://www.aozora.gr.jp/cards/000081/card456.html) · [ドン・キホーテ](https://www.gutenberg.org/ebooks/2000) · [ジョン・テニエルによる白ウサギの挿絵](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
 ## ダウンロードとインストール
 
@@ -46,8 +64,6 @@ Glossa では、手元の電子書籍を取り込んでオフラインで読み�
 | [KOReader](https://koreader.rocks/doc/topics/README.md.html) | 電子ペーパー端末での多形式読書と、固定レイアウトやリフローの調整。 |
 | [Readest](https://readest.com/docs) | 複数端末での読書、2 冊の見比べ、読み上げ、翻訳、辞書、同期。 |
 | **Glossa** | 読書中に引用から根拠を確認し、デスクトップで章をノート、練習問題、復習資料にまとめる。 |
-
-教科書の定義に線を引き、前の章の概念とどう関係しているかを質問して、引用箇所を確認できます。あとで同じ内容を復習するときも、元の章に戻れます。
 
 ## 構成
 

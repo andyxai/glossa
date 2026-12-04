@@ -1,18 +1,36 @@
 <p align="center">
-  <img src="assets/glossa.png" width="92" height="92" alt="">
+  <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>Un lector EPUB y PDF para leer y estudiar con tus archivos en el dispositivo</strong></p>
+<p align="center"><strong>Pregúntale al libro y ve directo al pasaje.</strong></p>
+<p align="center">Lee tus EPUB y PDF sin conexión. Traduce sobre la marcha, contrasta las respuestas de la IA con el libro y repasa lo que aprendiste.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Descargar Glossa</strong></kbd></a>
-  &nbsp; · &nbsp; <a href="#funciones-por-plataforma">Funciones</a>
+  &nbsp; · &nbsp; <a href="#por-qué-sigue-alicia-al-conejo-blanco">Glossa en acción</a>
   &nbsp; · &nbsp; <a href="#arquitectura">Arquitectura</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <strong lang="es">Español</strong> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
-Importa tus libros, lee sin conexión y guarda subrayados y notas. Puedes seleccionar un pasaje para consultarlo en el diccionario o traducirlo, preguntar sobre el libro y abrir las citas de una respuesta para comprobar el texto original. En el escritorio puedes organizar capítulos en notas y ejercicios y repasarlos con repetición espaciada mediante FSRS.
+## ¿Por qué sigue Alicia al Conejo Blanco?
+
+[![Glossa de escritorio con el inicio de Alicia en el país de las maravillas y una respuesta de ejemplo con enlace al original](assets/demo-reader.webp)](assets/demo-reader.webp)
+
+La respuesta aparece junto al libro. En la app de escritorio, abre la cita para ir al pasaje del reloj de bolsillo del Conejo Blanco en el primer capítulo. La captura muestra una respuesta de ejemplo.
+
+- **Entiende una frase difícil sin salir de la página.** Selecciona una palabra o un pasaje para consultarlo en el diccionario o traducirlo, y sigue leyendo en la misma página.
+- **Comprueba la respuesta en el libro.** Pregunta sobre un pasaje o capítulo y abre la cita para leer lo que escribió el autor.
+- **Descubre cuánto recuerdas del capítulo.** En la app de escritorio, guarda notas, responde una pregunta de práctica y programa la próxima sesión con repetición espaciada.
+
+<p align="center" dir="ltr">
+  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="EPUB japonés en escritura vertical con guías de pronunciación en la extensión de Glossa para Chrome"></a>
+  <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="Biblioteca de Glossa para Chrome con tres EPUB en inglés, japonés y español"></a>
+</p>
+
+Escritura vertical japonesa con guías de pronunciación y una biblioteca de muestra con tres idiomas en Glossa para Chrome.
+
+**Libros de muestra** · [Alicia en el país de las maravillas](https://www.gutenberg.org/ebooks/11) · [Tren nocturno de la Vía Láctea](https://www.aozora.gr.jp/cards/000081/card456.html) · [Don Quijote](https://www.gutenberg.org/ebooks/2000) · [Ilustración del Conejo Blanco de John Tenniel](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
 ## Descarga e instalación
 
@@ -46,8 +64,6 @@ La interfaz está disponible en ocho idiomas. Por defecto sigue el idioma del di
 | [KOReader](https://koreader.rocks/doc/topics/README.md.html) | Lectura multiformato en dispositivos de tinta electrónica y ajustes de página fija y texto adaptable. |
 | [Readest](https://readest.com/docs) | Lectura multiplataforma, lectura en paralelo, voz, traducción, diccionarios y sincronización. |
 | **Glossa** | Verificar fuentes durante la lectura y convertir los capítulos en notas, ejercicios y repasos en el escritorio. |
-
-Por ejemplo, al leer un manual puedes subrayar una definición, preguntar cómo se relaciona con un concepto de un capítulo anterior y abrir las citas para comprobarlo. Más adelante puedes repasar ese mismo contenido en el escritorio.
 
 ## Arquitectura
 

@@ -11,6 +11,9 @@
 !/assets/
 /assets/*
 !/assets/glossa.png
+!/assets/demo-reader.webp
+!/assets/demo-japanese.webp
+!/assets/demo-library.webp
 !/releases/
 /releases/*
 !/releases/*/

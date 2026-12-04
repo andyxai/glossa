@@ -1,18 +1,36 @@
 <p align="center">
-  <img src="assets/glossa.png" width="92" height="92" alt="">
+  <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>A local-first EPUB and PDF reader for reading and study</strong></p>
+<p align="center"><strong>Ask your book a question. Go straight to the passage.</strong></p>
+<p align="center">Read your EPUBs and PDFs offline. Translate in place, check AI answers against the book, and review what you learned.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Download Glossa</strong></kbd></a>
-  &nbsp; · &nbsp; <a href="#features-by-platform">Features</a>
+  &nbsp; · &nbsp; <a href="#why-does-alice-follow-the-white-rabbit">See Glossa in action</a>
   &nbsp; · &nbsp; <a href="#architecture">Architecture</a>
 </p>
 <p align="center" dir="ltr">
   <strong lang="en">English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
-Import your own books, read offline, and save highlights and notes. Look up or translate a passage as you read. Ask questions about the book and follow citations back to the original. On desktop, turn chapters into study notes, practice questions, and spaced reviews.
+## Why does Alice follow the White Rabbit?
+
+[![Glossa desktop showing the opening of Alice’s Adventures in Wonderland and a sample answer with a clickable source](assets/demo-reader.webp)](assets/demo-reader.webp)
+
+Glossa shows the answer beside the book. Click the source in the desktop app to open the passage in Chapter 1. The screenshot shows a sample answer.
+
+- **Get past a difficult sentence.** Select a word or passage for a lookup or translation, then keep reading on the same page.
+- **Check the answer in the book.** Ask about a passage or chapter. Open a cited excerpt to see what the author actually wrote.
+- **See what you can recall.** On desktop, save chapter notes, try a practice question, and schedule another review with spaced repetition.
+
+<p align="center" dir="ltr">
+  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Japanese EPUB with vertical text and ruby annotations in Glossa for Chrome"></a>
+  <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="Glossa for Chrome library showing three EPUBs in English, Japanese, and Spanish"></a>
+</p>
+
+Vertical Japanese text with pronunciation guides, alongside a multilingual library in Glossa for Chrome.
+
+**Sample books** · [Alice’s Adventures in Wonderland](https://www.gutenberg.org/ebooks/11) · [Night on the Galactic Railroad](https://www.aozora.gr.jp/cards/000081/card456.html) · [Don Quijote](https://www.gutenberg.org/ebooks/2000) · [White Rabbit illustration by John Tenniel](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
 ## Download and install
 
@@ -48,8 +66,6 @@ Books, notes, and reading progress are stored locally. Chrome stores its own lib
 | [KOReader](https://koreader.rocks/doc/topics/README.md.html) | Multi-format document reading on E Ink devices, including layout controls for fixed-page and reflowable formats. |
 | [Readest](https://readest.com/docs) | Cross-platform reading with parallel reading, text-to-speech, translation and lookup, and library and reading-progress sync. |
 | **Glossa** | A workflow from reading and annotating a passage to checking a cited answer, organizing chapter knowledge, and practicing recall on desktop. |
-
-For example, when reading a textbook, you can highlight a definition, ask how it relates to an earlier chapter, open the cited passages, and return to the same material later in a desktop review session.
 
 ## Architecture
 

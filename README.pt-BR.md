@@ -1,18 +1,36 @@
 <p align="center">
-  <img src="assets/glossa.png" width="92" height="92" alt="">
+  <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>Um leitor EPUB e PDF para ler e estudar com seus arquivos no dispositivo</strong></p>
+<p align="center"><strong>Pergunte ao livro e vá direto ao trecho original.</strong></p>
+<p align="center">Leia seus EPUBs e PDFs off-line. Traduza sem sair da página, confira as respostas da IA no livro e revise o que aprendeu.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Baixar Glossa</strong></kbd></a>
-  &nbsp; · &nbsp; <a href="#recursos-por-plataforma">Recursos</a>
+  &nbsp; · &nbsp; <a href="#por-que-alice-segue-o-coelho-branco">Glossa em ação</a>
   &nbsp; · &nbsp; <a href="#arquitetura">Arquitetura</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <strong lang="pt-BR">Português do Brasil</strong>
 </p>
 
-Importe seus livros, leia off-line e guarde destaques e notas. Você pode selecionar um trecho para consultar o dicionário ou traduzir, fazer perguntas sobre o livro e abrir as citações da resposta para conferir o texto original. No computador, organize capítulos em notas, gere exercícios e faça revisões espaçadas com o FSRS.
+## Por que Alice segue o Coelho Branco?
+
+[![Glossa para computador com o início de Alice no País das Maravilhas e uma resposta de exemplo com link para o trecho original](assets/demo-reader.webp)](assets/demo-reader.webp)
+
+A resposta aparece ao lado do livro. No computador, abra a referência para ir ao trecho do relógio de bolso do Coelho Branco no primeiro capítulo. A captura mostra uma resposta de exemplo.
+
+- **Entenda uma frase difícil sem sair da página.** Selecione uma palavra ou um trecho para consultar o dicionário ou traduzir, e continue lendo na mesma página.
+- **Confira a resposta no livro.** Faça perguntas sobre um trecho ou capítulo e abra a referência para ler o que o autor escreveu.
+- **Veja quanto você lembra do capítulo.** No computador, faça anotações, responda a uma pergunta de prática e marque a próxima revisão usando repetição espaçada.
+
+<p align="center" dir="ltr">
+  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="EPUB japonês com escrita vertical e guias de pronúncia no Glossa para Chrome"></a>
+  <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="Biblioteca da extensão Glossa para Chrome com três EPUBs em inglês, japonês e espanhol"></a>
+</p>
+
+Escrita japonesa na vertical com guias de pronúncia e uma biblioteca de exemplo com três idiomas no Glossa para Chrome.
+
+**Livros de exemplo** · [Alice no País das Maravilhas](https://www.gutenberg.org/ebooks/11) · [Trem noturno da Via Láctea](https://www.aozora.gr.jp/cards/000081/card456.html) · [Dom Quixote](https://www.gutenberg.org/ebooks/2000) · [Ilustração do Coelho Branco por John Tenniel](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
 ## Download e instalação
 
@@ -46,8 +64,6 @@ A interface está disponível em oito idiomas. Por padrão segue o idioma do dis
 | [KOReader](https://koreader.rocks/doc/topics/README.md.html) | Leitura de vários formatos em telas de tinta eletrônica, com ajustes de página fixa e texto fluido. |
 | [Readest](https://readest.com/docs) | Leitura em várias plataformas, leitura lado a lado, narração, tradução, dicionários e sincronização. |
 | **Glossa** | Conferir fontes durante a leitura e transformar capítulos em notas, exercícios e revisões no computador. |
-
-Ao ler um livro didático, você pode destacar uma definição, perguntar como ela se relaciona a um conceito do capítulo anterior, conferir as citações e retomar o mesmo conteúdo durante a revisão.
 
 ## Arquitetura
 

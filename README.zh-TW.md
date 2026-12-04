@@ -1,18 +1,36 @@
 <p align="center">
-  <img src="assets/glossa.png" width="92" height="92" alt="">
+  <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>以本機為優先的 EPUB、PDF 閱讀與學習工具</strong></p>
+<p align="center"><strong>向書提問，一鍵回到原文。</strong></p>
+<p align="center">離線讀自己的 EPUB 和 PDF。難句當場翻譯，回答回書裡核對，讀完還能練習與複習。</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ 下載 Glossa</strong></kbd></a>
-  &nbsp; · &nbsp; <a href="#各平台功能">功能</a>
+  &nbsp; · &nbsp; <a href="#愛麗絲為什麼跟著白兔跑">看看 Glossa 怎麼用</a>
   &nbsp; · &nbsp; <a href="#功能架構">架構</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <strong lang="zh-TW">繁體中文</strong> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
-Glossa 支援匯入自己的電子書、離線閱讀，以及儲存標記和筆記。遇到難懂的段落時，可以選取文字查詞或翻譯，也可以針對書籍提問並點選引文核對原文。桌面版還能將章節整理成知識筆記與練習，使用 FSRS 安排間隔複習。
+## 愛麗絲為什麼跟著白兔跑？
+
+[![Glossa 桌面版顯示《愛麗絲夢遊仙境》的開頭、示範回答與可點選的原文引文](assets/demo-reader.webp)](assets/demo-reader.webp)
+
+答案和原文並列。點選桌面版助理的引文，就能回到第一章提到白兔懷錶的那一段。圖中是示範回答。
+
+- **難句當場讀懂。** 選取生詞或一段文字，查字典或翻譯，留在原頁繼續讀。
+- **有答案，也能查出處。** 針對段落或章節提問，打開引文，看看作者在原文中怎麼寫。
+- **讀完一章，試試還記得多少。** 在桌面版把章節整理成筆記，做一道練習，再用間隔複習安排下次回顧。
+
+<p align="center" dir="ltr">
+  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Glossa Chrome 擴充功能中的日文 EPUB 直排與注音"></a>
+  <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="Glossa Chrome 擴充功能的書架，展示英文、日文和西班牙文 EPUB"></a>
+</p>
+
+Glossa Chrome 擴充功能中的日文直排與注音，以及三種語言的示範書架。
+
+**示範書目** · [愛麗絲夢遊仙境](https://www.gutenberg.org/ebooks/11) · [銀河鐵道之夜](https://www.aozora.gr.jp/cards/000081/card456.html) · [唐吉訶德](https://www.gutenberg.org/ebooks/2000) · [約翰・坦尼爾繪製的白兔插圖](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
 ## 下載與安裝
 
@@ -46,8 +64,6 @@ Glossa 支援匯入自己的電子書、離線閱讀，以及儲存標記和筆�
 | [KOReader](https://koreader.rocks/doc/topics/README.md.html) | 在電子紙裝置上閱讀多種格式，調整固定版面或可重排文字。 |
 | [Readest](https://readest.com/docs) | 跨平台閱讀、並排閱讀、朗讀、翻譯、查詞和同步。 |
 | **Glossa** | 閱讀時核對引文，在桌面端把章節整理成筆記、練習和複習內容。 |
-
-例如，閱讀教科書時，可以標記一段定義、詢問它與前一章概念的關係、開啟引文核對原文，然後將內容帶到下次複習。
 
 ## 功能架構
 

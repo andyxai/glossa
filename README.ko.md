@@ -1,18 +1,36 @@
 <p align="center">
-  <img src="assets/glossa.png" width="92" height="92" alt="">
+  <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa</h1>
-<p align="center"><strong>읽기와 학습을 위한 로컬 우선 EPUB·PDF 리더</strong></p>
+<p align="center"><strong>책에 질문하고, 답의 근거가 되는 구절로 바로 이동하세요.</strong></p>
+<p align="center">내 EPUB과 PDF를 오프라인으로 읽으세요. 어려운 구절은 그 자리에서 번역하고, AI 답변은 원문과 대조하고, 읽은 내용은 연습과 복습으로 익히세요.</p>
 <p align="center">
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Glossa 다운로드</strong></kbd></a>
-  &nbsp; · &nbsp; <a href="#플랫폼별-기능">기능</a>
+  &nbsp; · &nbsp; <a href="#앨리스는-왜-흰-토끼를-따라갔을까요">Glossa 사용 예시</a>
   &nbsp; · &nbsp; <a href="#구성">구성</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <strong lang="ko">한국어</strong> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
-Glossa에서 전자책을 가져와 오프라인으로 읽고 하이라이트와 메모를 저장할 수 있습니다. 어려운 구절을 선택해 단어를 찾거나 번역하고, 책에 대해 질문한 뒤 인용을 눌러 원문을 확인할 수 있습니다. 데스크톱에서는 장별 내용을 학습 노트와 연습 문제로 정리하고 FSRS로 간격을 두고 복습할 수 있습니다.
+## 앨리스는 왜 흰 토끼를 따라갔을까요?
+
+[![데스크톱 Glossa의 이상한 나라의 앨리스 첫 장과 원문으로 이동하는 인용이 포함된 예시 답변](assets/demo-reader.webp)](assets/demo-reader.webp)
+
+책과 답변이 한 화면에 나옵니다. 데스크톱 앱에서 인용을 누르면 흰 토끼의 회중시계가 나오는 1장의 구절로 이동합니다. 화면에는 예시 답변이 표시됩니다.
+
+- **어려운 문장도 그 자리에서 읽기.** 단어나 구절을 선택해 사전을 찾거나 번역하고, 같은 페이지에서 계속 읽으세요.
+- **답변을 원문에서 확인하기.** 구절이나 장에 관해 질문하고, 인용을 열어 저자가 실제로 쓴 내용을 확인하세요.
+- **한 장을 읽고 기억을 점검하기.** 데스크톱에서 장별 노트를 만들고 연습 문제를 풀고, 간격을 두고 다시 복습하세요.
+
+<p align="center" dir="ltr">
+  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Glossa Chrome 확장 프로그램에서 발음 표기와 세로쓰기로 읽는 일본어 EPUB"></a>
+  <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="영어, 일본어, 스페인어 EPUB이 있는 Glossa Chrome 확장 프로그램의 서재"></a>
+</p>
+
+Glossa Chrome 확장 프로그램의 발음 표기가 있는 일본어 세로쓰기와 세 언어의 샘플 서재.
+
+**샘플 도서** · [이상한 나라의 앨리스](https://www.gutenberg.org/ebooks/11) · [은하철도의 밤](https://www.aozora.gr.jp/cards/000081/card456.html) · [돈키호테](https://www.gutenberg.org/ebooks/2000) · [존 테니얼의 흰 토끼 삽화](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
 ## 다운로드와 설치
 
@@ -46,8 +64,6 @@ Glossa에서 전자책을 가져와 오프라인으로 읽고 하이라이트와
 | [KOReader](https://koreader.rocks/doc/topics/README.md.html) | 전자잉크 기기에서 여러 형식을 읽고 고정 레이아웃과 리플로우를 조절. |
 | [Readest](https://readest.com/docs) | 여러 기기에서 읽기, 나란히 보기, 읽어 주기, 번역, 사전과 동기화. |
 | **Glossa** | 읽는 중 인용을 따라 근거를 확인하고, 데스크톱에서 장별 내용을 노트와 연습 문제 및 복습 자료로 구성. |
-
-교과서의 정의를 표시한 다음 앞 장의 개념과 어떤 관계인지 질문하고, 인용된 구절을 열어 확인할 수 있습니다. 나중에 같은 내용을 복습할 때 다시 원문으로 돌아갈 수 있습니다.
 
 ## 구성
 
