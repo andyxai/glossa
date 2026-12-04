@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "kind": "learning-quiz-sample-records",
+  "bookId": "learning-sample",
+  "bookTitle": "学习闭环样本",
+  "records": [
+    {
+      "id": "ch:19@1",
+      "chapterId": "ch:19",
+      "recordVersion": 1,
+      "status": "complete",
+      "thesis": "学习闭环由测量、反馈与复测构成，缺一环就会退化成只读不学。",
+      "keyPoints": [
+        {
+          "id": "kp:ch:19:1",
+          "text": "学习闭环由输入、练习、反馈、复测四个环节组成",
+          "cfi": null
+        },
+        {
+          "id": "kp:ch:19:2",
+          "text": "没有测量就没有优化",
+          "cfi": null
+        },
+        {
+          "id": "kp:ch:19:3",
+          "text": "反馈延迟越长，学习者越难把结果与动作对应起来",
+          "cfi": null
+        },
+        {
+          "id": "kp:ch:19:4",
+          "text": "复测不是重复考试，而是校准掌握度",
+          "cfi": null
+        },
+        {
+          "id": "kp:ch:19:5",
+          "text": "最常见的失败模式是只记录不复习",
+          "cfi": null
+        }
+      ]
+    }
+  ]
+}

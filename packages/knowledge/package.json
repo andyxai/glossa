@@ -1,0 +1,17 @@
+{
+  "name": "@glossa/knowledge",
+  "version": "0.1.5",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@glossa/core": "0.1.5"
+  }
+}

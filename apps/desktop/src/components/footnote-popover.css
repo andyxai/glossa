@@ -1,0 +1,111 @@
+.footnote-host {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 640px;
+  height: 420px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.footnote-host.is-open {
+  left: 50%;
+  top: auto;
+  bottom: 0;
+  width: min(680px, calc(100% - 32px));
+  height: min(56vh, 520px);
+  transform: translateX(-50%);
+  visibility: visible;
+  pointer-events: auto;
+  box-sizing: border-box;
+  padding: 52px 16px 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  animation: footnote-rise 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 37;
+}
+
+.footnote-host foliate-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footnote-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.footnote-backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: color-mix(in srgb, var(--scrim) 24%, transparent);
+  cursor: default;
+  pointer-events: auto;
+  z-index: 36;
+}
+
+.footnote-shell {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(680px, calc(100% - 32px));
+  height: min(56vh, 520px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 38;
+}
+
+.footnote-label {
+  position: absolute;
+  left: 18px;
+  top: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.footnote-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.footnote-close:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+@keyframes footnote-rise {
+  from {
+    transform: translate(-50%, 24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footnote-host.is-open {
+    animation: none;
+  }
+}

@@ -1,0 +1,113 @@
+Glossa
+Copyright (C) 2026 Glossa contributors
+
+This product includes software and data developed by third parties. The
+following components are distributed with, or fetched at build time for,
+Glossa. Full license texts are bundled with the application under
+resources/licenses and are also shown in the in-app "开源许可" dialog.
+
+foliate-js
+  Source: https://github.com/johnfactotum/foliate-js
+  Commit: 67b6676d3f936c5edea91d4d903385ef39dd25c0
+  License: MIT
+  License text: packages/reader/vendor/foliate-js/LICENSE
+
+fflate
+  Source: https://github.com/101arrowz/fflate
+  Version: 0.8.3
+  License: MIT
+  License text: scripts/licenses/fflate-MIT.txt
+
+docx-preview
+  Source: https://github.com/VolodymyrBaydalka/docxjs
+  Version: 0.3.7
+  License: Apache License 2.0
+  License text: scripts/licenses/docx-preview-APACHE-2.0.txt
+  Use: 原版 Word 文档在阅读器内渲染
+
+kamadak-exif and mutate_once
+  Sources: https://github.com/kamadak/exif-rs and https://github.com/kamadak/mutate_once-rs
+  Versions: 0.6.2 and 0.1.2
+  License: BSD-2-Clause
+  License texts: scripts/licenses/kamadak-exif-BSD-2-Clause.txt
+  Use: 读取照片原始拍摄时间
+
+PDF.js
+  Source: https://github.com/mozilla/pdf.js
+  Version: 5.5.207
+  License: Apache License 2.0
+  License text: apps/desktop/public/pdfjs/LICENSE-pdfjs.txt
+  Bundled standard-font licenses: apps/desktop/public/pdfjs/standard_fonts/
+  (Liberation fonts, SIL OFL 1.1; Foxit fonts, PDFium BSD-style license)
+
+WordNet 3.0
+  Source: Princeton University WordNet 3.0
+  License: WordNet License
+  License URL: https://wordnet.princeton.edu/license-and-commercial-use
+  Pinned archive and checksum: scripts/dicts/manifest.json
+  License text: scripts/licenses/wordnet-LICENSE.txt
+
+======================================================================
+WordNet Release 3.0
+
+This software and database is being provided to you, the LICENSEE, by
+Princeton University under the following license.  By obtaining, using
+and/or copying this software and database, you agree that you have
+read, understood, and will comply with these terms and conditions.:
+
+Permission to use, copy, modify and distribute this software and
+database and its documentation for any purpose and without fee or
+royalty is hereby granted, provided that you agree to comply with
+the following copyright notice and statements, including the disclaimer,
+and that the same appear on ALL copies of the software, database and
+documentation, including modifications that you make for internal
+use or for distribution.
+
+WordNet 3.0 Copyright 2006 by Princeton University.  All rights reserved.
+
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-
+ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT
+INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR
+OTHER RIGHTS.
+
+The name of Princeton University or Princeton may not be used in
+advertising or publicity pertaining to distribution of the software
+and/or database.  Title to copyright in this software, database and
+any associated documentation shall at all times remain with
+Princeton University and LICENSEE agrees to preserve same.
+======================================================================
+
+CC-CEDICT
+  Source: https://cc-cedict.org/
+  Download: https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+  License: CC BY-SA 4.0
+  License URL: https://creativecommons.org/licenses/by-sa/4.0/
+  Pinned archive and checksum: scripts/dicts/manifest.json
+  Attribution: CC-CEDICT data is Copyright (C) MDBG and CC-CEDICT
+  contributors, licensed under CC BY-SA 4.0.
+
+  Modification: the plain-text CC-CEDICT database is converted to a
+  SQLite database (cedict.sqlite3) at build time for offline lookup.
+  The derived database is distributed under CC BY-SA 4.0. It is bundled
+  with the application and is not stored in the source repository.
+
+Readest (lookup candidate rules, adapted)
+  Source: https://github.com/readest/readest
+  Upstream file:
+  https://github.com/readest/readest/blob/main/apps/readest-app/src/services/dictionaries/lookupCandidates.ts
+  License: GNU Affero General Public License v3.0 (AGPL-3.0)
+  License text: LICENSE (repository root)
+  Adapted file: packages/reader/src/lookup/candidates.ts
+  Glossa adapts Readest's word lookup candidate rules (English
+  lemmatization, CJK token candidates, case and whitespace variants)
+  and modifies them for Glossa's dictionary and plugin lookup pipeline.
+
+Other dependencies are distributed under permissive licenses (MIT,
+Apache-2.0, BSD, Zlib, Unicode-3.0, or unmodified MPL-2.0 components).
+Their exact licenses are recorded in package-lock.json and Cargo.lock.
+
+Dictionary output databases are derived works of the sources above.

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title data-message="panel.heading">Hello Sandbox</title>
+    <style>
+      /* 兜底默认：仅在旧宿主未注入对应通道时生效；
+         握手后 frame.js 会把宿主主题覆写进这些变量（见 PLUGIN_DEVELOPER_GUIDE §5.8）。 */
+      :root {
+        --surface: #fbfaf7;
+        --surface-2: #f1efe8;
+        --ink: #1f2328;
+        --ink-muted: #5c6370;
+        --ink-faint: #8a919c;
+        --accent: #2f6f4f;
+        --line: #e2ded3;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        --serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+        --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+        --text-xs: 12px;
+        --text-sm: 13px;
+        --text-base: 14px;
+        --text-lg: 16px;
+        --text-xl: 20px;
+        --text-2xl: 24px;
+        --text-3xl: 32px;
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 24px;
+        --space-6: 32px;
+        --space-7: 48px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: var(--space-3);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: var(--text-sm);
+        line-height: 1.6;
+      }
+      h3 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
+      p { margin: 0 0 var(--space-3); color: var(--ink-muted); }
+      .row { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+      button {
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface-2);
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--accent); }
+      #output {
+        min-height: var(--space-7);
+        padding: var(--space-2) var(--space-3);
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        white-space: pre-wrap;
+        color: var(--ink-muted);
+        font-family: var(--mono);
+        font-size: var(--text-xs);
+      }
+      .tokens {
+        margin: var(--space-3) 0 0;
+        color: var(--ink-faint);
+        font-size: var(--text-xs);
+      }
+      .tokens .sans { font-family: var(--sans); }
+      .tokens .serif { font-family: var(--serif); font-size: var(--text-base); }
+      .tokens .mono { font-family: var(--mono); }
+    </style>
+  </head>
+  <body>
+    <h3 data-message="panel.heading">Hello Sandbox</h3>
+    <p data-message="panel.about">This isolated frame uses the host to access data and capabilities.</p>
+    <div class="row">
+      <button id="count" type="button" data-message="panel.count" disabled>Read plugin storage</button>
+      <button id="increment" type="button" data-message="panel.increment" disabled>Increment count</button>
+      <button id="books" type="button" data-message="panel.books" disabled>List books</button>
+    </div>
+    <div class="row">
+      <button id="annotations" type="button" data-message="panel.annotations" disabled>Annotations</button>
+      <button id="notes" type="button" data-message="panel.notes" disabled>Concept notes</button>
+      <button id="wiki" type="button" data-message="panel.wiki" disabled>Wiki pages</button>
+      <button id="entities" type="button" data-message="panel.entities" disabled>Entities</button>
+    </div>
+    <div class="row">
+      <button id="mastery" type="button" data-message="panel.mastery" disabled>Mastery</button>
+      <button id="review" type="button" data-message="panel.review" disabled>Review queue</button>
+      <button id="subscribe" type="button" data-message="panel.subscribe" disabled>Subscribe to reading events</button>
+    </div>
+    <div id="output" role="status">Connecting to host…</div>
+    <p class="tokens"><span class="sans" data-message="panel.font-sans">Interface sans</span> · <span class="serif" data-message="panel.font-serif">Reading serif</span> · <span class="mono" data-message="panel.font-mono">Monospace</span></p>
+    <script src="./frame.js"></script>
+  </body>
+</html>

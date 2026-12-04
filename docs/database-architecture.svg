@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" width="1560" height="1215" viewBox="0 0 1560 1215" role="img" aria-labelledby="t d">
+  <title id="t">Glossa 数据库与持久化体系</title>
+  <desc id="d">主库 glossa.sqlite3 按 8 个业务域分组，外置词典 SQLite、文件资源与备份包分列下方；标注外键级联规则与路径引用关系。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect fill="#f5f6f8" x="0" y="0" width="1560" height="1215"/>
+
+  <!-- 页眉 -->
+  <text font-size="19" font-weight="700" fill="#0f172a" x="44" y="52">Glossa 数据库与持久化体系</text>
+  <text font-size="11.5" fill="#64748b" x="44" y="74">当前实装 · 2026-11-08 · 主库 60 张表（54 业务 + 4 FTS5 + 2 系统表）· 外置 3 类存储</text>
+
+  <rect fill="#ffffff" stroke="#cbd5e1" x="1170" y="42" width="116" height="24" rx="12"/>
+  <line x1="1180" y1="54" x2="1200" y2="54" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <text font-size="9.3" fill="#475569" x="1207" y="57.5">外键 / 强关联</text>
+  <rect fill="#ffffff" stroke="#cbd5e1" x="1294" y="42" width="100" height="24" rx="12"/>
+  <line x1="1303" y1="54" x2="1323" y2="54" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 3"/>
+  <text font-size="9.3" fill="#475569" x="1330" y="57.5">路径引用</text>
+  <rect fill="#ffffff" stroke="#cbd5e1" x="1402" y="42" width="114" height="24" rx="12"/>
+  <rect x="1411" y="48" width="15" height="11" rx="2" fill="#f5eefd" stroke="#a98be6"/>
+  <text font-size="9.3" fill="#475569" x="1433" y="57.5">业务域分组</text>
+
+  <!-- 主库容器 -->
+  <rect fill="#ffffff" stroke="#cfd6df" stroke-width="1.5" x="24" y="94" width="1512" height="790" rx="14"/>
+  <text x="44" y="120" font-size="14" font-weight="600" fill="#0f172a">glossa.sqlite3 · 主库（WAL 模式，rusqlite bundled）</text>
+  <text font-size="10" fill="#64748b" x="1516" y="120" text-anchor="end">迁移链 1..80 · 已应用 34 条 · 行数为 15:30 实库快照</text>
+  <text font-size="10" fill="#64748b" x="44" y="138">根：books.id 辐射 26 张表（24 CASCADE + 2 SET NULL）；下方按业务域分组，灰字为当前状态 / 使用约定</text>
+
+  <!-- 书库与正文 -->
+  <rect fill="#eef4ff" stroke="#7fa3e8" stroke-width="1" x="44" y="150" width="477" height="206" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="60" y="174">书库与正文</text>
+  <text font-size="9.3" fill="#64748b" x="505" y="174" text-anchor="end">根：books</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="198"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">books</tspan> — id = 文件 sha256；active_compile_version 指向当前版本</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="215"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chapters</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chapter_text</tspan>（1:1 正文）· <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chapter_fts</tspan>（FTS5）</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="232"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chunks</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chunk_fts</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chunk_vectors</tspan>（向量，当前 0 行）</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="249"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">compile_jobs</tspan> / <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">compile_units</tspan>（run_id + unit_hash 隔离）</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="266"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">compile_versions</tspan>（book 级版本快照，原子发布）</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="283">格式：epub / pdf / txt / md / mobi / azw3 / fb2 / cbz（v80）</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="56" y1="300" x2="509" y2="300"/>
+  <text font-size="9.6" fill="#6b7280" x="60" y="320">删书：24 张表 CASCADE，chapters / chunks / compile_* / wiki / quiz 一起清；</text>
+  <text font-size="9.6" fill="#6b7280" x="60" y="336">chapter_fts / chunk_fts 是影子表，不参与级联，需手动清。</text>
+
+  <!-- 阅读与查词 -->
+  <rect fill="#ecf8f1" stroke="#67b98f" stroke-width="1" x="543" y="150" width="477" height="206" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="559" y="174">阅读与查词</text>
+  <text font-size="9.3" fill="#64748b" x="1004" y="174" text-anchor="end">全部挂 book_id</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="198"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">reading_progress</tspan> — 每书一行（CFI + 阅读比例）</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="215"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">bookmarks</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">annotations</tspan> — CFI + 文本锚点 + 页码 / pboxes</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="232"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">external_annotations</tspan> — 外部批注；book_id 为 SET NULL</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="249"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">lookup_history</tspan> — 查词流水（term / book_id / dict_id）</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="266"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">dictionaries</tspan> — 登记册：path 指向旁路 SQLite，不存词条</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="555" y1="300" x2="1008" y2="300"/>
+  <text font-size="9.6" fill="#6b7280" x="559" y="320">批注正文在主库；词典词条在库外，查词时只读打开旁路库。</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="336">lookup_history 无 FK：删书 / 删词典后历史仍保留。</text>
+
+  <!-- 助手运行时 -->
+  <rect fill="#e9f7f9" stroke="#63b6c6" stroke-width="1" x="1042" y="150" width="474" height="206" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="1058" y="174">助手运行时</text>
+  <text font-size="9.3" fill="#64748b" x="1500" y="174" text-anchor="end">会话树是真相</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="198"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">assistant_sessions</tspan> — book_id 可空，删书 SET NULL</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="215"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">assistant_threads</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">assistant_messages</tspan> — 线程 / 消息树</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="232"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">assistant_profile</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">assistant_confirmations</tspan></text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="249"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">lg_checkpoints</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">lg_writes</tspan> — LangGraph 运行态</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="266"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">tool_audit</tspan> — 工具调用审计（含撤销数据）</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="283"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">ai_ledger</tspan> — token / 费用台账（task · provider · model）</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="1054" y1="300" x2="1504" y2="300"/>
+  <text font-size="9.6" fill="#6b7280" x="1058" y="320">lg_* 只按 thread_id 弱关联，无 FK；检查点只用于中断恢复。</text>
+  <text font-size="9.6" fill="#6b7280" x="1058" y="336">ai_ledger / tool_audit 当前 0 行。</text>
+
+  <!-- AI 编译与知识层 -->
+  <rect fill="#f5eefd" stroke="#a98be6" stroke-width="1" x="44" y="368" width="477" height="254" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="60" y="392">AI 编译与知识层</text>
+  <text font-size="9.3" fill="#64748b" x="505" y="392" text-anchor="end">中枢：entities</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="416"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">compile_jobs</tspan> — 按书编译任务与进度</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="433"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">entities</tspan> — 实体主表；merged_into 自引用做合并</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="450"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">entity_sources</tspan> — 实体 ↔ 出处（书 / 章节证据）</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="467"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">relations</tspan> — 实体间关系（src / dst）</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="484"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">concept_cards</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">concept_card_notes</tspan> — 概念卡 + 笔记</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="501"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">wiki_pages</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">wiki_fts</tspan> — 书级 wiki（content + 磁盘镜像）</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="518"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">knowledge_changes</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">knowledge_conflicts</tspan> — 改动 / 冲突</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="535"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">knowledge_index_state</tspan> — FTS / 向量索引水位</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="56" y1="562" x2="509" y2="562"/>
+  <text font-size="9.6" fill="#6b7280" x="60" y="580">entities 是全库中枢：学习、领域、概念卡都挂 entity_id。</text>
+  <text font-size="9.6" fill="#6b7280" x="60" y="596">编译后 wiki 正文镜像到 wiki/book_id/*.md（file_synced_at 记同步）。</text>
+  <text font-size="9.6" fill="#6b7280" x="60" y="612">knowledge_changes 记录助手对知识层的改动，可回滚。</text>
+
+  <!-- 学习闭环 -->
+  <rect fill="#fdeeee" stroke="#e08a86" stroke-width="1" x="543" y="368" width="477" height="254" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="559" y="392">学习闭环</text>
+  <text font-size="9.3" fill="#64748b" x="1004" y="392" text-anchor="end">引用 entity_id · chapter_id</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="416"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">quiz_sets</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">quiz_questions</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">quiz_attempts</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">quiz_answers</tspan></text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="433"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">quiz_generation_runs</tspan> — 出题运行 / 丢弃原因</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="450"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chapter_checks</tspan> — 章末检查（book + chapter + attempt）</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="467"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">learning_sessions</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">learning_turns</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">learning_reports</tspan></text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="484"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">mastery</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">mastery_evidence</tspan> — 掌握度 + 证据</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="501"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">review_items</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">review_logs</tspan> — FSRS 复习队列</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="518"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">retest_items</tspan> — 错题复测（挂原题 / 原作答）</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="535"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">plugin_datasets</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">learning_records</tspan> — 插件数据集 / 学习记录托管</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="555" y1="562" x2="1008" y2="562"/>
+  <text font-size="9.6" fill="#6b7280" x="559" y="580">learning_reports.path → output/reports/*.md（DB 只存元数据）。</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="596">mastery 是 entity 聚合，evidence 留每次证据，可重算。</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="612">review_logs 只增不改；retest 用于错题二次验证。</text>
+
+  <!-- 翻译 -->
+  <rect fill="#fdf0f8" stroke="#d98bbb" stroke-width="1" x="1042" y="368" width="474" height="254" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="1058" y="392">翻译</text>
+  <text font-size="9.3" fill="#64748b" x="1500" y="392" text-anchor="end">缓存优先</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="416"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">translation_cache</tspan> — 键：书 / 章 / 段 / sourceHash / 双语</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="433">　　　　　　+ provider / model / prompt 版本 / 术语表版本</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="450"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">translation_chapters</tspan> — 章级完成度 complete / partial</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="467">批量：4 段或 3000 字一组，并发 2；命中缓存先回放</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="484">批量格式失败退回逐段；单段失败只记账，不拖累同批</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="501">关任务保留已译缓存；换模型 / prompt / 术语表即不复用</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="518">现状：缓存 21 行、章状态 1 行（本地 ollama qwen3.8）</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="1054" y1="562" x2="1504" y2="562"/>
+  <text font-size="9.6" fill="#6b7280" x="1058" y="580">section_index 是逻辑序号，没有 chapter FK：改章结构会失配。</text>
+  <text font-size="9.6" fill="#6b7280" x="1058" y="596">缓存键 8 元；任一版本变化都重建键，不复用旧译文。</text>
+
+  <!-- 跨域关系与删除规则 -->
+  <rect fill="#f3f4f6" stroke="#9aa5b1" stroke-width="1" x="44" y="634" width="477" height="218" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="60" y="658">跨域关系与删除规则</text>
+  <text font-size="9.3" fill="#64748b" x="505" y="658" text-anchor="end">谁挂谁</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="682"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">books.id</tspan> 是唯一根：26 张表 CASCADE，2 张 SET NULL</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="699">例外：<tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">assistant_sessions</tspan> / <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">external_annotations</tspan> 为 SET NULL</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="716"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">entities</tspan> 是知识中枢：学习 / 领域 / 概念卡挂 entity_id</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="733"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">chapters</tspan> 派生 chunks / quiz_sets / chapter_checks</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="750"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">translation_cache</tspan> / <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">translation_chapters</tspan> 只挂 book_id</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="767"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domains</tspan> 是跨书聚合：domain_books 多对多</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="56" y1="788" x2="509" y2="788"/>
+  <text font-size="9.6" fill="#6b7280" x="60" y="806">删书前先删助手会话（book_id 不能为空），再事务内删书。</text>
+  <text font-size="9.6" fill="#6b7280" x="60" y="822">FTS 影子表不参与级联，删章 / 删书后要手动清。</text>
+
+  <!-- 领域知识 -->
+  <rect fill="#fff5e8" stroke="#e5ab5e" stroke-width="1" x="543" y="634" width="477" height="218" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="559" y="658">领域知识</text>
+  <text font-size="9.3" fill="#64748b" x="1004" y="658" text-anchor="end">跨书聚合层</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="682"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domains</tspan> — 领域对象 + rules_json / rules_version</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="699"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domain_books</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domain_concepts</tspan> — 挂书 / 挂实体</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="716"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domain_topics</tspan> → <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domain_pages</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domain_fts</tspan></text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="733"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">domain_jobs</tspan> — 领域编译任务与进度</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="555" y1="764" x2="1008" y2="764"/>
+  <text font-size="9.6" fill="#6b7280" x="559" y="782">领域包是单个 JSON 字符串（export / import_domain_pack），</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="798">不是 zip 归档；导入按名称 / 别名匹配实体，缺书只告警。</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="814">导出再导入可 roundtrip（有测试覆盖）。</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="830">当前 0 行：领域层尚未启用。</text>
+
+  <!-- 基础设施 -->
+  <rect fill="#eef1f5" stroke="#93a0af" stroke-width="1" x="1042" y="634" width="474" height="218" rx="10"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="1058" y="658">基础设施</text>
+  <text font-size="9.3" fill="#64748b" x="1500" y="658" text-anchor="end">迁移 / 设置 / 索引</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="682"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">schema_migrations</tspan> — 版本链 1..87，单事务</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="699"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">settings</tspan> — (key, scope) 主键；scope = global 或 book_id</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="716">FTS5 — chapter / chunk / wiki / domain_fts（影子表）</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="733">glossa.sqlite3-wal / -shm — WAL 连接侧车</text>
+  <text font-size="10.2" fill="#4b5563" x="1058" y="750">staging/migrate-vNN-*.db — 迁移前一致性快照</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="1054" y1="772" x2="1504" y2="772"/>
+  <text font-size="9.6" fill="#6b7280" x="1058" y="790">v70/v80 重建 books；v86 增 plugin_datasets / learning_records；v87 增 runtime_traces / eval_runs。</text>
+  <text font-size="9.6" fill="#6b7280" x="1058" y="806">当前 8 个设置键；值统一 JSON，Rust 侧白名单校验。</text>
+  <text font-size="9.6" fill="#6b7280" x="1058" y="822">FTS 与向量索引由 knowledge_index_state 记版本水位。</text>
+
+  <text font-size="10" fill="#64748b" x="44" y="876">主库只存路径与登记：原书、wiki 镜像、学习产物、词典词条都在库外（见下方三块）；文件不受事务保护，提交与落盘可能不同步。</text>
+
+  <!-- 外置：词典 SQLite -->
+  <rect fill="#eef8f2" stroke="#86c2a2" stroke-width="1.2" x="44" y="900" width="483" height="260" rx="12"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="60" y="924">外置 SQLite：词典库</text>
+  <text font-size="9.3" fill="#64748b" x="511" y="924" text-anchor="end">dictionaries.path 指向</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="948"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">resources/dicts/wordnet.sqlite3</tspan> — 147,806 词条，随包</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="965"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">resources/dicts/cedict.sqlite3</tspan> — 198,579 词条，随包</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="982"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">data_dir/dicts/&lt;sha256&gt;.sqlite3</tspan> — 自定义导入</text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="999">统一表：<tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">entries(headword PK COLLATE NOCASE, body)</tspan></text>
+  <text font-size="10.2" fill="#4b5563" x="60" y="1016">　　　　　WITHOUT ROWID；只读打开（SQLITE_OPEN_READ_ONLY）</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="56" y1="1040" x2="515" y2="1040"/>
+  <text font-size="9.6" fill="#6b7280" x="60" y="1058">当前自定义导入 0 个；词条正文从不进主库。</text>
+  <text font-size="9.6" fill="#6b7280" x="60" y="1074">删自定义词典：先删登记行，再删 dicts/sha256.sqlite3。</text>
+  <text font-size="9.6" fill="#6b7280" x="60" y="1090">内置词典禁止删除，随安装包分发。</text>
+  <text font-size="9.6" fill="#6b7280" x="60" y="1106">主库 dictionaries 只存 name / lang / path / entry_count / priority。</text>
+
+  <!-- 外置：文件与目录 -->
+  <rect fill="#f7f4ec" stroke="#c9b489" stroke-width="1.2" x="543" y="900" width="600" height="260" rx="12"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="559" y="924">文件与目录：DB 存路径，正文在磁盘</text>
+  <text font-size="9.3" fill="#64748b" x="1127" y="924" text-anchor="end">按 sha256 / book_id 命名</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="948"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">books/&lt;sha256&gt;.&lt;ext&gt;</tspan> — 原书；<tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">&lt;sha&gt;.origin.json</tspan> 记导入来源</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="965"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">covers/&lt;sha256&gt;.{jpg,svg}</tspan> — 封面</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="982"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">wiki/&lt;book_id&gt;/&lt;path&gt;.md</tspan> — wiki_pages.content 的磁盘镜像</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="999"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">raw/&lt;book_id&gt;/compile-&lt;ts&gt;.json</tspan> — 编译输入快照</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="1016"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">output/feynman</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">output/reports/*.md</tspan> — 学习产物</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="1033"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">plugin-data/&lt;id&gt;/storage.json</tspan> — 插件数据面（JSON，不入表）</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="1050"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">logs/perf.log</tspan> — 启动 / 打开耗时</text>
+  <text font-size="10.2" fill="#4b5563" x="559" y="1067"><tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">.backup/</tspan> · <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">.restore/</tspan> — 备份 / 恢复临时目录</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="555" y1="1086" x2="1131" y2="1086"/>
+  <text font-size="9.6" fill="#6b7280" x="559" y="1104">DB 只存路径 / 文件名；原书与封面按 sha256 命名，天然去重。</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="1120">wiki 页可手改：磁盘 .md 与库内 content 双写，靠 file_synced_at 对齐。</text>
+  <text font-size="9.6" fill="#6b7280" x="559" y="1136">books/&lt;sha&gt;.origin.json 记录导入来源与时间（当前 3 本书中 1 本有）。</text>
+
+  <!-- 外置：备份包 -->
+  <rect fill="#f2f4f8" stroke="#9aa8bd" stroke-width="1.2" x="1159" y="900" width="357" height="260" rx="12"/>
+  <text font-size="12.5" font-weight="600" fill="#0f172a" x="1175" y="924">备份 / 恢复包</text>
+  <text font-size="9.3" fill="#64748b" x="1500" y="924" text-anchor="end">用户选目录</text>
+  <text font-size="10.2" fill="#4b5563" x="1175" y="948">zip = <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">library.db</tspan>（VACUUM INTO 快照）</text>
+  <text font-size="10.2" fill="#4b5563" x="1175" y="965">　　 + <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">books / covers / dicts</tspan> 顶层文件</text>
+  <text font-size="10.2" fill="#4b5563" x="1175" y="982">　　 + <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">manifest.json</tspan>（版本 + 逐文件 sha256）</text>
+  <text font-size="10.2" fill="#4b5563" x="1175" y="999">恢复前写 <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">.restore-in-progress</tspan> 标记</text>
+  <text font-size="10.2" fill="#4b5563" x="1175" y="1016">恢复中断：下次启动按 <tspan font-family="SF Mono,Menlo,monospace" font-size="9.6" font-weight="600" fill="#111827">.bak-&lt;id&gt;</tspan> 自动回滚</text>
+  <text font-size="10.2" fill="#4b5563" x="1175" y="1033">wiki / raw / output / plugin-data 不进备份</text>
+  <line stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3" x1="1171" y1="1052" x2="1504" y2="1052"/>
+  <text font-size="9.6" fill="#6b7280" x="1175" y="1070">备份写到用户选择的目录，不在数据目录内。</text>
+  <text font-size="9.6" fill="#6b7280" x="1175" y="1086">恢复会替换主库与 books / covers / dicts 文件。</text>
+  <text font-size="9.6" fill="#6b7280" x="1175" y="1102">wiki 正文在库里，磁盘 .md 只是镜像，因此不必入包。</text>
+  <text font-size="9.6" fill="#6b7280" x="1175" y="1118">glossa.sqlite3.pre-install-*.bak 只是安装前 DB 兜底。</text>
+
+  <text font-size="10" fill="#64748b" x="44" y="1188">来源：src-tauri/src/db.rs（MIGRATIONS v1..v80）、translation.rs、backup.rs、dict.rs、wiki_fs.rs、plugins.rs；实库 sqlite_master + PRAGMA foreign_key_list 实查 @ 2026-11-08 15:30。本图为当前实装，不是规划稿。</text>
+</svg>

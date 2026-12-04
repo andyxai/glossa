@@ -1,0 +1,25 @@
+{
+  "name": "@glossa/plugin-api",
+  "version": "0.1.5",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "semver": "^7.8.6"
+  },
+  "devDependencies": {
+    "@types/semver": "^7.8.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./manifest": "./src/manifest.ts",
+    "./protocol": "./src/protocol.ts",
+    "./contracts": "./src/contracts.ts",
+    "./client": "./src/client.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "types": "./src/index.ts"
+}

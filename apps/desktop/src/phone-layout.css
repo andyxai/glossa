@@ -1,0 +1,296 @@
+/* 窄屏外壳：手机排版预览与真实移动端共用同一套规则，保证预览结果可信。 */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* 阅读器全屏，标题栏让开状态栏；预览时 env() 为 0，不影响桌面。 */
+html[data-layout='phone'] .reader-bar {
+  height: auto;
+  min-height: calc(48px + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: calc(6px + var(--safe-left));
+  padding-right: calc(6px + var(--safe-right));
+}
+
+html[data-layout='phone'] .reader-bar-android {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.reader-bar-android .reader-bar-right {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 2px;
+}
+
+.reader-bar-android .reader-bar-left .ghost-button,
+.reader-bar-android .reader-bar-right .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.reader-bar-android .reader-external-ask {
+  gap: 2px;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+html[data-layout='phone'] .header-menu-item {
+  min-height: 44px;
+}
+
+html[data-layout='phone'] .dialog-layer,
+html[data-layout='phone'] .ui-dialog-layer {
+  padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right))
+    calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
+}
+
+html[data-layout='phone'] .bookmarks-panel {
+  max-width: calc(100% - var(--safe-left));
+  padding-right: var(--safe-right);
+  padding-bottom: var(--safe-bottom);
+}
+
+@media (max-width: 760px) {
+  /* 移动端全屏时顶栏与设置页让开状态栏刘海。 */
+  html[data-layout='phone'] .app-header-inner {
+    padding-top: calc(10px + var(--safe-top));
+    padding-left: calc(18px + var(--safe-left));
+    padding-right: calc(18px + var(--safe-right));
+  }
+
+  html[data-layout='phone'] .settings-topbar-inner {
+    height: calc(64px + var(--safe-top));
+    padding-top: var(--safe-top);
+    padding-left: calc(18px + var(--safe-left));
+    padding-right: calc(18px + var(--safe-right));
+  }
+
+  html[data-layout='phone'] .settings-topbar-title p {
+    display: none;
+  }
+
+  html[data-layout='phone'] .settings-body {
+    padding-bottom: calc(72px + var(--safe-bottom));
+  }
+
+  html[data-layout='phone'] .library-content {
+    padding-bottom: calc(56px + var(--safe-bottom));
+  }
+
+  .reader-bar {
+    height: auto;
+    min-height: 48px;
+    padding: 0 6px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .reader-bar-left {
+    flex: none;
+    gap: 4px;
+  }
+
+  .reader-bar-left .ghost-button {
+    gap: 0;
+    padding: 6px;
+    font-size: 0;
+    justify-content: center;
+  }
+
+  .reader-bar-left .ghost-button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .reader-title {
+    display: none;
+  }
+
+  /* 窄屏保留进度和页码，给右侧按钮留出换行空间。 */
+  .reader-indicators {
+    flex-direction: column;
+    flex: none;
+    gap: 0;
+  }
+
+  .reader-bar-android .reader-indicators {
+    flex-shrink: 1;
+    overflow: hidden;
+  }
+
+  .reader-bar-android .reader-stable-page {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .reader-percent,
+  .reader-stable-page {
+    display: inline-block;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .reader-percent {
+    padding-inline-end: 0;
+  }
+
+  .reader-stable-page {
+    padding-inline: 4px;
+  }
+
+  .reader-bar-right .reader-desktop-action {
+    display: none;
+  }
+
+  .reader-bar-right {
+    flex: 1 1 0;
+    min-width: min(100%, 90px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+
+  .reader-bar .icon-button,
+  .reader-bar .ghost-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .reader-convert-button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 330px) {
+  .reader-bar-android .reader-indicators {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-header-android .app-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: calc(6px + var(--safe-top)) calc(12px + var(--safe-right)) 6px
+      calc(12px + var(--safe-left));
+  }
+
+  .app-header-android .app-brand {
+    gap: 6px;
+  }
+
+  .app-header-android .app-brand .brand-mark {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .app-header-android .app-brand h1 {
+    font-size: var(--text-lg);
+  }
+
+  .app-header-android .app-brand p,
+  .app-header-android .header-divider {
+    display: none;
+  }
+
+  .app-header-android .app-header-actions {
+    gap: 2px;
+  }
+
+  .app-header-android .app-header-actions .icon-button,
+  .app-header-android .app-header-actions .primary-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-header-android .app-nav {
+    grid-column: 1 / -1;
+  }
+
+  .app-header-android .app-nav-item {
+    gap: 4px;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 4px;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .app-header-android .app-nav-item svg {
+    flex: none;
+  }
+
+  .home-shell-android .home-empty {
+    min-height: 0;
+    padding-block: 8px;
+  }
+}
+
+@media (max-width: 390px) {
+  .app-header-android .app-nav-item {
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--text-xs);
+    text-align: center;
+  }
+
+  .app-header-android .app-header-import {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .app-header-android .app-header-import span {
+    display: none;
+  }
+
+  .library-toolbar-android {
+    gap: 6px;
+  }
+
+  .library-toolbar-android > .toolbar-sort,
+  .library-toolbar-android .library-filter-toggle {
+    padding-inline: 6px;
+  }
+
+  .library-toolbar-android > .toolbar-sort {
+    margin-left: 0;
+    margin-inline-start: auto;
+  }
+
+  .library-toolbar-android > .toolbar-sort > span {
+    display: none;
+  }
+}
+
+.library-toolbar-android .library-filter-toggle {
+  min-height: 44px;
+}
+
+.library-filter-count {
+  min-width: 20px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  text-align: center;
+}
+
+.library-filter-options:not([hidden]) {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}

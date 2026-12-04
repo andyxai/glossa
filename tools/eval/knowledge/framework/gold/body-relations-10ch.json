@@ -1,0 +1,123 @@
+{
+  "note": "B 线人工金标（§10.1）：10 章正文明确写出的实体间关系。只填正文能直接读出的关系，不补常识、不补推断。chapters 为空时 B 线报 not-run，不冒充通过。",
+  "draft": true,
+  "draftNote": "AI 起草，待人工签收",
+  "schema": {
+    "chapter": "记录里的 chapterId，如 c19",
+    "relations": [
+      {
+        "src": "源实体名，与记录 concepts[].name 对齐",
+        "dst": "目标实体名",
+        "type": "关系类型，与记录 relations[].type 对齐",
+        "quote": "正文原句（便于复核，评测不使用）"
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "chapter": "c19",
+      "relations": [
+        {
+          "src": "上下文工程",
+          "dst": "四操作框架",
+          "type": "包含",
+          "quote": "本页主线：四操作框架（Write / Select / Compress / Isolate）→ 五类失效模式 → 与记忆系统、Skill 压缩的边界。先记住一组动作，再看每个动作在哪里失效。"
+        },
+        {
+          "src": "压缩",
+          "dst": "摘要",
+          "type": "对比",
+          "quote": "摘要通常是**不可逆的有损操作**；工程上的压缩（如 SkillZip 的宏替换、带外存的 compaction）要求**可逆或至少可恢复**"
+        },
+        {
+          "src": "Context rot",
+          "dst": "lost in the middle",
+          "type": "包含",
+          "quote": "| **Context rot** | 上下文越长，对中间信息的利用越差（lost in the middle） |"
+        },
+        {
+          "src": "动态拼装",
+          "dst": "Prefix cache 崩塌",
+          "type": "因果",
+          "quote": "| **Prefix cache 崩塌** | 动态拼装导致前缀每轮都变，输入省了但 TTFT 变慢 | 稳定前缀布局 + 片段字典序拼接 |"
+        }
+      ]
+    },
+    {
+      "chapter": "c42",
+      "relations": [
+        {
+          "src": "Skill 自优化",
+          "dst": "Skill 库压缩与编译治理",
+          "type": "前置",
+          "quote": "两者可叠加：先自优化把技能改对，再压缩把技能装小。**顺序不能反**——压缩后再改内容会破坏已提取的 macro 契约。"
+        },
+        {
+          "src": "压缩",
+          "dst": "摘要",
+          "type": "对比",
+          "quote": "**压缩 ≠ 摘要**。摘要是**有损不可逆**的：一旦生成摘要，原文信息就丢了。"
+        },
+        {
+          "src": "SkillZip",
+          "dst": "macro",
+          "type": "包含",
+          "quote": "SkillZip 的 macro 是**可逆重写规则** $M_g: I_g \\Rightarrow O_g$，携带展开规则 $M_g \\Rightarrow (V_g, E_g, \\chi_g)$ 指回原始段。"
+        },
+        {
+          "src": "SkillReducer",
+          "dst": "SkillBrew",
+          "type": "对比",
+          "quote": "这直接补上了 SkillReducer 的盲区：SkillReducer 逐技能独立压缩，**看不到库级结构**；SkillBrew 恰恰是库级视角。两者是**不同层级**，不是竞争关系。"
+        },
+        {
+          "src": "SkillX",
+          "dst": "三级技能库",
+          "type": "包含",
+          "quote": "从轨迹**自动构建**三级技能库并迭代精炼 + 探索性扩展"
+        }
+      ]
+    },
+    {
+      "chapter": "c43",
+      "relations": [
+        {
+          "src": "Skill 自优化总览",
+          "dst": "Trace2Skill",
+          "type": "包含",
+          "quote": "2025-2026 年间涌现了三个里程碑式的开源方案，分别代表三种截然不同的优化哲学：**归纳推理**（Trace2Skill）、**自然选择**（EvoSkill）、**训练优化器**（SkillOpt）。"
+        },
+        {
+          "src": "Skill 自优化总览",
+          "dst": "EvoSkill",
+          "type": "包含",
+          "quote": "2025-2026 年间涌现了三个里程碑式的开源方案，分别代表三种截然不同的优化哲学：**归纳推理**（Trace2Skill）、**自然选择**（EvoSkill）、**训练优化器**（SkillOpt）。"
+        },
+        {
+          "src": "Skill 自优化总览",
+          "dst": "SkillOpt",
+          "type": "包含",
+          "quote": "2025-2026 年间涌现了三个里程碑式的开源方案，分别代表三种截然不同的优化哲学：**归纳推理**（Trace2Skill）、**自然选择**（EvoSkill）、**训练优化器**（SkillOpt）。"
+        },
+        {
+          "src": "SkillOpt",
+          "dst": "学习率",
+          "type": "包含",
+          "quote": "将 Skill 对标为模型参数，引入学习率、动量等训练概念。"
+        },
+        {
+          "src": "技能库漂移",
+          "dst": "检索退化",
+          "type": "因果",
+          "quote": "**核心发现**：无约束的技能积累会导致检索退化——技能库越大，找到正确技能反而越难。"
+        },
+        {
+          "src": "Skill 发现",
+          "dst": "Skill 执行",
+          "type": "对比",
+          "quote": "**跨模型迁移**：Qwen-3.5-9B 用 Qwen-3.6-27B 演化的 Skill 达到 70.2%，用自己的只有 63.4%——**Skill 发现和 Skill 执行是两种不同能力**"
+        }
+      ]
+    }
+  ]
+}

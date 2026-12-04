@@ -1,0 +1,3656 @@
+{
+  "schemaVersion": 1,
+  "kind": "agent-book-extraction-gold",
+  "source": {
+    "bookDir": "knowladge/书籍/agent-kaifa-gongcheng",
+    "note": "bookDir 相对 GLOSSA_BOOK_CORPUS（书仓根，仓外输入）；relations 为断言了语义的关系，mentions 为裸引用。"
+  },
+  "concepts": [
+    {
+      "name": "接口层性能边界",
+      "aliases": [
+        "接口层性能边界",
+        "接口层性能边界：延迟、容量与可动的杠杆"
+      ],
+      "order": 4,
+      "sourceFile": "04-接口层性能边界：延迟、容量与可动的杠杆.md"
+    },
+    {
+      "name": "Agent 架构选型决策框架",
+      "aliases": [
+        "Agent 架构选型决策框架",
+        "架构选型：单Agent / 多 Agent / 工作流怎么定",
+        "架构选型：单Agent _ 多 Agent _ 工作流怎么定"
+      ],
+      "order": 6,
+      "sourceFile": "06-架构选型：单Agent _ 多 Agent _ 工作流怎么定.md"
+    },
+    {
+      "name": "Cynefin 框架（在 Agent 工程中的应用）",
+      "aliases": [
+        "Cynefin 框架（在 Agent 工程中的应用）",
+        "Cynefin 框架：判断问题类型再选方法"
+      ],
+      "order": 7,
+      "sourceFile": "07-Cynefin 框架：判断问题类型再选方法.md"
+    },
+    {
+      "name": "Agent 涌现行为",
+      "aliases": [
+        "Agent 涌现行为",
+        "涌现行为：Agent 为什么有时很聪明有时很离谱"
+      ],
+      "order": 8,
+      "sourceFile": "08-涌现行为：Agent 为什么有时很聪明有时很离谱.md"
+    },
+    {
+      "name": "ReAct",
+      "aliases": [
+        "L2-05 · ReAct",
+        "ReAct",
+        "ReAct：最经典的 Agent 循环",
+        "L2-05",
+        "L2-05-ReAct"
+      ],
+      "order": 9,
+      "sourceFile": "09-ReAct：最经典的 Agent 循环.md"
+    },
+    {
+      "name": "LangGraph",
+      "aliases": [
+        "L2-01 · LangGraph",
+        "LangGraph",
+        "LangGraph：把循环画成图",
+        "L2-01",
+        "L2-01-LangGraph"
+      ],
+      "order": 10,
+      "sourceFile": "10-LangGraph：把循环画成图.md"
+    },
+    {
+      "name": "MCP协议",
+      "aliases": [
+        "L2-03 · MCP协议",
+        "MCP协议",
+        "MCP：让模型能连外部工具的通用协议",
+        "L2-03",
+        "L2-03-MCP协议"
+      ],
+      "order": 11,
+      "sourceFile": "11-MCP：让模型能连外部工具的通用协议.md"
+    },
+    {
+      "name": "A2A协议",
+      "aliases": [
+        "L2-04 · A2A协议",
+        "A2A协议",
+        "A2A：Agent 之间怎么协作",
+        "L2-04",
+        "L2-04-A2A协议"
+      ],
+      "order": 12,
+      "sourceFile": "12-A2A：Agent 之间怎么协作.md"
+    },
+    {
+      "name": "OpenAI Agents SDK",
+      "aliases": [
+        "L2-02 · OpenAI Agents SDK",
+        "OpenAI Agents SDK",
+        "OpenAI Agents SDK：轻量编排",
+        "L2-02",
+        "L2-02-OpenAI Agents SDK"
+      ],
+      "order": 13,
+      "sourceFile": "13-OpenAI Agents SDK：轻量编排.md"
+    },
+    {
+      "name": "Plan-Execute",
+      "aliases": [
+        "L2-06 · Plan-Execute",
+        "Plan-Execute",
+        "Plan-Execute：先规划再动手",
+        "L2-06",
+        "L2-06-Plan-Execute"
+      ],
+      "order": 14,
+      "sourceFile": "14-Plan-Execute：先规划再动手.md"
+    },
+    {
+      "name": "多Agent何时优于单Agent",
+      "aliases": [
+        "多Agent何时优于单Agent",
+        "多 Agent 何时真正优于单 Agent"
+      ],
+      "order": 16,
+      "sourceFile": "16-多 Agent 何时真正优于单 Agent.md"
+    },
+    {
+      "name": "多智能体编排模式",
+      "aliases": [
+        "多智能体编排模式",
+        "Orchestration Patterns"
+      ],
+      "order": 17,
+      "sourceFile": "17-多智能体编排模式.md"
+    },
+    {
+      "name": "多 Agent 通信与上下文管理",
+      "aliases": [
+        "多 Agent 通信与上下文管理",
+        "多Agent 通信与上下文管理"
+      ],
+      "order": 18,
+      "sourceFile": "18-多Agent 通信与上下文管理.md"
+    },
+    {
+      "name": "上下文工程",
+      "aliases": [
+        "上下文工程",
+        "上下文工程：把对的放进窗口",
+        "Context Engineering"
+      ],
+      "order": 19,
+      "sourceFile": "19-上下文工程：把对的放进窗口.md"
+    },
+    {
+      "name": "上下文窗口管理",
+      "aliases": [
+        "上下文窗口管理"
+      ],
+      "order": 20,
+      "sourceFile": "20-上下文窗口管理.md"
+    },
+    {
+      "name": "上下文卫生管理",
+      "aliases": [
+        "上下文卫生管理",
+        "上下文卫生管理：别让垃圾进窗口"
+      ],
+      "order": 21,
+      "sourceFile": "21-上下文卫生管理：别让垃圾进窗口.md"
+    },
+    {
+      "name": "Agent 记忆分层与巩固",
+      "aliases": [
+        "Agent 记忆分层与巩固",
+        "Memory Tiers & Consolidation"
+      ],
+      "order": 22,
+      "sourceFile": "22-Agent 记忆分层与巩固.md"
+    },
+    {
+      "name": "RAG全链路调优",
+      "aliases": [
+        "L3-01 · RAG全链路调优",
+        "RAG全链路调优",
+        "RAG 全链路调优",
+        "L3-01",
+        "L3-01-RAG全链路调优"
+      ],
+      "order": 23,
+      "sourceFile": "23-RAG 全链路调优.md"
+    },
+    {
+      "name": "Embedding 与 Reranker 选型",
+      "aliases": [
+        "L3-08 · Embedding 与 Reranker 选型",
+        "Embedding 与 Reranker 选型",
+        "L3-08",
+        "L3-08-Embedding 与 Reranker 选型"
+      ],
+      "order": 24,
+      "sourceFile": "24-Embedding 与 Reranker 选型.md"
+    },
+    {
+      "name": "向量数据库",
+      "aliases": [
+        "L3-06 · 向量数据库",
+        "向量数据库",
+        "向量数据库选型",
+        "L3-06",
+        "L3-06-向量数据库"
+      ],
+      "order": 25,
+      "sourceFile": "25-向量数据库选型.md"
+    },
+    {
+      "name": "RAG 评测体系",
+      "aliases": [
+        "L3-07 · RAG 评测体系",
+        "RAG 评测体系",
+        "L3-07",
+        "L3-07-RAG 评测体系"
+      ],
+      "order": 26,
+      "sourceFile": "26-RAG 评测体系.md"
+    },
+    {
+      "name": "GraphRAG",
+      "aliases": [
+        "L3-02 · GraphRAG",
+        "GraphRAG",
+        "GraphRAG：用图结构补关系",
+        "L3-02",
+        "L3-02-GraphRAG"
+      ],
+      "order": 27,
+      "sourceFile": "27-GraphRAG：用图结构补关系.md"
+    },
+    {
+      "name": "Agentic RAG",
+      "aliases": [
+        "L3-03 · Agentic RAG",
+        "Agentic RAG",
+        "Agentic RAG：让 Agent 自己决定检索",
+        "L3-03",
+        "L3-03-Agentic RAG"
+      ],
+      "order": 28,
+      "sourceFile": "28-Agentic RAG：让 Agent 自己决定检索.md"
+    },
+    {
+      "name": "Multimodal RAG",
+      "aliases": [
+        "L3-04 · Multimodal RAG",
+        "Multimodal RAG",
+        "多模态 RAG",
+        "L3-04",
+        "L3-04-Multimodal RAG"
+      ],
+      "order": 29,
+      "sourceFile": "29-多模态 RAG.md"
+    },
+    {
+      "name": "Harness Engineering",
+      "aliases": [
+        "Harness Engineering",
+        "Harness 工程：让 Agent 可控地干活"
+      ],
+      "order": 31,
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md"
+    },
+    {
+      "name": "Loop Engineering",
+      "aliases": [
+        "Loop Engineering",
+        "Loop 工程：把循环设计好"
+      ],
+      "order": 32,
+      "sourceFile": "32-Loop 工程：把循环设计好.md"
+    },
+    {
+      "name": "工具工程",
+      "aliases": [
+        "工具工程",
+        "工具工程：工具就是Agent 的手和眼",
+        "Tool Engineering"
+      ],
+      "order": 33,
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md"
+    },
+    {
+      "name": "Environment Engineering",
+      "aliases": [
+        "Environment Engineering",
+        "环境工程：给 Agent 一个干净的沙盒"
+      ],
+      "order": 34,
+      "sourceFile": "34-环境工程：给 Agent 一个干净的沙盒.md"
+    },
+    {
+      "name": "代码编辑格式与 hashline",
+      "aliases": [
+        "代码编辑格式与 hashline",
+        "编辑格式与 hashline"
+      ],
+      "order": 35,
+      "sourceFile": "35-编辑格式与 hashline.md"
+    },
+    {
+      "name": "Subagent-Driven Development",
+      "aliases": [
+        "Subagent-Driven Development",
+        "Subagent 驱动开发",
+        "SDD"
+      ],
+      "order": 36,
+      "sourceFile": "36-Subagent 驱动开发.md"
+    },
+    {
+      "name": "ML 速览：4 个被 Skill 章节反复借用的词",
+      "aliases": [
+        "ML 速览：4 个被 Skill 章节反复借用的词",
+        "ML 速览：4 个被 Skill 章节借用的词"
+      ],
+      "order": 37,
+      "sourceFile": "37-ML 速览：4 个被 Skill 章节借用的词.md"
+    },
+    {
+      "name": "Skill 触发机制与渐进式披露",
+      "aliases": [
+        "Skill 触发机制与渐进式披露"
+      ],
+      "order": 38,
+      "sourceFile": "38-Skill 触发机制与渐进式披露.md"
+    },
+    {
+      "name": "Skill 工程",
+      "aliases": [
+        "Skill 工程",
+        "Skill 工程：怎么写一个好 Skill"
+      ],
+      "order": 39,
+      "sourceFile": "39-Skill 工程：怎么写一个好 Skill.md"
+    },
+    {
+      "name": "Agent 技能管理体系",
+      "aliases": [
+        "Agent 技能管理体系"
+      ],
+      "order": 40,
+      "sourceFile": "40-Agent 技能管理体系.md"
+    },
+    {
+      "name": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "aliases": [
+        "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+        "Skill 过拟合问题"
+      ],
+      "order": 41,
+      "sourceFile": "41-Skill 过拟合问题.md"
+    },
+    {
+      "name": "Skill 库压缩与编译治理",
+      "aliases": [
+        "Skill 库压缩与编译治理"
+      ],
+      "order": 42,
+      "sourceFile": "42-Skill 库压缩与编译治理.md"
+    },
+    {
+      "name": "Skill 自优化总览",
+      "aliases": [
+        "Skill 自优化总览",
+        "Skill 自优化"
+      ],
+      "order": 43,
+      "sourceFile": "43-Skill 自优化.md"
+    },
+    {
+      "name": "Skill 自进化三范式（Trace2Skill / EvoSkill / SkillOpt）",
+      "aliases": [
+        "Skill 自进化三范式（Trace2Skill / EvoSkill / SkillOpt）",
+        "Skill 自进化：三大算法流派（Trace2Skill/EvoSkill/SkillOpt）",
+        "Skill 自进化：三大算法流派（Trace2Skill_EvoSkill_SkillOpt）"
+      ],
+      "order": 44,
+      "sourceFile": "44-Skill 自进化：三大算法流派（Trace2Skill_EvoSkill_SkillOpt）.md"
+    },
+    {
+      "name": "Skill 自动优化三大范式",
+      "aliases": [
+        "Skill 自动优化三大范式",
+        "Skill 优化时机：离线/在线/混合三大范式",
+        "Skill 优化时机：离线_在线_混合三大范式"
+      ],
+      "order": 45,
+      "sourceFile": "45-Skill 优化时机：离线_在线_混合三大范式.md"
+    },
+    {
+      "name": "Agent Skills 生态",
+      "aliases": [
+        "Agent Skills 生态"
+      ],
+      "order": 46,
+      "sourceFile": "46-Agent Skills 生态.md"
+    },
+    {
+      "name": "Meta-Skill 概念（元技能）",
+      "aliases": [
+        "Meta-Skill 概念（元技能）",
+        "Meta-Skill 概念"
+      ],
+      "order": 47,
+      "sourceFile": "47-Meta-Skill 概念.md"
+    },
+    {
+      "name": "Instinct 概念（工程本能/非结构化经验）",
+      "aliases": [
+        "Instinct 概念（工程本能/非结构化经验）",
+        "Instinct 概念"
+      ],
+      "order": 48,
+      "sourceFile": "48-Instinct 概念.md"
+    },
+    {
+      "name": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "aliases": [
+        "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+        "模型后训练：什么时候训模型，什么时候改工程"
+      ],
+      "order": 49,
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md"
+    },
+    {
+      "name": "Browser Agent工作原理",
+      "aliases": [
+        "Browser Agent工作原理",
+        "Browser Agent 工作原理"
+      ],
+      "order": 50,
+      "sourceFile": "50-Browser Agent 工作原理.md"
+    },
+    {
+      "name": "Computer-Use与桌面自动化",
+      "aliases": [
+        "Computer-Use与桌面自动化",
+        "Computer-Use 与桌面自动化"
+      ],
+      "order": 51,
+      "sourceFile": "51-Computer-Use 与桌面自动化.md"
+    },
+    {
+      "name": "浏览器与桌面自动化：安全边界",
+      "aliases": [
+        "浏览器与桌面自动化：安全边界",
+        "浏览器/桌面自动化：安全边界（护栏三防线的落地）",
+        "浏览器_桌面自动化：安全边界（护栏三防线的落地）"
+      ],
+      "order": 52,
+      "sourceFile": "52-浏览器_桌面自动化：安全边界（护栏三防线的落地）.md"
+    },
+    {
+      "name": "浏览器与桌面自动化：评测",
+      "aliases": [
+        "浏览器与桌面自动化：评测",
+        "浏览器/桌面自动化：评测（基准谱系与方法）",
+        "浏览器_桌面自动化：评测（基准谱系与方法）"
+      ],
+      "order": 53,
+      "sourceFile": "53-浏览器_桌面自动化：评测（基准谱系与方法）.md"
+    },
+    {
+      "name": "Agent 评估体系",
+      "aliases": [
+        "Agent 评估体系"
+      ],
+      "order": 55,
+      "sourceFile": "55-Agent 评估体系.md"
+    },
+    {
+      "name": "离线评测集",
+      "aliases": [
+        "L6-01 · 离线评测集",
+        "离线评测集",
+        "L6-01",
+        "L6-01-离线评测集"
+      ],
+      "order": 56,
+      "sourceFile": "56-离线评测集.md"
+    },
+    {
+      "name": "LLM-as-Judge",
+      "aliases": [
+        "L6-03 · LLM-as-Judge",
+        "LLM-as-Judge",
+        "L6-03",
+        "L6-03-LLM-as-Judge"
+      ],
+      "order": 57,
+      "sourceFile": "57-LLM-as-Judge.md"
+    },
+    {
+      "name": "Promptfoo与DeepEval",
+      "aliases": [
+        "L6-04 · Promptfoo与DeepEval",
+        "Promptfoo与DeepEval",
+        "Promptfoo 与 DeepEval 工具对比",
+        "L6-04",
+        "L6-04-Promptfoo与DeepEval"
+      ],
+      "order": 58,
+      "sourceFile": "58-Promptfoo 与 DeepEval 工具对比.md"
+    },
+    {
+      "name": "在线监控",
+      "aliases": [
+        "L6-02 · 在线监控",
+        "在线监控",
+        "L6-02",
+        "L6-02-在线监控"
+      ],
+      "order": 59,
+      "sourceFile": "59-在线监控.md"
+    },
+    {
+      "name": "Trace与Replay",
+      "aliases": [
+        "L6-06 · Trace与Replay",
+        "Trace与Replay",
+        "Trace 与 Replay",
+        "L6-06",
+        "L6-06-Trace与Replay"
+      ],
+      "order": 60,
+      "sourceFile": "60-Trace 与 Replay.md"
+    },
+    {
+      "name": "WebArena",
+      "aliases": [
+        "L6-05 · WebArena",
+        "WebArena",
+        "WebArena 等浏览器基准",
+        "L6-05",
+        "L6-05-WebArena"
+      ],
+      "order": 61,
+      "sourceFile": "61-WebArena 等浏览器基准.md"
+    },
+    {
+      "name": "多智能体拆分",
+      "aliases": [
+        "L7-01 · 多智能体拆分",
+        "多智能体拆分",
+        "L7-01",
+        "L7-01-多智能体拆分"
+      ],
+      "order": 62,
+      "sourceFile": "62-多智能体拆分.md"
+    },
+    {
+      "name": "安全护栏",
+      "aliases": [
+        "L7-02 · 安全护栏",
+        "安全护栏",
+        "L7-02",
+        "L7-02-安全护栏"
+      ],
+      "order": 63,
+      "sourceFile": "63-安全护栏.md"
+    },
+    {
+      "name": "异常治理",
+      "aliases": [
+        "L7-03 · 异常治理",
+        "异常治理",
+        "L7-03",
+        "L7-03-异常治理"
+      ],
+      "order": 64,
+      "sourceFile": "64-异常治理.md"
+    },
+    {
+      "name": "Prompt标准化",
+      "aliases": [
+        "L7-06 · Prompt标准化",
+        "Prompt标准化",
+        "Prompt 标准化",
+        "L7-06",
+        "L7-06-Prompt标准化"
+      ],
+      "order": 65,
+      "sourceFile": "65-Prompt 标准化.md"
+    },
+    {
+      "name": "BadCase归因",
+      "aliases": [
+        "L7-05 · BadCase归因",
+        "BadCase归因",
+        "BadCase 归因",
+        "L7-05",
+        "L7-05-BadCase归因"
+      ],
+      "order": 66,
+      "sourceFile": "66-BadCase 归因.md"
+    },
+    {
+      "name": "灰度放量",
+      "aliases": [
+        "L7-04 · 灰度放量",
+        "灰度放量",
+        "L7-04",
+        "L7-04-灰度放量"
+      ],
+      "order": 67,
+      "sourceFile": "67-灰度放量.md"
+    },
+    {
+      "name": "持久执行与长时程 Agent",
+      "aliases": [
+        "持久执行与长时程 Agent",
+        "Durable Execution"
+      ],
+      "order": 68,
+      "sourceFile": "68-持久执行与长时程 Agent.md"
+    },
+    {
+      "name": "Agent 成本与可靠性经济",
+      "aliases": [
+        "Agent 成本与可靠性经济",
+        "Cost & Reliability Economics"
+      ],
+      "order": 69,
+      "sourceFile": "69-Agent 成本与可靠性经济.md"
+    },
+    {
+      "name": "Agent 智能调度架构",
+      "aliases": [
+        "Agent 智能调度架构"
+      ],
+      "order": 70,
+      "sourceFile": "70-Agent 智能调度架构.md"
+    },
+    {
+      "name": "Agent 企业化集成",
+      "aliases": [
+        "Agent 企业化集成"
+      ],
+      "order": 71,
+      "sourceFile": "71-Agent 企业化集成.md"
+    },
+    {
+      "name": "人机协作模式",
+      "aliases": [
+        "人机协作模式"
+      ],
+      "order": 72,
+      "sourceFile": "72-人机协作模式.md"
+    },
+    {
+      "name": "并行开发模式（AI Coding 多任务协同）",
+      "aliases": [
+        "并行开发模式（AI Coding 多任务协同）",
+        "并行开发模式"
+      ],
+      "order": 75,
+      "sourceFile": "75-并行开发模式.md"
+    },
+    {
+      "name": "规格驱动开发 SDD（Spec-Driven Development）",
+      "aliases": [
+        "规格驱动开发 SDD（Spec-Driven Development）",
+        "规格驱动开发（SDD）"
+      ],
+      "order": 76,
+      "sourceFile": "76-规格驱动开发（SDD）.md"
+    },
+    {
+      "name": "强制 TDD 循环（Test-Driven Development for AI Coding）",
+      "aliases": [
+        "强制 TDD 循环（Test-Driven Development for AI Coding）",
+        "强制 TDD 循环"
+      ],
+      "order": 77,
+      "sourceFile": "77-强制 TDD 循环.md"
+    },
+    {
+      "name": "验证即奖励函数（Verify-as-Reward）",
+      "aliases": [
+        "验证即奖励函数（Verify-as-Reward）",
+        "验证即奖励函数"
+      ],
+      "order": 78,
+      "sourceFile": "78-验证即奖励函数.md"
+    },
+    {
+      "name": "工业界生产落地踩坑与实战优化",
+      "aliases": [
+        "工业界生产落地踩坑与实战优化",
+        "生产落地踩坑与实战优化"
+      ],
+      "order": 80,
+      "sourceFile": "80-生产落地踩坑与实战优化.md"
+    },
+    {
+      "name": "数据分析与 Text-to-SQL Agent",
+      "aliases": [
+        "数据分析与 Text-to-SQL Agent"
+      ],
+      "order": 81,
+      "sourceFile": "81-数据分析与 Text-to-SQL Agent.md"
+    },
+    {
+      "name": "语音与对话式 Agent",
+      "aliases": [
+        "语音与对话式 Agent"
+      ],
+      "order": 82,
+      "sourceFile": "82-语音与对话式 Agent.md"
+    },
+    {
+      "name": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "aliases": [
+        "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+        "事件驱动与 Agent 原生集成层"
+      ],
+      "order": 83,
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md"
+    },
+    {
+      "name": "多智能体失败模式与拜占庭容错",
+      "aliases": [
+        "多智能体失败模式与拜占庭容错"
+      ],
+      "order": 84,
+      "sourceFile": "84-多智能体失败模式与拜占庭容错.md"
+    },
+    {
+      "name": "科研与药物发现 Agent",
+      "aliases": [
+        "科研与药物发现 Agent"
+      ],
+      "order": 85,
+      "sourceFile": "85-科研与药物发现 Agent.md"
+    },
+    {
+      "name": "具身智能 Agent",
+      "aliases": [
+        "具身智能 Agent"
+      ],
+      "order": 86,
+      "sourceFile": "86-具身智能 Agent.md"
+    },
+    {
+      "name": "Agent 本地实战清单：小模型底座 × 八阶段路线",
+      "aliases": [
+        "Agent 本地实战清单：小模型底座 × 八阶段路线",
+        "实战清单"
+      ],
+      "order": 89,
+      "sourceFile": "89-实战清单.md"
+    },
+    {
+      "name": "Agent研发淘汰技术清单",
+      "aliases": [
+        "Agent研发淘汰技术清单",
+        "Agent 研发淘汰技术清单"
+      ],
+      "order": 90,
+      "sourceFile": "90-Agent 研发淘汰技术清单.md"
+    }
+  ],
+  "relations": [
+    {
+      "id": "r6288be7f21",
+      "src": "ReAct",
+      "dst": "Plan-Execute",
+      "label": "协作",
+      "type": "协作",
+      "direction": "symmetric",
+      "sourceFile": "09-ReAct：最经典的 Agent 循环.md",
+      "section": "Related"
+    },
+    {
+      "id": "rcd150f4b0d",
+      "src": "LangGraph",
+      "dst": "ReAct",
+      "label": "实现",
+      "type": "应用",
+      "direction": "directed",
+      "sourceFile": "09-ReAct：最经典的 Agent 循环.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra7c4e34bfb",
+      "src": "ReAct",
+      "dst": "异常治理",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "09-ReAct：最经典的 Agent 循环.md",
+      "section": "Related"
+    },
+    {
+      "id": "r87f83841e9",
+      "src": "多智能体拆分",
+      "dst": "Plan-Execute",
+      "label": "实现",
+      "type": "应用",
+      "direction": "directed",
+      "sourceFile": "14-Plan-Execute：先规划再动手.md",
+      "section": "Related"
+    },
+    {
+      "id": "rb8b5c5c66a",
+      "src": "LangGraph",
+      "dst": "Plan-Execute",
+      "label": "实现",
+      "type": "应用",
+      "direction": "directed",
+      "sourceFile": "14-Plan-Execute：先规划再动手.md",
+      "section": "Related"
+    },
+    {
+      "id": "r3be390d1ec",
+      "src": "多智能体编排模式",
+      "dst": "上下文工程",
+      "label": "对比",
+      "type": "对比",
+      "direction": "symmetric",
+      "sourceFile": "17-多智能体编排模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "r2e37a3350f",
+      "src": "上下文工程",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "Related"
+    },
+    {
+      "id": "rf1341c2b8b",
+      "src": "LLM-as-Judge",
+      "dst": "RAG 评测体系",
+      "label": "前置",
+      "type": "前置",
+      "direction": "directed",
+      "sourceFile": "26-RAG 评测体系.md",
+      "section": "Related"
+    },
+    {
+      "id": "r875b78a1c3",
+      "src": "Promptfoo与DeepEval",
+      "dst": "RAG 评测体系",
+      "label": "实现",
+      "type": "应用",
+      "direction": "directed",
+      "sourceFile": "26-RAG 评测体系.md",
+      "section": "Related"
+    },
+    {
+      "id": "r3d7c18573a",
+      "src": "RAG全链路调优",
+      "dst": "Multimodal RAG",
+      "label": "前置",
+      "type": "前置",
+      "direction": "directed",
+      "sourceFile": "29-多模态 RAG.md",
+      "section": "Related"
+    },
+    {
+      "id": "rb76beb7744",
+      "src": "Environment Engineering",
+      "dst": "Agent Skills 生态",
+      "label": "扩展",
+      "type": "扩展",
+      "direction": "symmetric",
+      "sourceFile": "34-环境工程：给 Agent 一个干净的沙盒.md",
+      "section": "Related"
+    },
+    {
+      "id": "r1c32a6c6d2",
+      "src": "Skill 触发机制与渐进式披露",
+      "dst": "Agent Skills 生态",
+      "label": "前置",
+      "type": "前置",
+      "direction": "directed",
+      "sourceFile": "38-Skill 触发机制与渐进式披露.md",
+      "section": "Related"
+    },
+    {
+      "id": "r3d2cdacf38",
+      "src": "Skill 工程",
+      "dst": "Agent Skills 生态",
+      "label": "前置",
+      "type": "前置",
+      "direction": "directed",
+      "sourceFile": "39-Skill 工程：怎么写一个好 Skill.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra0c2a53433",
+      "src": "Agent 技能管理体系",
+      "dst": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "40-Agent 技能管理体系.md",
+      "section": "Related"
+    },
+    {
+      "id": "r527367362b",
+      "src": "Skill 库压缩与编译治理",
+      "dst": "Skill 自优化总览",
+      "label": "对比",
+      "type": "对比",
+      "direction": "symmetric",
+      "sourceFile": "42-Skill 库压缩与编译治理.md",
+      "section": "Related"
+    },
+    {
+      "id": "refe783b660",
+      "src": "Agent 评估体系",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "前置",
+      "type": "前置",
+      "direction": "directed",
+      "sourceFile": "42-Skill 库压缩与编译治理.md",
+      "section": "Related"
+    },
+    {
+      "id": "rc306b1c4a6",
+      "src": "Agent 评估体系",
+      "dst": "Skill 自优化总览",
+      "label": "前置",
+      "type": "前置",
+      "direction": "directed",
+      "sourceFile": "43-Skill 自优化.md",
+      "section": "Related"
+    },
+    {
+      "id": "r0652fc575e",
+      "src": "Browser Agent工作原理",
+      "dst": "Computer-Use与桌面自动化",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "50-Browser Agent 工作原理.md",
+      "section": "Related"
+    },
+    {
+      "id": "r0c2f211f63",
+      "src": "浏览器与桌面自动化：安全边界",
+      "dst": "Computer-Use与桌面自动化",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "52-浏览器_桌面自动化：安全边界（护栏三防线的落地）.md",
+      "section": "Related"
+    },
+    {
+      "id": "r9646bce26b",
+      "src": "离线评测集",
+      "dst": "LLM-as-Judge",
+      "label": "实现",
+      "type": "应用",
+      "direction": "directed",
+      "sourceFile": "57-LLM-as-Judge.md",
+      "section": "Related"
+    },
+    {
+      "id": "r924fce7a59",
+      "src": "离线评测集",
+      "dst": "Promptfoo与DeepEval",
+      "label": "实现",
+      "type": "应用",
+      "direction": "directed",
+      "sourceFile": "58-Promptfoo 与 DeepEval 工具对比.md",
+      "section": "Related"
+    },
+    {
+      "id": "r7040c71f87",
+      "src": "Promptfoo与DeepEval",
+      "dst": "Prompt标准化",
+      "label": "协作",
+      "type": "协作",
+      "direction": "symmetric",
+      "sourceFile": "58-Promptfoo 与 DeepEval 工具对比.md",
+      "section": "Related"
+    },
+    {
+      "id": "r2dcea7d5b1",
+      "src": "在线监控",
+      "dst": "离线评测集",
+      "label": "协作",
+      "type": "协作",
+      "direction": "symmetric",
+      "sourceFile": "59-在线监控.md",
+      "section": "Related"
+    },
+    {
+      "id": "ree0ea16328",
+      "src": "多智能体拆分",
+      "dst": "多智能体编排模式",
+      "label": "对比",
+      "type": "对比",
+      "direction": "symmetric",
+      "sourceFile": "62-多智能体拆分.md",
+      "section": "Related"
+    },
+    {
+      "id": "r8b12bee5d4",
+      "src": "持久执行与长时程 Agent",
+      "dst": "上下文工程",
+      "label": "对比",
+      "type": "对比",
+      "direction": "symmetric",
+      "sourceFile": "68-持久执行与长时程 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra7c046fbf2",
+      "src": "工具工程",
+      "dst": "持久执行与长时程 Agent",
+      "label": "前置",
+      "type": "前置",
+      "direction": "directed",
+      "sourceFile": "68-持久执行与长时程 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r1f3862b3c9",
+      "src": "Agent 成本与可靠性经济",
+      "dst": "多智能体编排模式",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "69-Agent 成本与可靠性经济.md",
+      "section": "Related"
+    },
+    {
+      "id": "r6c10356d18",
+      "src": "人机协作模式",
+      "dst": "Agent 架构选型决策框架",
+      "label": "对比",
+      "type": "对比",
+      "direction": "symmetric",
+      "sourceFile": "72-人机协作模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "r817e75f28d",
+      "src": "规格驱动开发 SDD（Spec-Driven Development）",
+      "dst": "强制 TDD 循环（Test-Driven Development for AI Coding）",
+      "label": "协作",
+      "type": "协作",
+      "direction": "symmetric",
+      "sourceFile": "76-规格驱动开发（SDD）.md",
+      "section": "Related"
+    },
+    {
+      "id": "r0dc47a61ca",
+      "src": "验证即奖励函数（Verify-as-Reward）",
+      "dst": "Meta-Skill 概念（元技能）",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "78-验证即奖励函数.md",
+      "section": "Related"
+    },
+    {
+      "id": "rc834f2598c",
+      "src": "语音与对话式 Agent",
+      "dst": "安全护栏",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "82-语音与对话式 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "re886983812",
+      "src": "多智能体失败模式与拜占庭容错",
+      "dst": "多 Agent 通信与上下文管理",
+      "label": "风险",
+      "type": "风险",
+      "direction": "symmetric",
+      "sourceFile": "84-多智能体失败模式与拜占庭容错.md",
+      "section": "Related"
+    },
+    {
+      "id": "rd0268544de",
+      "src": "具身智能 Agent",
+      "dst": "持久执行与长时程 Agent",
+      "label": "协作",
+      "type": "协作",
+      "direction": "symmetric",
+      "sourceFile": "86-具身智能 Agent.md",
+      "section": "Related"
+    }
+  ],
+  "mentions": [
+    {
+      "id": "r5554b55ffa",
+      "src": "接口层性能边界",
+      "dst": "Agent 成本与可靠性经济",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "04-接口层性能边界：延迟、容量与可动的杠杆.md",
+      "section": "Related"
+    },
+    {
+      "id": "raf2ff29947",
+      "src": "接口层性能边界",
+      "dst": "上下文窗口管理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "04-接口层性能边界：延迟、容量与可动的杠杆.md",
+      "section": "Related"
+    },
+    {
+      "id": "r173128decb",
+      "src": "接口层性能边界",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "04-接口层性能边界：延迟、容量与可动的杠杆.md",
+      "section": "Related"
+    },
+    {
+      "id": "rf6563ac615",
+      "src": "Agent 架构选型决策框架",
+      "dst": "ReAct",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "06-架构选型：单Agent _ 多 Agent _ 工作流怎么定.md",
+      "section": "与其他概念的关系"
+    },
+    {
+      "id": "rd2fdf5fa0e",
+      "src": "Agent 架构选型决策框架",
+      "dst": "Plan-Execute",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "06-架构选型：单Agent _ 多 Agent _ 工作流怎么定.md",
+      "section": "与其他概念的关系"
+    },
+    {
+      "id": "r61a9b6adbd",
+      "src": "Agent 架构选型决策框架",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "06-架构选型：单Agent _ 多 Agent _ 工作流怎么定.md",
+      "section": "与其他概念的关系"
+    },
+    {
+      "id": "r9fa9500964",
+      "src": "Cynefin 框架（在 Agent 工程中的应用）",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "07-Cynefin 框架：判断问题类型再选方法.md",
+      "section": "Related"
+    },
+    {
+      "id": "rdf112f51a5",
+      "src": "Cynefin 框架（在 Agent 工程中的应用）",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "07-Cynefin 框架：判断问题类型再选方法.md",
+      "section": "Related"
+    },
+    {
+      "id": "rd06916e316",
+      "src": "Cynefin 框架（在 Agent 工程中的应用）",
+      "dst": "Prompt标准化",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "07-Cynefin 框架：判断问题类型再选方法.md",
+      "section": "Related"
+    },
+    {
+      "id": "r65c0bd88ff",
+      "src": "Agent 涌现行为",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "08-涌现行为：Agent 为什么有时很聪明有时很离谱.md",
+      "section": "Related"
+    },
+    {
+      "id": "r5e73ffac7b",
+      "src": "Agent 涌现行为",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "08-涌现行为：Agent 为什么有时很聪明有时很离谱.md",
+      "section": "Related"
+    },
+    {
+      "id": "rce9e346d09",
+      "src": "Agent 涌现行为",
+      "dst": "BadCase归因",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "08-涌现行为：Agent 为什么有时很聪明有时很离谱.md",
+      "section": "Related"
+    },
+    {
+      "id": "r61682a9233",
+      "src": "ReAct",
+      "dst": "Plan-Execute",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "09-ReAct：最经典的 Agent 循环.md",
+      "section": "二、局限与对策（面试必答）"
+    },
+    {
+      "id": "r956a5e7af1",
+      "src": "ReAct",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "09-ReAct：最经典的 Agent 循环.md",
+      "section": "二、局限与对策（面试必答）"
+    },
+    {
+      "id": "r7bea1ee094",
+      "src": "ReAct",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "09-ReAct：最经典的 Agent 循环.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "r75c8e95d45",
+      "src": "LangGraph",
+      "dst": "ReAct",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "10-LangGraph：把循环画成图.md",
+      "section": "二、为什么是状态机而不是链"
+    },
+    {
+      "id": "rb23bed474f",
+      "src": "LangGraph",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "10-LangGraph：把循环画成图.md",
+      "section": "三、状态机设计要点（面试深水区）"
+    },
+    {
+      "id": "r4f04a362eb",
+      "src": "LangGraph",
+      "dst": "Trace与Replay",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "10-LangGraph：把循环画成图.md",
+      "section": "三、状态机设计要点（面试深水区）"
+    },
+    {
+      "id": "r7cd0d01aa3",
+      "src": "LangGraph",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "10-LangGraph：把循环画成图.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "rc4c5f99ea4",
+      "src": "MCP协议",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "11-MCP：让模型能连外部工具的通用协议.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r7f647d8fd4",
+      "src": "MCP协议",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "11-MCP：让模型能连外部工具的通用协议.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r1b5197586a",
+      "src": "MCP协议",
+      "dst": "A2A协议",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "11-MCP：让模型能连外部工具的通用协议.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r400a9efe7a",
+      "src": "A2A协议",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "12-A2A：Agent 之间怎么协作.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "re4e668cb88",
+      "src": "A2A协议",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "12-A2A：Agent 之间怎么协作.md",
+      "section": "Related"
+    },
+    {
+      "id": "r438090a381",
+      "src": "OpenAI Agents SDK",
+      "dst": "LangGraph",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "13-OpenAI Agents SDK：轻量编排.md",
+      "section": "二、与 LangGraph 的取舍"
+    },
+    {
+      "id": "rcaf973f363",
+      "src": "OpenAI Agents SDK",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "13-OpenAI Agents SDK：轻量编排.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "rb8bb2d7fa7",
+      "src": "OpenAI Agents SDK",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "13-OpenAI Agents SDK：轻量编排.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "r10ea7626f3",
+      "src": "OpenAI Agents SDK",
+      "dst": "A2A协议",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "13-OpenAI Agents SDK：轻量编排.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra84ed513cb",
+      "src": "Plan-Execute",
+      "dst": "LangGraph",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "14-Plan-Execute：先规划再动手.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "r3db9fff87b",
+      "src": "Plan-Execute",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "14-Plan-Execute：先规划再动手.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "r4c02c46e4a",
+      "src": "Plan-Execute",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "14-Plan-Execute：先规划再动手.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "r08eed922ed",
+      "src": "多Agent何时优于单Agent",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "16-多 Agent 何时真正优于单 Agent.md",
+      "section": "正文"
+    },
+    {
+      "id": "ra21b6ecd7d",
+      "src": "多Agent何时优于单Agent",
+      "dst": "多智能体失败模式与拜占庭容错",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "16-多 Agent 何时真正优于单 Agent.md",
+      "section": "正文"
+    },
+    {
+      "id": "r1ec5a27f94",
+      "src": "多Agent何时优于单Agent",
+      "dst": "多 Agent 通信与上下文管理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "16-多 Agent 何时真正优于单 Agent.md",
+      "section": "正文"
+    },
+    {
+      "id": "rd6c3e76b18",
+      "src": "多Agent何时优于单Agent",
+      "dst": "Agent 架构选型决策框架",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "16-多 Agent 何时真正优于单 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r898a8abad0",
+      "src": "多Agent何时优于单Agent",
+      "dst": "Agent 成本与可靠性经济",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "16-多 Agent 何时真正优于单 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "rca3b4eb322",
+      "src": "多Agent何时优于单Agent",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "16-多 Agent 何时真正优于单 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "re03d9d44d6",
+      "src": "多智能体编排模式",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "17-多智能体编排模式.md",
+      "section": "正文"
+    },
+    {
+      "id": "r7ee9f65243",
+      "src": "多智能体编排模式",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "17-多智能体编排模式.md",
+      "section": "正文"
+    },
+    {
+      "id": "r743be2feca",
+      "src": "多智能体编排模式",
+      "dst": "工具工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "17-多智能体编排模式.md",
+      "section": "正文"
+    },
+    {
+      "id": "r155f12f227",
+      "src": "多智能体编排模式",
+      "dst": "持久执行与长时程 Agent",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "17-多智能体编排模式.md",
+      "section": "正文"
+    },
+    {
+      "id": "rb4352ea550",
+      "src": "多智能体编排模式",
+      "dst": "Agent 成本与可靠性经济",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "17-多智能体编排模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "rdbba5eccec",
+      "src": "多 Agent 通信与上下文管理",
+      "dst": "A2A协议",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "18-多Agent 通信与上下文管理.md",
+      "section": "通信模式"
+    },
+    {
+      "id": "rbff4ea6d48",
+      "src": "多 Agent 通信与上下文管理",
+      "dst": "Trace与Replay",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "18-多Agent 通信与上下文管理.md",
+      "section": "工程实践"
+    },
+    {
+      "id": "r4e7493b47e",
+      "src": "多 Agent 通信与上下文管理",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "18-多Agent 通信与上下文管理.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra3c9a51961",
+      "src": "多 Agent 通信与上下文管理",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "18-多Agent 通信与上下文管理.md",
+      "section": "Related"
+    },
+    {
+      "id": "r78cf46f8e3",
+      "src": "多 Agent 通信与上下文管理",
+      "dst": "持久执行与长时程 Agent",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "18-多Agent 通信与上下文管理.md",
+      "section": "Related"
+    },
+    {
+      "id": "rd6548b3052",
+      "src": "上下文工程",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "正文"
+    },
+    {
+      "id": "rc3550babb6",
+      "src": "上下文工程",
+      "dst": "Subagent-Driven Development",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "正文"
+    },
+    {
+      "id": "rbf94cca0f4",
+      "src": "上下文工程",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "二、四操作框架（答题主骨架）"
+    },
+    {
+      "id": "r2198917433",
+      "src": "上下文工程",
+      "dst": "RAG全链路调优",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "二、四操作框架（答题主骨架）"
+    },
+    {
+      "id": "rbff794a911",
+      "src": "上下文工程",
+      "dst": "Environment Engineering",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "二、四操作框架（答题主骨架）"
+    },
+    {
+      "id": "r5e5d758bf4",
+      "src": "上下文工程",
+      "dst": "Agent 记忆分层与巩固",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "二、四操作框架（答题主骨架）"
+    },
+    {
+      "id": "rafc43af55d",
+      "src": "上下文工程",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "19-上下文工程：把对的放进窗口.md",
+      "section": "二、四操作框架（答题主骨架）"
+    },
+    {
+      "id": "rd569b7b9af",
+      "src": "上下文窗口管理",
+      "dst": "上下文卫生管理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "20-上下文窗口管理.md",
+      "section": "与相关概念区分"
+    },
+    {
+      "id": "r50d1c785fe",
+      "src": "上下文窗口管理",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "20-上下文窗口管理.md",
+      "section": "与相关概念区分"
+    },
+    {
+      "id": "r33db11aa96",
+      "src": "上下文窗口管理",
+      "dst": "Agent 记忆分层与巩固",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "20-上下文窗口管理.md",
+      "section": "装不下时的工程响应（按成本递增）"
+    },
+    {
+      "id": "r10c45e23c9",
+      "src": "上下文窗口管理",
+      "dst": "RAG全链路调优",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "20-上下文窗口管理.md",
+      "section": "Related"
+    },
+    {
+      "id": "r85eeda3704",
+      "src": "上下文卫生管理",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "21-上下文卫生管理：别让垃圾进窗口.md",
+      "section": "正文"
+    },
+    {
+      "id": "rd1b74ef98d",
+      "src": "上下文卫生管理",
+      "dst": "RAG全链路调优",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "21-上下文卫生管理：别让垃圾进窗口.md",
+      "section": "卫生检查清单"
+    },
+    {
+      "id": "r370935c326",
+      "src": "上下文卫生管理",
+      "dst": "Agent 记忆分层与巩固",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "21-上下文卫生管理：别让垃圾进窗口.md",
+      "section": "卫生检查清单"
+    },
+    {
+      "id": "r77a376d762",
+      "src": "Agent 记忆分层与巩固",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "22-Agent 记忆分层与巩固.md",
+      "section": "正文"
+    },
+    {
+      "id": "r380511568a",
+      "src": "Agent 记忆分层与巩固",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "22-Agent 记忆分层与巩固.md",
+      "section": "正文"
+    },
+    {
+      "id": "re2e4eb6dc8",
+      "src": "Agent 记忆分层与巩固",
+      "dst": "Subagent-Driven Development",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "22-Agent 记忆分层与巩固.md",
+      "section": "Related"
+    },
+    {
+      "id": "r4788d83a45",
+      "src": "Agent 记忆分层与巩固",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "22-Agent 记忆分层与巩固.md",
+      "section": "Related"
+    },
+    {
+      "id": "r667bf721d6",
+      "src": "RAG全链路调优",
+      "dst": "RAG 评测体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "23-RAG 全链路调优.md",
+      "section": "正文"
+    },
+    {
+      "id": "r1d22b83a21",
+      "src": "RAG全链路调优",
+      "dst": "Embedding 与 Reranker 选型",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "23-RAG 全链路调优.md",
+      "section": "四、多路召回融合：RRF"
+    },
+    {
+      "id": "r258e1993bb",
+      "src": "RAG全链路调优",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "23-RAG 全链路调优.md",
+      "section": "五、故障归因方法论（面试深水区）"
+    },
+    {
+      "id": "rb9605a048c",
+      "src": "RAG全链路调优",
+      "dst": "GraphRAG",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "23-RAG 全链路调优.md",
+      "section": "Related"
+    },
+    {
+      "id": "r7567440b11",
+      "src": "RAG全链路调优",
+      "dst": "Agentic RAG",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "23-RAG 全链路调优.md",
+      "section": "Related"
+    },
+    {
+      "id": "rc644a715c5",
+      "src": "RAG全链路调优",
+      "dst": "向量数据库",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "23-RAG 全链路调优.md",
+      "section": "Related"
+    },
+    {
+      "id": "rd123955ac4",
+      "src": "Embedding 与 Reranker 选型",
+      "dst": "RAG 评测体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "24-Embedding 与 Reranker 选型.md",
+      "section": "四、调参顺序（有了评测之后）"
+    },
+    {
+      "id": "r7f75a3a668",
+      "src": "Embedding 与 Reranker 选型",
+      "dst": "向量数据库",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "24-Embedding 与 Reranker 选型.md",
+      "section": "五、面试追问链"
+    },
+    {
+      "id": "r4ffcc178e0",
+      "src": "向量数据库",
+      "dst": "Multimodal RAG",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "25-向量数据库选型.md",
+      "section": "Related"
+    },
+    {
+      "id": "r7077a2ab13",
+      "src": "RAG 评测体系",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "26-RAG 评测体系.md",
+      "section": "四、评测集怎么建（RAG 三元组）"
+    },
+    {
+      "id": "r92d518abc9",
+      "src": "RAG 评测体系",
+      "dst": "在线监控",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "26-RAG 评测体系.md",
+      "section": "五、用指标组合反查故障（面试杀手锏）"
+    },
+    {
+      "id": "re897d2629a",
+      "src": "RAG 评测体系",
+      "dst": "Promptfoo与DeepEval",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "26-RAG 评测体系.md",
+      "section": "七、面试追问链"
+    },
+    {
+      "id": "r34c1f8e8e6",
+      "src": "RAG 评测体系",
+      "dst": "LLM-as-Judge",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "26-RAG 评测体系.md",
+      "section": "七、面试追问链"
+    },
+    {
+      "id": "r999e2c777e",
+      "src": "RAG 评测体系",
+      "dst": "向量数据库",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "26-RAG 评测体系.md",
+      "section": "Related"
+    },
+    {
+      "id": "re33d7de27c",
+      "src": "GraphRAG",
+      "dst": "向量数据库",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "27-GraphRAG：用图结构补关系.md",
+      "section": "Related"
+    },
+    {
+      "id": "r03ef999512",
+      "src": "GraphRAG",
+      "dst": "Agentic RAG",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "27-GraphRAG：用图结构补关系.md",
+      "section": "Related"
+    },
+    {
+      "id": "r4ae25a7104",
+      "src": "Agentic RAG",
+      "dst": "MCP协议",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "28-Agentic RAG：让 Agent 自己决定检索.md",
+      "section": "二、关键设计点"
+    },
+    {
+      "id": "rb109444d0c",
+      "src": "Agentic RAG",
+      "dst": "ReAct",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "28-Agentic RAG：让 Agent 自己决定检索.md",
+      "section": "二、关键设计点"
+    },
+    {
+      "id": "rf7fe2886bc",
+      "src": "Agentic RAG",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "28-Agentic RAG：让 Agent 自己决定检索.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "r9edfae3e79",
+      "src": "Multimodal RAG",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "29-多模态 RAG.md",
+      "section": "三、面试追问链"
+    },
+    {
+      "id": "r3d3580507d",
+      "src": "Harness Engineering",
+      "dst": "代码编辑格式与 hashline",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md",
+      "section": "Key Takeaways"
+    },
+    {
+      "id": "r6d66b0e646",
+      "src": "Harness Engineering",
+      "dst": "Environment Engineering",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md",
+      "section": "Key Takeaways"
+    },
+    {
+      "id": "ra3e99d7e61",
+      "src": "Harness Engineering",
+      "dst": "Loop Engineering",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md",
+      "section": "与其他范式的关系"
+    },
+    {
+      "id": "rd424f3f9f9",
+      "src": "Harness Engineering",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md",
+      "section": "与其他范式的关系"
+    },
+    {
+      "id": "r7c8d63c367",
+      "src": "Harness Engineering",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md",
+      "section": "Related"
+    },
+    {
+      "id": "rb01ecff20a",
+      "src": "Harness Engineering",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md",
+      "section": "Related"
+    },
+    {
+      "id": "r45bea2aa95",
+      "src": "Harness Engineering",
+      "dst": "Agent Skills 生态",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "31-Harness 工程：让 Agent 可控地干活.md",
+      "section": "Related"
+    },
+    {
+      "id": "re4ceb9a1f6",
+      "src": "Loop Engineering",
+      "dst": "Environment Engineering",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "32-Loop 工程：把循环设计好.md",
+      "section": "Key Takeaways"
+    },
+    {
+      "id": "r8e6751493c",
+      "src": "Loop Engineering",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "32-Loop 工程：把循环设计好.md",
+      "section": "Related"
+    },
+    {
+      "id": "rc397d12e15",
+      "src": "Loop Engineering",
+      "dst": "持久执行与长时程 Agent",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "32-Loop 工程：把循环设计好.md",
+      "section": "Related"
+    },
+    {
+      "id": "r890c6d6945",
+      "src": "Loop Engineering",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "32-Loop 工程：把循环设计好.md",
+      "section": "Related"
+    },
+    {
+      "id": "r632c4cae3f",
+      "src": "工具工程",
+      "dst": "MCP协议",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md",
+      "section": "正文"
+    },
+    {
+      "id": "r6d5758172e",
+      "src": "工具工程",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md",
+      "section": "正文"
+    },
+    {
+      "id": "re7f6c6af01",
+      "src": "工具工程",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md",
+      "section": "正文"
+    },
+    {
+      "id": "r41a905c53e",
+      "src": "工具工程",
+      "dst": "代码编辑格式与 hashline",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md",
+      "section": "六、编辑格式：coding agent 的工具接口典型子类"
+    },
+    {
+      "id": "re340d6935f",
+      "src": "工具工程",
+      "dst": "多智能体拆分",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md",
+      "section": "七、面试追问"
+    },
+    {
+      "id": "r68e5b83b36",
+      "src": "工具工程",
+      "dst": "Environment Engineering",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md",
+      "section": "Related"
+    },
+    {
+      "id": "r07da2484ef",
+      "src": "工具工程",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "33-工具工程：工具就是Agent 的手和眼.md",
+      "section": "Related"
+    },
+    {
+      "id": "rd33b2e7df9",
+      "src": "代码编辑格式与 hashline",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "35-编辑格式与 hashline.md",
+      "section": "Related"
+    },
+    {
+      "id": "rb8a15dfd10",
+      "src": "Subagent-Driven Development",
+      "dst": "Agent Skills 生态",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "36-Subagent 驱动开发.md",
+      "section": "Related"
+    },
+    {
+      "id": "r73b2f239d6",
+      "src": "ML 速览：4 个被 Skill 章节反复借用的词",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "37-ML 速览：4 个被 Skill 章节借用的词.md",
+      "section": "4. 奖励（reward）= 老师给的打分"
+    },
+    {
+      "id": "rb19554bdd6",
+      "src": "ML 速览：4 个被 Skill 章节反复借用的词",
+      "dst": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "37-ML 速览：4 个被 Skill 章节借用的词.md",
+      "section": "4. 奖励（reward）= 老师给的打分"
+    },
+    {
+      "id": "r0a43a9ba8f",
+      "src": "ML 速览：4 个被 Skill 章节反复借用的词",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "37-ML 速览：4 个被 Skill 章节借用的词.md",
+      "section": "4. 奖励（reward）= 老师给的打分"
+    },
+    {
+      "id": "ra7fd2fd155",
+      "src": "Skill 触发机制与渐进式披露",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "38-Skill 触发机制与渐进式披露.md",
+      "section": "正文"
+    },
+    {
+      "id": "r67ddf23921",
+      "src": "Skill 触发机制与渐进式披露",
+      "dst": "Agent Skills 生态",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "38-Skill 触发机制与渐进式披露.md",
+      "section": "正文"
+    },
+    {
+      "id": "rd92020fb18",
+      "src": "Skill 触发机制与渐进式披露",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "38-Skill 触发机制与渐进式披露.md",
+      "section": "正文"
+    },
+    {
+      "id": "r8c3b3a6ca5",
+      "src": "Skill 触发机制与渐进式披露",
+      "dst": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "38-Skill 触发机制与渐进式披露.md",
+      "section": "正文"
+    },
+    {
+      "id": "r8b22a21c40",
+      "src": "Skill 触发机制与渐进式披露",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "38-Skill 触发机制与渐进式披露.md",
+      "section": "三、与既有知识的关系（避免重复）"
+    },
+    {
+      "id": "r1933a93b89",
+      "src": "Skill 工程",
+      "dst": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "39-Skill 工程：怎么写一个好 Skill.md",
+      "section": "正文"
+    },
+    {
+      "id": "r657c6a7c51",
+      "src": "Skill 工程",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "39-Skill 工程：怎么写一个好 Skill.md",
+      "section": "正文"
+    },
+    {
+      "id": "rd901d7a38b",
+      "src": "Skill 工程",
+      "dst": "Subagent-Driven Development",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "39-Skill 工程：怎么写一个好 Skill.md",
+      "section": "Related"
+    },
+    {
+      "id": "rde5bb69a37",
+      "src": "Agent 技能管理体系",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "40-Agent 技能管理体系.md",
+      "section": "正文"
+    },
+    {
+      "id": "reae886fce1",
+      "src": "Agent 技能管理体系",
+      "dst": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "40-Agent 技能管理体系.md",
+      "section": "正文"
+    },
+    {
+      "id": "rcf5a36bb2d",
+      "src": "Agent 技能管理体系",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "40-Agent 技能管理体系.md",
+      "section": "正文"
+    },
+    {
+      "id": "r36721f1632",
+      "src": "Agent 技能管理体系",
+      "dst": "Meta-Skill 概念（元技能）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "40-Agent 技能管理体系.md",
+      "section": "正文"
+    },
+    {
+      "id": "r575b402425",
+      "src": "Agent 技能管理体系",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "40-Agent 技能管理体系.md",
+      "section": "Related"
+    },
+    {
+      "id": "r85b54044c6",
+      "src": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "41-Skill 过拟合问题.md",
+      "section": "正文"
+    },
+    {
+      "id": "rd3388006a6",
+      "src": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "41-Skill 过拟合问题.md",
+      "section": "Related"
+    },
+    {
+      "id": "r123a9e8b95",
+      "src": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "dst": "Meta-Skill 概念（元技能）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "41-Skill 过拟合问题.md",
+      "section": "Related"
+    },
+    {
+      "id": "rfb9368aa0d",
+      "src": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "dst": "BadCase归因",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "41-Skill 过拟合问题.md",
+      "section": "Related"
+    },
+    {
+      "id": "r840bc4167d",
+      "src": "Skill 库压缩与编译治理",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "42-Skill 库压缩与编译治理.md",
+      "section": "正文"
+    },
+    {
+      "id": "r8621935a65",
+      "src": "Skill 库压缩与编译治理",
+      "dst": "Agent Skills 生态",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "42-Skill 库压缩与编译治理.md",
+      "section": "Related"
+    },
+    {
+      "id": "r4a8341f5f9",
+      "src": "Skill 自优化总览",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "43-Skill 自优化.md",
+      "section": "Key Takeaways"
+    },
+    {
+      "id": "rcee05f21d5",
+      "src": "Skill 自进化三范式（Trace2Skill / EvoSkill / SkillOpt）",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "44-Skill 自进化：三大算法流派（Trace2Skill_EvoSkill_SkillOpt）.md",
+      "section": "正文"
+    },
+    {
+      "id": "rff48289b4a",
+      "src": "Skill 自进化三范式（Trace2Skill / EvoSkill / SkillOpt）",
+      "dst": "Meta-Skill 概念（元技能）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "44-Skill 自进化：三大算法流派（Trace2Skill_EvoSkill_SkillOpt）.md",
+      "section": "SkillOpt 详解"
+    },
+    {
+      "id": "rfa3b529597",
+      "src": "Skill 自进化三范式（Trace2Skill / EvoSkill / SkillOpt）",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "44-Skill 自进化：三大算法流派（Trace2Skill_EvoSkill_SkillOpt）.md",
+      "section": "Related"
+    },
+    {
+      "id": "rb25b797288",
+      "src": "Skill 自进化三范式（Trace2Skill / EvoSkill / SkillOpt）",
+      "dst": "验证即奖励函数（Verify-as-Reward）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "44-Skill 自进化：三大算法流派（Trace2Skill_EvoSkill_SkillOpt）.md",
+      "section": "Related"
+    },
+    {
+      "id": "rfac49a0135",
+      "src": "Skill 自动优化三大范式",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "45-Skill 优化时机：离线_在线_混合三大范式.md",
+      "section": "离线批量优化要点"
+    },
+    {
+      "id": "r0594e8fdce",
+      "src": "Skill 自动优化三大范式",
+      "dst": "BadCase归因",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "45-Skill 优化时机：离线_在线_混合三大范式.md",
+      "section": "离线批量优化要点"
+    },
+    {
+      "id": "ra4ac5a9e99",
+      "src": "Skill 自动优化三大范式",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "45-Skill 优化时机：离线_在线_混合三大范式.md",
+      "section": "Related"
+    },
+    {
+      "id": "rf61a3c1186",
+      "src": "Skill 自动优化三大范式",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "45-Skill 优化时机：离线_在线_混合三大范式.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra2947d8aec",
+      "src": "Agent Skills 生态",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "46-Agent Skills 生态.md",
+      "section": "四大 Skill Pack 哲学对比"
+    },
+    {
+      "id": "r5b6f3630ab",
+      "src": "Agent Skills 生态",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "46-Agent Skills 生态.md",
+      "section": "Related"
+    },
+    {
+      "id": "r425f2acacf",
+      "src": "Meta-Skill 概念（元技能）",
+      "dst": "Skill 库压缩与编译治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "47-Meta-Skill 概念.md",
+      "section": "Related"
+    },
+    {
+      "id": "r9e9449789a",
+      "src": "Meta-Skill 概念（元技能）",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "47-Meta-Skill 概念.md",
+      "section": "Related"
+    },
+    {
+      "id": "r1ca92095e7",
+      "src": "Meta-Skill 概念（元技能）",
+      "dst": "Agent 记忆分层与巩固",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "47-Meta-Skill 概念.md",
+      "section": "Related"
+    },
+    {
+      "id": "r693d1e7f71",
+      "src": "Instinct 概念（工程本能/非结构化经验）",
+      "dst": "Agent 记忆分层与巩固",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "48-Instinct 概念.md",
+      "section": "与 Memory 分层的关系"
+    },
+    {
+      "id": "r1f6686ccf5",
+      "src": "Instinct 概念（工程本能/非结构化经验）",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "48-Instinct 概念.md",
+      "section": "Related"
+    },
+    {
+      "id": "r32d5d69f2b",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "Skill 自优化总览",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "正文"
+    },
+    {
+      "id": "r26d4ade76c",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "二、核心决策：改 Harness / 改 Skill / 训模型"
+    },
+    {
+      "id": "rab595462ba",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "RAG全链路调优",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "二、核心决策：改 Harness / 改 Skill / 训模型"
+    },
+    {
+      "id": "rf83c3be80d",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "持久执行与长时程 Agent",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "二、核心决策：改 Harness / 改 Skill / 训模型"
+    },
+    {
+      "id": "r213df0a91b",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "验证即奖励函数（Verify-as-Reward）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "三、Agent 特有的三个后训练议题"
+    },
+    {
+      "id": "r386902a56b",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "Agent 成本与可靠性经济",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "三、Agent 特有的三个后训练议题"
+    },
+    {
+      "id": "raa37eac075",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "Meta-Skill 概念（元技能）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "四、与 Skill 自进化的边界：改权重 vs 改文本"
+    },
+    {
+      "id": "r3b613fd289",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "五、谬误与陷阱（借鉴博杰《AI Infra》体例）"
+    },
+    {
+      "id": "rac5164d6e0",
+      "src": "Agent 模型后训练：四阶段全景与「训模型 vs 改工程」决策",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "49-模型后训练：什么时候训模型，什么时候改工程.md",
+      "section": "Related"
+    },
+    {
+      "id": "r28bd2d65ec",
+      "src": "Browser Agent工作原理",
+      "dst": "Computer-Use与桌面自动化",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "50-Browser Agent 工作原理.md",
+      "section": "正文"
+    },
+    {
+      "id": "r7de11a6fa7",
+      "src": "Browser Agent工作原理",
+      "dst": "浏览器与桌面自动化：安全边界",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "50-Browser Agent 工作原理.md",
+      "section": "正文"
+    },
+    {
+      "id": "rff68a00fa4",
+      "src": "Browser Agent工作原理",
+      "dst": "浏览器与桌面自动化：评测",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "50-Browser Agent 工作原理.md",
+      "section": "正文"
+    },
+    {
+      "id": "rd17f674f10",
+      "src": "Browser Agent工作原理",
+      "dst": "工具工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "50-Browser Agent 工作原理.md",
+      "section": "四、规划—执行循环"
+    },
+    {
+      "id": "r4539220ceb",
+      "src": "Browser Agent工作原理",
+      "dst": "MCP协议",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "50-Browser Agent 工作原理.md",
+      "section": "八、Browser Agent 与 MCP / 工具调用的关系"
+    },
+    {
+      "id": "rb5fe1980ca",
+      "src": "Browser Agent工作原理",
+      "dst": "WebArena",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "50-Browser Agent 工作原理.md",
+      "section": "十、面试追问"
+    },
+    {
+      "id": "rf8c413cd0b",
+      "src": "Computer-Use与桌面自动化",
+      "dst": "浏览器与桌面自动化：安全边界",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "51-Computer-Use 与桌面自动化.md",
+      "section": "正文"
+    },
+    {
+      "id": "rcfa6e77d59",
+      "src": "Computer-Use与桌面自动化",
+      "dst": "浏览器与桌面自动化：评测",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "51-Computer-Use 与桌面自动化.md",
+      "section": "正文"
+    },
+    {
+      "id": "r625c094503",
+      "src": "Computer-Use与桌面自动化",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "51-Computer-Use 与桌面自动化.md",
+      "section": "六、桌面自动化的风险面远大于浏览器"
+    },
+    {
+      "id": "r0ef9cce7eb",
+      "src": "Computer-Use与桌面自动化",
+      "dst": "WebArena",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "51-Computer-Use 与桌面自动化.md",
+      "section": "Related"
+    },
+    {
+      "id": "r93e8061191",
+      "src": "浏览器与桌面自动化：安全边界",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "52-浏览器_桌面自动化：安全边界（护栏三防线的落地）.md",
+      "section": "正文"
+    },
+    {
+      "id": "r93ab8ad750",
+      "src": "浏览器与桌面自动化：安全边界",
+      "dst": "浏览器与桌面自动化：评测",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "52-浏览器_桌面自动化：安全边界（护栏三防线的落地）.md",
+      "section": "正文"
+    },
+    {
+      "id": "r6f58314d09",
+      "src": "浏览器与桌面自动化：安全边界",
+      "dst": "工具工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "52-浏览器_桌面自动化：安全边界（护栏三防线的落地）.md",
+      "section": "三、权限分级与最小授权"
+    },
+    {
+      "id": "r0fed830095",
+      "src": "浏览器与桌面自动化：评测",
+      "dst": "WebArena",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "53-浏览器_桌面自动化：评测（基准谱系与方法）.md",
+      "section": "正文"
+    },
+    {
+      "id": "r7c39bb490b",
+      "src": "浏览器与桌面自动化：评测",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "53-浏览器_桌面自动化：评测（基准谱系与方法）.md",
+      "section": "Related"
+    },
+    {
+      "id": "rbfcb5cba32",
+      "src": "离线评测集",
+      "dst": "Promptfoo与DeepEval",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "56-离线评测集.md",
+      "section": "三、工程化实践"
+    },
+    {
+      "id": "rc9669071ca",
+      "src": "离线评测集",
+      "dst": "LLM-as-Judge",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "56-离线评测集.md",
+      "section": "三、工程化实践"
+    },
+    {
+      "id": "r5b2265fb59",
+      "src": "离线评测集",
+      "dst": "在线监控",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "56-离线评测集.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "rf349072023",
+      "src": "离线评测集",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "56-离线评测集.md",
+      "section": "Related"
+    },
+    {
+      "id": "r4c45e0f431",
+      "src": "LLM-as-Judge",
+      "dst": "在线监控",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "57-LLM-as-Judge.md",
+      "section": "三、应用场景全景"
+    },
+    {
+      "id": "rb45f63dbe6",
+      "src": "LLM-as-Judge",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "57-LLM-as-Judge.md",
+      "section": "Related"
+    },
+    {
+      "id": "rcaaa220362",
+      "src": "Promptfoo与DeepEval",
+      "dst": "LLM-as-Judge",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "58-Promptfoo 与 DeepEval 工具对比.md",
+      "section": "Related"
+    },
+    {
+      "id": "rc6ad4845c4",
+      "src": "在线监控",
+      "dst": "BadCase归因",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "59-在线监控.md",
+      "section": "Related"
+    },
+    {
+      "id": "r94835f23f5",
+      "src": "在线监控",
+      "dst": "Trace与Replay",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "59-在线监控.md",
+      "section": "Related"
+    },
+    {
+      "id": "r314061c9bc",
+      "src": "在线监控",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "59-在线监控.md",
+      "section": "Related"
+    },
+    {
+      "id": "rb79221f0e4",
+      "src": "Trace与Replay",
+      "dst": "BadCase归因",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "60-Trace 与 Replay.md",
+      "section": "三、Trace 的三大用途"
+    },
+    {
+      "id": "r0bf21b9e42",
+      "src": "Trace与Replay",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "60-Trace 与 Replay.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r3f72e0db9e",
+      "src": "Trace与Replay",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "60-Trace 与 Replay.md",
+      "section": "Related"
+    },
+    {
+      "id": "r23ab360995",
+      "src": "WebArena",
+      "dst": "灰度放量",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "61-WebArena 等浏览器基准.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r845f08b141",
+      "src": "WebArena",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "61-WebArena 等浏览器基准.md",
+      "section": "Related"
+    },
+    {
+      "id": "rd3c970979f",
+      "src": "多智能体拆分",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "62-多智能体拆分.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r74e1e620d3",
+      "src": "安全护栏",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "63-安全护栏.md",
+      "section": "三、工程要点"
+    },
+    {
+      "id": "rb2de2e9ae5",
+      "src": "异常治理",
+      "dst": "在线监控",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "64-异常治理.md",
+      "section": "三、面试追问链（\"工具调用失败怎么办\"是原题高频）"
+    },
+    {
+      "id": "r2cf3f30fdf",
+      "src": "异常治理",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "64-异常治理.md",
+      "section": "三、面试追问链（\"工具调用失败怎么办\"是原题高频）"
+    },
+    {
+      "id": "r4d701843ef",
+      "src": "Prompt标准化",
+      "dst": "Promptfoo与DeepEval",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "65-Prompt 标准化.md",
+      "section": "二、四件套"
+    },
+    {
+      "id": "r14e287f54a",
+      "src": "Prompt标准化",
+      "dst": "灰度放量",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "65-Prompt 标准化.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r1a90da4d6d",
+      "src": "Prompt标准化",
+      "dst": "BadCase归因",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "65-Prompt 标准化.md",
+      "section": "Related"
+    },
+    {
+      "id": "re25f5359c5",
+      "src": "BadCase归因",
+      "dst": "RAG全链路调优",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "66-BadCase 归因.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra2df2aaef3",
+      "src": "BadCase归因",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "66-BadCase 归因.md",
+      "section": "Related"
+    },
+    {
+      "id": "rc8bda5235f",
+      "src": "BadCase归因",
+      "dst": "灰度放量",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "66-BadCase 归因.md",
+      "section": "Related"
+    },
+    {
+      "id": "r705033b72c",
+      "src": "灰度放量",
+      "dst": "离线评测集",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "67-灰度放量.md",
+      "section": "一、为什么 LLM 应用特别需要灰度"
+    },
+    {
+      "id": "rbc70e7f4e6",
+      "src": "灰度放量",
+      "dst": "在线监控",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "67-灰度放量.md",
+      "section": "四、面试追问链"
+    },
+    {
+      "id": "r6204e46c5e",
+      "src": "持久执行与长时程 Agent",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "68-持久执行与长时程 Agent.md",
+      "section": "正文"
+    },
+    {
+      "id": "r9f2f441a0b",
+      "src": "持久执行与长时程 Agent",
+      "dst": "Agent 记忆分层与巩固",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "68-持久执行与长时程 Agent.md",
+      "section": "正文"
+    },
+    {
+      "id": "rd9ff5b98fd",
+      "src": "持久执行与长时程 Agent",
+      "dst": "工具工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "68-持久执行与长时程 Agent.md",
+      "section": "正文"
+    },
+    {
+      "id": "r6c8a3a3ab4",
+      "src": "持久执行与长时程 Agent",
+      "dst": "Agent 成本与可靠性经济",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "68-持久执行与长时程 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r4b6dc259af",
+      "src": "持久执行与长时程 Agent",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "68-持久执行与长时程 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r01fa6b9b3d",
+      "src": "Agent 成本与可靠性经济",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "69-Agent 成本与可靠性经济.md",
+      "section": "正文"
+    },
+    {
+      "id": "rb3033f5a82",
+      "src": "Agent 成本与可靠性经济",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "69-Agent 成本与可靠性经济.md",
+      "section": "正文"
+    },
+    {
+      "id": "r727a5b7be4",
+      "src": "Agent 成本与可靠性经济",
+      "dst": "工具工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "69-Agent 成本与可靠性经济.md",
+      "section": "六、一个反直觉点：能力越强，可靠性可能越差"
+    },
+    {
+      "id": "r74ebfc54dc",
+      "src": "Agent 智能调度架构",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "70-Agent 智能调度架构.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra1ad9a8a46",
+      "src": "Agent 智能调度架构",
+      "dst": "持久执行与长时程 Agent",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "70-Agent 智能调度架构.md",
+      "section": "Related"
+    },
+    {
+      "id": "r116b0cc8dd",
+      "src": "Agent 企业化集成",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "71-Agent 企业化集成.md",
+      "section": "Related"
+    },
+    {
+      "id": "r2794b9c231",
+      "src": "Agent 企业化集成",
+      "dst": "灰度放量",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "71-Agent 企业化集成.md",
+      "section": "Related"
+    },
+    {
+      "id": "r2925172062",
+      "src": "Agent 企业化集成",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "71-Agent 企业化集成.md",
+      "section": "Related"
+    },
+    {
+      "id": "r482d8ae838",
+      "src": "人机协作模式",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "72-人机协作模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "r974c25baa3",
+      "src": "人机协作模式",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "72-人机协作模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "r0596ce7a94",
+      "src": "人机协作模式",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "72-人机协作模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "rb85f740a2c",
+      "src": "并行开发模式（AI Coding 多任务协同）",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "75-并行开发模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "reed9206b3a",
+      "src": "并行开发模式（AI Coding 多任务协同）",
+      "dst": "Subagent-Driven Development",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "75-并行开发模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "ra9e9bb04f7",
+      "src": "并行开发模式（AI Coding 多任务协同）",
+      "dst": "强制 TDD 循环（Test-Driven Development for AI Coding）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "75-并行开发模式.md",
+      "section": "Related"
+    },
+    {
+      "id": "r4cd180547b",
+      "src": "规格驱动开发 SDD（Spec-Driven Development）",
+      "dst": "Plan-Execute",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "76-规格驱动开发（SDD）.md",
+      "section": "Related"
+    },
+    {
+      "id": "r90b81a69ae",
+      "src": "强制 TDD 循环（Test-Driven Development for AI Coding）",
+      "dst": "Skill 工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "77-强制 TDD 循环.md",
+      "section": "与 [[Skill工程]] 的关系"
+    },
+    {
+      "id": "r075dc3db08",
+      "src": "验证即奖励函数（Verify-as-Reward）",
+      "dst": "Meta-Skill 概念（元技能）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "78-验证即奖励函数.md",
+      "section": "与 RL 的对比"
+    },
+    {
+      "id": "r47d52abe6e",
+      "src": "验证即奖励函数（Verify-as-Reward）",
+      "dst": "Skill 过拟合问题（企业级 Skill 进化的陷阱）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "78-验证即奖励函数.md",
+      "section": "Related"
+    },
+    {
+      "id": "rda0cab4b07",
+      "src": "数据分析与 Text-to-SQL Agent",
+      "dst": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "81-数据分析与 Text-to-SQL Agent.md",
+      "section": "一、为什么不能直接套普通 RAG"
+    },
+    {
+      "id": "rfdd06b06ac",
+      "src": "数据分析与 Text-to-SQL Agent",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "81-数据分析与 Text-to-SQL Agent.md",
+      "section": "二、生产可用架构（LinkedIn 内部实践, KDD'25）"
+    },
+    {
+      "id": "r6a9ea2e755",
+      "src": "数据分析与 Text-to-SQL Agent",
+      "dst": "Agentic RAG",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "81-数据分析与 Text-to-SQL Agent.md",
+      "section": "三、开源实现参考"
+    },
+    {
+      "id": "r9d7b63f04f",
+      "src": "数据分析与 Text-to-SQL Agent",
+      "dst": "多智能体失败模式与拜占庭容错",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "81-数据分析与 Text-to-SQL Agent.md",
+      "section": "四、评测与陷阱"
+    },
+    {
+      "id": "rbc2e12bdee",
+      "src": "数据分析与 Text-to-SQL Agent",
+      "dst": "RAG全链路调优",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "81-数据分析与 Text-to-SQL Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "rd229624a30",
+      "src": "语音与对话式 Agent",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "82-语音与对话式 Agent.md",
+      "section": "二、技术栈与工程要点"
+    },
+    {
+      "id": "ra80bc60e0d",
+      "src": "语音与对话式 Agent",
+      "dst": "工具工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "82-语音与对话式 Agent.md",
+      "section": "二、技术栈与工程要点"
+    },
+    {
+      "id": "rf4f7e15aeb",
+      "src": "语音与对话式 Agent",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "82-语音与对话式 Agent.md",
+      "section": "二、技术栈与工程要点"
+    },
+    {
+      "id": "r42cd045189",
+      "src": "语音与对话式 Agent",
+      "dst": "多智能体失败模式与拜占庭容错",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "82-语音与对话式 Agent.md",
+      "section": "五、落地 checklist"
+    },
+    {
+      "id": "r74807cbc81",
+      "src": "语音与对话式 Agent",
+      "dst": "Computer-Use与桌面自动化",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "82-语音与对话式 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "rc469a912fd",
+      "src": "语音与对话式 Agent",
+      "dst": "人机协作模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "82-语音与对话式 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r06fc1d6b36",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "上下文工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "二、Agent 原生集成层 = Agent 的\"操作系统\""
+    },
+    {
+      "id": "r0dac8dcacc",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "上下文卫生管理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "二、Agent 原生集成层 = Agent 的\"操作系统\""
+    },
+    {
+      "id": "rbe507819fd",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "Trace与Replay",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "二、Agent 原生集成层 = Agent 的\"操作系统\""
+    },
+    {
+      "id": "r99896f056c",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "Agent 评估体系",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "二、Agent 原生集成层 = Agent 的\"操作系统\""
+    },
+    {
+      "id": "r13c9864fd6",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "多智能体失败模式与拜占庭容错",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "四、与本书现有章节的关系"
+    },
+    {
+      "id": "r3d3fde5aa6",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "安全护栏",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "Related"
+    },
+    {
+      "id": "r1e13486d44",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "异常治理",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "Related"
+    },
+    {
+      "id": "re1c3151770",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "工具工程",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "Related"
+    },
+    {
+      "id": "r1afa75b6ad",
+      "src": "事件驱动与 Agent 原生集成层（含熔断与审批阈值）",
+      "dst": "持久执行与长时程 Agent",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "83-事件驱动与 Agent 原生集成层.md",
+      "section": "Related"
+    },
+    {
+      "id": "red53d727b0",
+      "src": "多智能体失败模式与拜占庭容错",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "84-多智能体失败模式与拜占庭容错.md",
+      "section": "四、对本书编排章的校正"
+    },
+    {
+      "id": "r85722a89ed",
+      "src": "多智能体失败模式与拜占庭容错",
+      "dst": "科研与药物发现 Agent",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "84-多智能体失败模式与拜占庭容错.md",
+      "section": "四、对本书编排章的校正"
+    },
+    {
+      "id": "rb4f7652a77",
+      "src": "多智能体失败模式与拜占庭容错",
+      "dst": "人机协作模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "84-多智能体失败模式与拜占庭容错.md",
+      "section": "四、对本书编排章的校正"
+    },
+    {
+      "id": "r129a917ef6",
+      "src": "科研与药物发现 Agent",
+      "dst": "人机协作模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "85-科研与药物发现 Agent.md",
+      "section": "三、局限与铁律"
+    },
+    {
+      "id": "r2d4f122593",
+      "src": "科研与药物发现 Agent",
+      "dst": "多智能体编排模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "85-科研与药物发现 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r68e4cea2e7",
+      "src": "科研与药物发现 Agent",
+      "dst": "Agentic RAG",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "85-科研与药物发现 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r96a572b0ae",
+      "src": "具身智能 Agent",
+      "dst": "多智能体失败模式与拜占庭容错",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "86-具身智能 Agent.md",
+      "section": "三、技术栈与工程要点"
+    },
+    {
+      "id": "r2548ce7f73",
+      "src": "具身智能 Agent",
+      "dst": "Agent 企业化集成",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "86-具身智能 Agent.md",
+      "section": "Related"
+    },
+    {
+      "id": "r9c62441bd8",
+      "src": "具身智能 Agent",
+      "dst": "人机协作模式",
+      "label": "引用",
+      "type": null,
+      "direction": "symmetric",
+      "sourceFile": "86-具身智能 Agent.md",
+      "section": "Related"
+    }
+  ],
+  "stats": {
+    "chapters": 78,
+    "concepts": 78,
+    "relations": 33,
+    "mentions": 246,
+    "relationsByLabel": {
+      "协作": 5,
+      "实现": 6,
+      "风险": 9,
+      "对比": 5,
+      "前置": 7,
+      "扩展": 1
+    },
+    "relationsByType": {
+      "协作": 5,
+      "应用": 6,
+      "风险": 9,
+      "对比": 5,
+      "前置": 7,
+      "扩展": 1
+    },
+    "skipped": {
+      "layerOrExternal": 305,
+      "selfLoop": 1,
+      "duplicate": 250,
+      "contradiction": 0
+    },
+    "downgraded": {
+      "negated": 0,
+      "routingTable": 3,
+      "prose": 139,
+      "noRoleSyntax": 10
+    },
+    "excludedChapters": [
+      {
+        "file": "02-一句话路线：先建立地图，再逐层深入.md",
+        "reason": "topic"
+      },
+      {
+        "file": "05-范式演进：从 LLM 到 Agent.md",
+        "reason": "topic"
+      },
+      {
+        "file": "15-编排框架与协议横向对比.md",
+        "reason": "comparison"
+      },
+      {
+        "file": "30-RAG 四范式对比.md",
+        "reason": "comparison"
+      },
+      {
+        "file": "54-Agent 评估优化总览.md",
+        "reason": "topic"
+      },
+      {
+        "file": "73-Agent 线上应用工程化.md",
+        "reason": "topic"
+      },
+      {
+        "file": "74-AI Coding 提效工程总览.md",
+        "reason": "topic"
+      },
+      {
+        "file": "79-工业界真实场景落地盘点与能力映射.md",
+        "reason": "topic"
+      }
+    ],
+    "studyMaterialChapters": [
+      {
+        "file": "01-30 秒术语表：先记住这 7 个词.md",
+        "name": "30 秒术语表：先记住这 8 个词"
+      },
+      {
+        "file": "03-模型基础速查指针（为什么这一块放在最前）.md",
+        "name": "Agent模型基础速查指针"
+      },
+      {
+        "file": "87-Agent 八股题库.md",
+        "name": "大模型Agent八股面试题库"
+      },
+      {
+        "file": "88-系统设计题库 S1–S16.md",
+        "name": "大模型系统设计面试题库"
+      },
+      {
+        "file": "91-Agent 开发工具箱速查：框架·协议·数据·可观测.md",
+        "name": "Agent 开发工具箱速查"
+      }
+    ]
+  }
+}

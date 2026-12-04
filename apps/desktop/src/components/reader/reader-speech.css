@@ -1,0 +1,51 @@
+.reader-speech {
+  position: fixed;
+  inset-block-end: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  inset-inline: 0;
+  z-index: 31;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: min(70dvh, 32rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
+}
+
+/* 内嵌紧凑卡片：头部沿用卡片自身内边距，只保留分隔线。 */
+.reader-speech .ui-panel-header {
+  padding: 0 0 8px;
+}
+
+.reader-speech-selection {
+  max-height: 5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin-block: 0.35rem;
+}
+
+.reader-speech-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.reader-speech-fields {
+  display: grid;
+  gap: 0.4rem;
+  border: 0;
+  min-inline-size: 0;
+  margin-block: 0.5rem;
+  padding: 0;
+}
+
+.reader-speech-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}

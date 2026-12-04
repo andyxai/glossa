@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "description": "10 个冲突夹具，覆盖 5 类冲突。detectionKey 按 knowledge_changes.rs 的 hash_text 公式计算；Rust 目前只为 definition_divergence / relation_contradiction / alias_collision 建确定性 detection_key，entity_identity 仅在合并笔记冲突时出现，attribution_mismatch 仅存在于表约束与 UI 类型。",
+  "severityByKind": {
+    "definition_divergence": "medium",
+    "relation_contradiction": "high",
+    "attribution_mismatch": "medium",
+    "alias_collision": "medium",
+    "entity_identity": "medium"
+  },
+  "technicalDocSeverityByKind": {
+    "definition_divergence": "medium",
+    "relation_contradiction": "high",
+    "attribution_mismatch": "medium",
+    "alias_collision": "high",
+    "entity_identity": "low"
+  },
+  "conflicts": [
+    {
+      "id": "c01-def-overfitting",
+      "kind": "definition_divergence",
+      "scope": "library",
+      "ownerId": "",
+      "severity": "medium",
+      "subjectKey": "e-overfitting",
+      "left": { "entityId": "e-overfitting", "bookId": "book_ml", "definition": "模型在训练集上表现过好，换数据就退化。" },
+      "right": { "entityId": "e-overfitting", "bookId": "book_stats", "definition": "模型记住训练噪声，泛化变差。" },
+      "detectionKey": "f041ac89b1b7cb3d37863d1d7ccfbc2ef73a6d49cf33b2bb57ca8fe5a181aeb7",
+      "expect": { "resolutionKind": "prefer_source", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c02-def-regularization",
+      "kind": "definition_divergence",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "severity": "medium",
+      "subjectKey": "e-regularization",
+      "left": { "entityId": "e-regularization", "bookId": "book_ml", "definition": "对参数施加约束，抑制过拟合。" },
+      "right": { "entityId": "e-regularization", "bookId": "book_stats", "definition": "在目标函数中加入惩罚以限制模型复杂度。" },
+      "detectionKey": "fac07366d770131656078a8da521fecf2e3dcc7e52bde86f71d0f9ffae2c1755",
+      "expect": { "resolutionKind": "mark_scope", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c03-rel-prerequisite-both-ways",
+      "kind": "relation_contradiction",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "severity": "high",
+      "subjectKey": "前置:e-conditional-probability:e-probability",
+      "left": { "relationId": "rel-prob-cond", "src": "e-probability", "dst": "e-conditional-probability", "type": "前置" },
+      "right": { "relationId": "rel-cond-prob", "src": "e-conditional-probability", "dst": "e-probability", "type": "前置" },
+      "detectionKey": "c59fc91f96595b941ae2d89b2823de5b78a7a0c6b09a56d6e5d5f004a06a1b50",
+      "expect": { "resolutionKind": "prefer_source", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c04-rel-causal-loop",
+      "kind": "relation_contradiction",
+      "scope": "library",
+      "ownerId": "",
+      "severity": "high",
+      "subjectKey": "因果:e-bias-variance:e-overfitting",
+      "left": { "relationId": "rel-bias-over", "src": "e-bias-variance", "dst": "e-overfitting", "type": "因果" },
+      "right": { "relationId": "rel-over-bias", "src": "e-overfitting", "dst": "e-bias-variance", "type": "因果" },
+      "detectionKey": "6d29aa62455d720dcb91c0b7e222da17a8acb148c655e52fd8c5b24b0a9792f1",
+      "expect": { "resolutionKind": "dismiss", "statusAfter": "dismissed", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c05-attribution-bayes",
+      "kind": "attribution_mismatch",
+      "scope": "library",
+      "ownerId": "",
+      "severity": "medium",
+      "subjectKey": "e-bayes",
+      "left": { "entityId": "e-bayes", "bookId": "book_stats", "attributedTo": "托马斯·贝叶斯" },
+      "right": { "entityId": "e-bayes", "bookId": "book_pr", "attributedTo": "皮埃尔-西蒙·拉普拉斯" },
+      "detectionKey": null,
+      "expect": { "resolutionKind": "edit_card", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c06-attribution-bias-variance",
+      "kind": "attribution_mismatch",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "severity": "medium",
+      "subjectKey": "e-bias-variance",
+      "left": { "entityId": "e-bias-variance", "bookId": "book_stats", "attributedTo": "统计学习基础" },
+      "right": { "entityId": "e-bias-variance", "bookId": "book_ml", "attributedTo": "机器学习导论" },
+      "detectionKey": null,
+      "expect": { "resolutionKind": "mark_scope", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c07-alias-embedding",
+      "kind": "alias_collision",
+      "scope": "library",
+      "ownerId": "",
+      "severity": "medium",
+      "subjectKey": "embedding",
+      "left": { "entityId": "e-clustering", "field": "alias", "term": "embedding" },
+      "right": { "entityId": "e-kmeans", "field": "alias", "term": "embedding" },
+      "detectionKey": "c7b23508b1259c76d237b200cddd19e24a0edb5860e9003ce7f928e8eea2b613",
+      "expect": { "resolutionKind": "merge_entities", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c08-alias-probability",
+      "kind": "alias_collision",
+      "scope": "library",
+      "ownerId": "",
+      "severity": "medium",
+      "subjectKey": "概率",
+      "left": { "entityId": "e-probability", "field": "canonical", "term": "概率" },
+      "right": { "entityId": "e-random-variable", "field": "alias", "term": "概率" },
+      "detectionKey": "34ffd102fdb55f00756ee1c6ff5003d7278db9d2eb5ffcae2daf01e3f9e3df4a",
+      "expect": { "resolutionKind": "mark_scope", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c09-identity-bias-variance",
+      "kind": "entity_identity",
+      "scope": "library",
+      "ownerId": "",
+      "severity": "medium",
+      "subjectKey": "e-bias-variance->e-bias-variance-tradeoff",
+      "left": { "entityId": "e-bias-variance", "name": "偏差方差权衡", "aliases": ["偏差-方差"] },
+      "right": { "entityId": "e-bias-variance-tradeoff", "name": "偏差-方差分解", "aliases": ["bias-variance"] },
+      "detectionKey": null,
+      "similarity": 0.72,
+      "expect": { "resolutionKind": "merge_entities", "statusAfter": "resolved", "evidenceOnBothSides": true }
+    },
+    {
+      "id": "c10-identity-cross-validation",
+      "kind": "entity_identity",
+      "scope": "library",
+      "ownerId": "",
+      "severity": "medium",
+      "subjectKey": "e-cross-validation->e-cross-check",
+      "left": { "entityId": "e-cross-validation", "name": "交叉验证", "aliases": ["交叉检验"] },
+      "right": { "entityId": "e-cross-check", "name": "交叉检验", "aliases": [] },
+      "detectionKey": null,
+      "similarity": 0.67,
+      "expect": { "resolutionKind": "dismiss", "statusAfter": "dismissed", "evidenceOnBothSides": true }
+    }
+  ]
+}

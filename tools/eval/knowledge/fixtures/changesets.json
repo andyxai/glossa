@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "description": "20 组变更单 op 集，字段名与 apps/desktop/src-tauri/src/knowledge_changes.rs 的 serde 序列化一致（camelCase 字段、op 名白名单）。expect.requiresConfirm = ops >= 11 或含高风险 op。",
+  "highRiskOps": ["domain.remove_books", "entity.merge", "entity.split", "relation.delete"],
+  "changesets": [
+    {
+      "id": "cs01-domain-create",
+      "title": "新建机器学习领域",
+      "intent": "把两本书归到新领域",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        {
+          "op": "domain.create",
+          "name": "机器学习",
+          "description": "统计与模型两条线",
+          "rules": { "version": 1, "topics": { "max": 8 } },
+          "books": [
+            { "id": "book_stats", "role": "core", "weight": 1 },
+            { "id": "book_ml", "role": "adjacent", "weight": 0.8 }
+          ]
+        }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs02-domain-update",
+      "title": "改领域描述",
+      "intent": "更新领域说明与规则",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        { "op": "domain.update", "domain": "domain-ml", "patch": { "description": "覆盖概率、泛化与优化" } }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs03-domain-archive",
+      "title": "归档领域",
+      "intent": "不再主推该领域",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "domain.archive", "domain": "domain-ml" }],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs04-domain-add-books",
+      "title": "加一本英文书",
+      "intent": "把英文教材加入领域",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        {
+          "op": "domain.add_books",
+          "domain": "domain-ml",
+          "books": [{ "id": "book_pr", "role": "adjacent", "weight": 0.6 }]
+        }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs05-domain-remove-books",
+      "title": "移除误加的书",
+      "intent": "书单纠错",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "domain.remove_books", "domain": "domain-ml", "bookIds": ["book_pr"] }],
+      "expect": { "opCount": 1, "requiresConfirm": true, "highRisk": true }
+    },
+    {
+      "id": "cs06-pin-concepts",
+      "title": "钉选核心概念",
+      "intent": "把模型评估固定在领域里",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "pin", "entities": ["e-model-evaluation"] }],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs07-exclude-concepts",
+      "title": "排除不相关概念",
+      "intent": "别收混淆矩阵",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "exclude", "entities": ["e-confusion-matrix"] }],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs08-clear-concepts",
+      "title": "清空概念取舍",
+      "intent": "恢复默认取舍",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "clear", "entities": ["e-confusion-matrix"] }],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs09-topic-rename",
+      "title": "主题改名",
+      "intent": "标题更易读",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "topic.rename", "topic": "topic-regularization", "title": "正则化与泛化" }],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs10-topic-merge",
+      "title": "合并重复主题",
+      "intent": "两个主题讲同一批概念",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        {
+          "op": "topic.merge",
+          "sourceTopics": ["topic-overfitting", "topic-bias-variance"],
+          "targetTopic": "topic-generalization"
+        }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs11-entity-merge",
+      "title": "合并同义实体",
+      "intent": "偏差方差两种写法是同一概念",
+      "scope": "library",
+      "ownerId": "",
+      "ops": [{ "op": "entity.merge", "source": "e-bias-variance", "target": "e-bias-variance-tradeoff" }],
+      "expect": { "opCount": 1, "requiresConfirm": true, "highRisk": true }
+    },
+    {
+      "id": "cs12-entity-split",
+      "title": "拆分误合并实体",
+      "intent": "把 k均值拆成独立实体",
+      "scope": "library",
+      "ownerId": "",
+      "ops": [
+        {
+          "op": "entity.split",
+          "entity": "e-kmeans",
+          "newName": "k均值聚类",
+          "aliases": ["KMeans"],
+          "sources": ["book_ml"],
+          "cards": ["card-kmeans-book_ml"]
+        }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": true, "highRisk": true }
+    },
+    {
+      "id": "cs13-entity-update",
+      "title": "补充实体别名",
+      "intent": "补上英文别名",
+      "scope": "library",
+      "ownerId": "",
+      "ops": [
+        { "op": "entity.update", "entity": "e-probability", "aliases": ["或然率", "probability", "chance"] }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs14-relation-upsert",
+      "title": "补一条因果关系",
+      "intent": "记录正则化与过拟合的关系",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        {
+          "op": "relation.upsert",
+          "src": "e-regularization",
+          "dst": "e-overfitting",
+          "type": "应用",
+          "weight": 0.9,
+          "provenance": ["e-regularization|book_stats|1"]
+        }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs15-relation-delete",
+      "title": "删除错误关系",
+      "intent": "对比关系方向不对",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "relation.delete", "relationId": "rel-cross-validation-confusion-matrix" }],
+      "expect": { "opCount": 1, "requiresConfirm": true, "highRisk": true }
+    },
+    {
+      "id": "cs16-page-update",
+      "title": "改写领域概览页",
+      "intent": "补充范围说明",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        {
+          "op": "page.update",
+          "scope": "domain",
+          "ownerId": "domain-ml",
+          "path": "domains/machine-learning/index.md",
+          "content": "<!-- generated-by: glossa -->\n# 机器学习\n\n## 领域范围\n\n- 简介：覆盖概率与模型两条线。\n",
+          "baseHash": "9f2c1f3d4e5a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e"
+        }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs17-concept-card-upsert",
+      "title": "补概念卡定义",
+      "intent": "统一过拟合定义",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        {
+          "op": "concept_card.upsert",
+          "entity": "e-overfitting",
+          "book": "book_ml",
+          "definition": "模型在训练集上表现过好，换数据就退化。",
+          "points": ["训练集准确率不能代表泛化。"],
+          "cfis": ["epubcfi(/6/4[ml-ch02]!/4/6/2[c43])"]
+        }
+      ],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs18-compile-start",
+      "title": "触发领域编译",
+      "intent": "重编概览与主题",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [{ "op": "compile.start", "scope": "domain", "ownerId": "domain-ml" }],
+      "expect": { "opCount": 1, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs19-boundary-ten",
+      "title": "十条低风险 op（确认边界）",
+      "intent": "刚好低于二次确认门槛",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        { "op": "domain.update", "domain": "domain-ml", "patch": { "description": "边界用例" } },
+        { "op": "topic.rename", "topic": "topic-probability", "title": "概率与随机变量" },
+        { "op": "topic.rename", "topic": "topic-generalization", "title": "泛化与正则化" },
+        { "op": "topic.rename", "topic": "topic-optimization", "title": "损失与优化" },
+        { "op": "topic.rename", "topic": "topic-classification", "title": "分类边界" },
+        { "op": "topic.rename", "topic": "topic-clustering", "title": "聚类方法" },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "pin", "entities": ["e-model-evaluation", "e-cross-validation"] },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "exclude", "entities": ["e-confusion-matrix"] },
+        { "op": "relation.upsert", "src": "e-cross-validation", "dst": "e-overfitting", "type": "应用", "weight": 0.6, "provenance": ["e-cross-validation|book_stats|2"] },
+        { "op": "page.update", "scope": "domain", "ownerId": "domain-ml", "path": "domains/machine-learning/topics/topic-clustering.md", "content": "# 聚类\n", "baseHash": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff" }
+      ],
+      "expect": { "opCount": 10, "requiresConfirm": false, "highRisk": false }
+    },
+    {
+      "id": "cs20-batch-twelve",
+      "title": "十二条低风险 op（二确认）",
+      "intent": "批量改名与取舍",
+      "scope": "domain",
+      "ownerId": "domain-ml",
+      "ops": [
+        { "op": "topic.rename", "topic": "topic-probability", "title": "概率基础" },
+        { "op": "topic.rename", "topic": "topic-generalization", "title": "泛化" },
+        { "op": "topic.rename", "topic": "topic-optimization", "title": "优化" },
+        { "op": "topic.rename", "topic": "topic-classification", "title": "分类" },
+        { "op": "topic.rename", "topic": "topic-clustering", "title": "聚类" },
+        { "op": "topic.rename", "topic": "topic-evaluation", "title": "评估" },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "pin", "entities": ["e-model-evaluation"] },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "pin", "entities": ["e-cross-validation"] },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "pin", "entities": ["e-bias-variance"] },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "exclude", "entities": ["e-confusion-matrix"] },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "clear", "entities": ["e-boundary"] },
+        { "op": "domain.pin_concepts", "domain": "domain-ml", "mode": "clear", "entities": ["e-kmeans"] }
+      ],
+      "expect": { "opCount": 12, "requiresConfirm": true, "highRisk": false }
+    }
+  ]
+}

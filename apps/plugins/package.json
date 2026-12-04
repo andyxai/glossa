@@ -1,0 +1,21 @@
+{
+  "name": "@glossa/plugins-system",
+  "version": "0.1.5",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@glossa/core": "0.1.5",
+    "@glossa/knowledge": "0.1.5",
+    "@glossa/learning": "0.1.5",
+    "@glossa/plugin-api": "0.1.5"
+  }
+}

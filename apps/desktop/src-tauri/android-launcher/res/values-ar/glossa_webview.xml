@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossa_webview_required">مكوّن WebView غير متاح</string>
+    <string name="glossa_webview_resolution">يحتاج Glossa إلى مكوّن WebView لفتح القارئ. فعّل Android System WebView أو Chrome أو حدّثه، ثم أعِد المحاولة.</string>
+    <string name="glossa_open_application_settings">إعدادات التطبيقات</string>
+    <string name="glossa_retry_launch">إعادة المحاولة</string>
+</resources>

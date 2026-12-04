@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1400" viewBox="0 0 1680 1400" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8894A6"/>
+    </marker>
+    <marker id="arDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7A4BD6"/>
+    </marker>
+  </defs>
+
+  <rect width="1680" height="1400" fill="#F6F7F9"/>
+
+  <text x="30" y="42" font-size="26" font-weight="700" fill="#1F2633">释读 Glossa · 业务组件与插件架构</text>
+  <text x="30" y="66" font-size="12" fill="#5B6675">已实现态（本轮施工后校准）：业务功能 → 组件契约 → 实现来源；插件平台横切；用户数据统一托管</text>
+  <text x="1650" y="40" font-size="12" font-weight="600" fill="#1F2633" text-anchor="end">2026-11-12 · 已施工</text>
+  <text x="1650" y="62" font-size="11" fill="#5B6675" text-anchor="end">实线＝已实现；虚线＝仍未实现 / 第三方提案</text>
+
+  <g font-size="11" fill="#5B6675">
+    <rect x="30" y="78" width="18" height="18" rx="4" fill="#1E9E6A"/>
+    <text x="54" y="92">K 内核</text>
+    <rect x="110" y="78" width="18" height="18" rx="4" fill="#2F5FE0"/>
+    <text x="134" y="92">B 内置插件</text>
+    <rect x="220" y="78" width="18" height="18" rx="4" fill="#7A4BD6"/>
+    <text x="244" y="92">P 第三方插件</text>
+    <rect x="345" y="78" width="18" height="18" rx="4" fill="#C77A11"/>
+    <text x="369" y="92">T 外部工具</text>
+    <text x="460" y="92">* 仍未实现 / 第三方提案</text>
+  </g>
+
+  <!-- 业务层 -->
+  <rect x="30" y="110" width="1220" height="220" rx="12" fill="#EEF3FF" stroke="#D8E1F8"/>
+  <text x="46" y="134" font-size="13" font-weight="700" fill="#2F5FE0">业务层 · 用户可感知功能（可由宿主或业务模块插件交付）</text>
+
+  <g>
+    <rect x="40" y="150" width="160" height="160" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <text x="54" y="174" font-size="13" font-weight="700" fill="#1F2633">书库</text>
+    <text x="54" y="198" font-size="10.5" fill="#5B6675">导入 / 搜索</text>
+    <text x="54" y="216" font-size="10.5" fill="#5B6675">元数据 / 封面</text>
+    <text x="54" y="234" font-size="10.5" fill="#5B6675">云端目录</text>
+    <text x="54" y="258" font-size="10.5" fill="#2F5FE0" font-weight="700">B / P</text>
+
+    <rect x="212" y="150" width="160" height="160" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <text x="226" y="174" font-size="13" font-weight="700" fill="#1F2633">书房</text>
+    <text x="226" y="198" font-size="10.5" fill="#5B6675">首页模块</text>
+    <text x="226" y="216" font-size="10.5" fill="#5B6675">书单 / 目标</text>
+    <text x="226" y="234" font-size="10.5" fill="#5B6675">推荐 / 统计</text>
+    <text x="226" y="258" font-size="10.5" fill="#2F5FE0" font-weight="700">B</text>
+
+    <rect x="384" y="150" width="160" height="160" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <text x="398" y="174" font-size="13" font-weight="700" fill="#1F2633">阅读</text>
+    <text x="398" y="198" font-size="10.5" fill="#5B6675">渲染 / 导航</text>
+    <text x="398" y="216" font-size="10.5" fill="#5B6675">查词 / 翻译</text>
+    <text x="398" y="234" font-size="10.5" fill="#5B6675">标注 / 导出</text>
+    <text x="398" y="258" font-size="10.5" fill="#1E9E6A" font-weight="700">K + B</text>
+
+    <rect x="556" y="150" width="160" height="160" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <text x="570" y="174" font-size="13" font-weight="700" fill="#1F2633">知识</text>
+    <text x="570" y="198" font-size="10.5" fill="#5B6675">wiki / 概念卡</text>
+    <text x="570" y="216" font-size="10.5" fill="#5B6675">领域 / 关系</text>
+    <text x="570" y="234" font-size="10.5" fill="#5B6675">知识检索</text>
+    <text x="570" y="258" font-size="10.5" fill="#1E9E6A" font-weight="700">K + B / P</text>
+
+    <rect x="728" y="150" width="160" height="160" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <text x="742" y="174" font-size="13" font-weight="700" fill="#1F2633">学习</text>
+    <text x="742" y="198" font-size="10.5" fill="#5B6675">测验 B</text>
+    <text x="742" y="216" font-size="10.5" fill="#5B6675">复习 B</text>
+    <text x="742" y="234" font-size="10.5" fill="#7A4BD6">费曼业务模块 B / P*</text>
+    <text x="742" y="252" font-size="10.5" fill="#5B6675">图谱 B</text>
+    <text x="742" y="276" font-size="10" fill="#5B6675">策略插件化</text>
+
+    <rect x="900" y="150" width="160" height="160" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <text x="914" y="174" font-size="13" font-weight="700" fill="#1F2633">助手</text>
+    <text x="914" y="198" font-size="10.5" fill="#5B6675">问答 / 召回</text>
+    <text x="914" y="216" font-size="10.5" fill="#5B6675">工具 / 技能</text>
+    <text x="914" y="234" font-size="10.5" fill="#5B6675">审计 / 预算</text>
+    <text x="914" y="258" font-size="10.5" fill="#1E9E6A" font-weight="700">K + B</text>
+
+    <rect x="1072" y="150" width="160" height="160" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+    <text x="1086" y="174" font-size="13" font-weight="700" fill="#1F2633">设置</text>
+    <text x="1086" y="198" font-size="10.5" fill="#5B6675">插件 / 权限</text>
+    <text x="1086" y="216" font-size="10.5" fill="#5B6675">能力开关</text>
+    <text x="1086" y="234" font-size="10.5" fill="#5B6675">数据 / 备份</text>
+    <text x="1086" y="258" font-size="10.5" fill="#1E9E6A" font-weight="700">K</text>
+  </g>
+
+  <text x="640" y="350" font-size="11" fill="#5B6675" text-anchor="middle">宿主应用服务：编排 / 端口 / 审批 / 降级（业务层实现，不单独成层）</text>
+  <line x1="640" y1="330" x2="640" y2="360" stroke="#8894A6" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 组件层 -->
+  <rect x="30" y="360" width="1220" height="500" rx="12" fill="#EAF6F2" stroke="#CFE8DF"/>
+  <text x="46" y="384" font-size="13" font-weight="700" fill="#0E7C86">组件层 · 稳定能力契约（单一能力域分类；系统 / 插件只是实现来源）</text>
+
+  <g>
+    <rect x="40" y="400" width="390" height="210" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="54" y="424" font-size="12.5" font-weight="700" fill="#1F2633">内容与索引</text>
+    <text x="54" y="450" font-size="11" fill="#5B6675">解析 / 章节 / chunk 切分 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="54" y="472" font-size="11" fill="#5B6675">FTS / 向量索引生命周期 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="54" y="494" font-size="11" fill="#5B6675">embedding 来源 <tspan fill="#1E9E6A" font-weight="700">K</tspan>；槽位化 <tspan fill="#2F5FE0" font-weight="700">B</tspan> / <tspan fill="#7A4BD6" font-weight="700">P</tspan></text>
+    <text x="54" y="516" font-size="11" fill="#5B6675">多索引候选 sources <tspan fill="#1E9E6A" font-weight="700">K</tspan>；后台重建 <tspan fill="#1E9E6A" font-weight="700">K*</tspan></text>
+    <text x="54" y="546" font-size="10" fill="#8894A6">切分边界影响 CFI / 引用，不做插件槽位</text>
+
+    <rect x="445" y="400" width="390" height="210" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="459" y="424" font-size="12.5" font-weight="700" fill="#1F2633">检索与证据</text>
+    <text x="459" y="450" font-size="11" fill="#5B6675">当前 FTS / 向量取数 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="459" y="472" font-size="11" fill="#5B6675">RRF / 防剧透上界 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="459" y="494" font-size="11" fill="#5B6675">统一检索服务 / 裁决 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="459" y="516" font-size="11" fill="#5B6675">检索源 fanout <tspan fill="#2F5FE0" font-weight="700">B</tspan> / <tspan fill="#7A4BD6" font-weight="700">P</tspan>；rerank <tspan fill="#C77A11" font-weight="700">T*</tspan></text>
+    <text x="459" y="546" font-size="10" fill="#8894A6">已实现：插件产生候选；内核裁决证据</text>
+
+    <rect x="850" y="400" width="390" height="210" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="864" y="424" font-size="12.5" font-weight="700" fill="#1F2633">知识编译与图谱</text>
+    <text x="864" y="450" font-size="11" fill="#5B6675">knowledge.processor <tspan fill="#2F5FE0" font-weight="700">B</tspan>；<tspan fill="#7A4BD6" font-weight="700">P*</tspan></text>
+    <text x="864" y="472" font-size="11" fill="#5B6675">wiki / 实体 / 关系存储 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="864" y="494" font-size="11" fill="#5B6675">graph.layout <tspan fill="#2F5FE0" font-weight="700">B</tspan>；<tspan fill="#7A4BD6" font-weight="700">P*</tspan></text>
+    <text x="864" y="516" font-size="11" fill="#5B6675">增量编译 / stale 标记 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="864" y="546" font-size="10" fill="#8894A6">编译产物是内核事实，插件不可伪造</text>
+
+    <rect x="40" y="630" width="390" height="210" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="54" y="654" font-size="12.5" font-weight="700" fill="#1F2633">学习策略与资产</text>
+    <text x="54" y="680" font-size="11" fill="#5B6675">出题 action.quiz <tspan fill="#2F5FE0" font-weight="700">B</tspan> / <tspan fill="#7A4BD6" font-weight="700">P</tspan></text>
+    <text x="54" y="702" font-size="11" fill="#5B6675">调度 review.scheduler <tspan fill="#2F5FE0" font-weight="700">B</tspan>；<tspan fill="#7A4BD6" font-weight="700">P*</tspan></text>
+    <text x="54" y="724" font-size="11" fill="#5B6675">费曼评估 / 追问 / 报告 <tspan fill="#2F5FE0" font-weight="700">B</tspan> / <tspan fill="#7A4BD6" font-weight="700">P*</tspan></text>
+    <text x="54" y="746" font-size="11" fill="#5B6675">掌握度 / 复习记录 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="54" y="768" font-size="11" fill="#5B6675">会话 / 证据托管 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="54" y="798" font-size="10" fill="#8894A6">学习策略系统插件优先；学习资产内核托管</text>
+
+    <rect x="445" y="630" width="390" height="210" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="459" y="654" font-size="12.5" font-weight="700" fill="#1F2633">模型与助手</text>
+    <text x="459" y="680" font-size="11" fill="#5B6675">LLM 网关 / 流式 / 预算 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="459" y="702" font-size="11" fill="#5B6675">agent runtime / 会话树 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="459" y="724" font-size="11" fill="#5B6675">tools / skills <tspan fill="#1E9E6A" font-weight="700">K</tspan> / <tspan fill="#2F5FE0" font-weight="700">B</tspan>；<tspan fill="#7A4BD6" font-weight="700">P*</tspan> / <tspan fill="#C77A11" font-weight="700">T*</tspan></text>
+    <text x="459" y="746" font-size="11" fill="#5B6675">审批 / 脱敏 / 只读守卫 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="459" y="776" font-size="10" fill="#8894A6">助手 provider 工具当前仅 action.lookup</text>
+
+    <rect x="850" y="630" width="390" height="210" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="864" y="654" font-size="12.5" font-weight="700" fill="#1F2633">数据托管与观测</text>
+    <text x="864" y="680" font-size="11" fill="#5B6675">数据集注册 / schema 版本 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="864" y="702" font-size="11" fill="#5B6675">用户数据面 / 命名空间 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="864" y="724" font-size="11" fill="#5B6675">备份 / 导出 / 同步 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="864" y="746" font-size="11" fill="#5B6675">tool_audit <tspan fill="#1E9E6A" font-weight="700">K</tspan>；trace / 检索评测 <tspan fill="#1E9E6A" font-weight="700">K</tspan></text>
+    <text x="864" y="776" font-size="10" fill="#8894A6">用户所有 · 内核托管 · 插件解释</text>
+  </g>
+
+  <line x1="640" y1="860" x2="640" y2="890" stroke="#8894A6" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 数据面 -->
+  <rect x="30" y="890" width="1220" height="330" rx="12" fill="#FFF8EF" stroke="#E8C48E"/>
+  <text x="46" y="914" font-size="13" font-weight="700" fill="#C77A11">统一用户数据面 · 物理统一 + 逻辑托管（不是插件随便写的目录）</text>
+
+  <g>
+    <rect x="40" y="930" width="285" height="200" rx="8" fill="#FFFFFF" stroke="#E8C48E"/>
+    <text x="54" y="954" font-size="12" font-weight="700" fill="#1F2633">内核核心库 <tspan fill="#1E9E6A">K</tspan></text>
+    <text x="54" y="980" font-size="10.5" fill="#5B6675">books / chapters / chunks</text>
+    <text x="54" y="998" font-size="10.5" fill="#5B6675">annotations / notes</text>
+    <text x="54" y="1016" font-size="10.5" fill="#5B6675">mastery / review</text>
+    <text x="54" y="1034" font-size="10.5" fill="#5B6675">wiki / entities / evidence</text>
+    <text x="54" y="1062" font-size="10" fill="#8894A6">跨方法资产：强 schema</text>
+
+    <rect x="340" y="930" width="285" height="200" rx="8" fill="#FFFFFF" stroke="#E8C48E" stroke-dasharray="5 4"/>
+    <text x="354" y="954" font-size="12" font-weight="700" fill="#1F2633">学习记录托管 <tspan fill="#1E9E6A">K</tspan></text>
+    <text x="354" y="980" font-size="10.5" fill="#5B6675">envelope: module / plugin</text>
+    <text x="354" y="998" font-size="10.5" fill="#5B6675">schemaVersion / payload</text>
+    <text x="354" y="1016" font-size="10.5" fill="#5B6675">费曼会话 / 评分 / 报告</text>
+    <text x="354" y="1034" font-size="10.5" fill="#5B6675">provenance / retention</text>
+    <text x="354" y="1062" font-size="10" fill="#8894A6">插件定义 schema，内核托管</text>
+
+    <rect x="640" y="930" width="285" height="200" rx="8" fill="#FFFFFF" stroke="#E8C48E"/>
+    <text x="654" y="954" font-size="12" font-weight="700" fill="#1F2633">插件私有数据 <tspan fill="#7A4BD6">P</tspan></text>
+    <text x="654" y="980" font-size="10.5" fill="#5B6675">plugin-data/&lt;id&gt;/</text>
+    <text x="654" y="998" font-size="10.5" fill="#5B6675">配置 / 缓存 / UI 状态</text>
+    <text x="654" y="1016" font-size="10.5" fill="#5B6675">KV / 私有 SQLite</text>
+    <text x="654" y="1034" font-size="10.5" fill="#5B6675">配额 / 隔离</text>
+    <text x="654" y="1062" font-size="10" fill="#8894A6">可重建过程态，不放用户真相</text>
+
+    <rect x="940" y="930" width="285" height="200" rx="8" fill="#FFFFFF" stroke="#E8C48E"/>
+    <text x="954" y="954" font-size="12" font-weight="700" fill="#1F2633">备份 / 导出 / 同步 <tspan fill="#1E9E6A">K</tspan></text>
+    <text x="954" y="980" font-size="10.5" fill="#5B6675">用户资产清单</text>
+    <text x="954" y="998" font-size="10.5" fill="#5B6675">卸载可选删私有数据</text>
+    <text x="954" y="1016" font-size="10.5" fill="#5B6675">schema 版本迁移</text>
+    <text x="954" y="1034" font-size="10.5" fill="#5B6675">跨端 journal / 知识包</text>
+    <text x="954" y="1062" font-size="10" fill="#8894A6">数据不随插件卸载消失</text>
+  </g>
+
+  <text x="46" y="1160" font-size="11" fill="#5B6675">写入路径：插件声明数据集 → 宿主校验 schema / 权限 → 内核托管写入 learning_records（pluginId / datasetId / schemaVersion）</text>
+  <text x="46" y="1184" font-size="11" fill="#5B6675">卸载路径：移除实现与入口 → 用户学习记录保留 → 私有缓存询问删除 → 兼容插件可继续读取同一 schema</text>
+
+  <!-- 插件平台 -->
+  <rect x="1280" y="110" width="370" height="1110" rx="12" fill="#F7F3FF" stroke="#E3DAF8"/>
+  <text x="1296" y="134" font-size="13" font-weight="700" fill="#7A4BD6">插件平台 · 横切控制面</text>
+  <text x="1296" y="152" font-size="10.5" fill="#5B6675">不是业务层与组件层之间的新层</text>
+
+  <g>
+    <rect x="1296" y="170" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="192" font-size="12" font-weight="700" fill="#1F2633">插件包类型</text>
+    <text x="1310" y="214" font-size="10.5" fill="#5B6675">capability / agent / pack / theme</text>
+    <text x="1310" y="232" font-size="10.5" fill="#7A4BD6">business-module 类型</text>
+    <text x="1310" y="250" font-size="10.5" fill="#5B6675">tools / skills / UI 为贡献项</text>
+
+    <rect x="1296" y="286" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="308" font-size="12" font-weight="700" fill="#1F2633">清单与注册</text>
+    <text x="1310" y="330" font-size="10.5" fill="#5B6675">manifest 校验 / 锁文件</text>
+    <text x="1310" y="348" font-size="10.5" fill="#5B6675">registry / UI registry</text>
+    <text x="1310" y="366" font-size="10.5" fill="#5B6675">冲突 fail-loud / 资源级启停</text>
+
+    <rect x="1296" y="402" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="424" font-size="12" font-weight="700" fill="#1F2633">权限与审批</text>
+    <text x="1310" y="446" font-size="10.5" fill="#5B6675">data / ai / net / storage 权限</text>
+    <text x="1310" y="464" font-size="10.5" fill="#5B6675">写操作审批 / 预算</text>
+    <text x="1310" y="482" font-size="10.5" fill="#5B6675">输出 schema 校验 / 审计</text>
+
+    <rect x="1296" y="518" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="540" font-size="12" font-weight="700" fill="#1F2633">执行面</text>
+    <text x="1310" y="562" font-size="10.5" fill="#5B6675">builtin / iframe / data 已接入</text>
+    <text x="1310" y="580" font-size="10.5" fill="#7A4BD6">worker / async v2 已接入</text>
+    <text x="1310" y="598" font-size="10.5" fill="#7A4BD6">cloud 执行面*</text>
+
+    <rect x="1296" y="634" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="656" font-size="12" font-weight="700" fill="#1F2633">业务模块运行时</text>
+    <text x="1310" y="678" font-size="10.5" fill="#5B6675">模块入口 / UI 挂载</text>
+    <text x="1310" y="696" font-size="10.5" fill="#5B6675">宿主端口代理 / 工作流沙箱</text>
+    <text x="1310" y="714" font-size="10.5" fill="#5B6675">模块生命周期 / 错误隔离</text>
+
+    <rect x="1296" y="750" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="772" font-size="12" font-weight="700" fill="#1F2633">数据集声明</text>
+    <text x="1310" y="794" font-size="10.5" fill="#5B6675">dataset id / schema / scope</text>
+    <text x="1310" y="812" font-size="10.5" fill="#5B6675">retention / exportable</text>
+    <text x="1310" y="830" font-size="10.5" fill="#5B6675">命名空间分配 / 迁移</text>
+
+    <rect x="1296" y="866" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="888" font-size="12" font-weight="700" fill="#1F2633">生命周期</text>
+    <text x="1310" y="910" font-size="10.5" fill="#5B6675">安装 / 启用 / 生效 / 停用</text>
+    <text x="1310" y="928" font-size="10.5" fill="#5B6675">卸载可选删私有数据</text>
+    <text x="1310" y="946" font-size="10.5" fill="#5B6675">版本 N / N-1 / 回滚</text>
+
+    <rect x="1296" y="982" width="338" height="100" rx="8" fill="#FFFFFF" stroke="#E3DAF8"/>
+    <text x="1310" y="1004" font-size="12" font-weight="700" fill="#1F2633">观测与评测</text>
+    <text x="1310" y="1026" font-size="10.5" fill="#5B6675">tool_audit 工具审计</text>
+    <text x="1310" y="1044" font-size="10.5" fill="#7A4BD6">assistant / plugin trace</text>
+    <text x="1310" y="1062" font-size="10.5" fill="#7A4BD6">检索评测已接入；学习评测*</text>
+  </g>
+
+  <line x1="1280" y1="520" x2="1250" y2="520" stroke="#7A4BD6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arDash)"/>
+  <line x1="1280" y1="1000" x2="1250" y2="1000" stroke="#7A4BD6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arDash)"/>
+  <text x="1265" y="508" font-size="10" fill="#7A4BD6" text-anchor="end">注册 / 解析 / 校验</text>
+  <text x="1265" y="988" font-size="10" fill="#7A4BD6" text-anchor="end">数据集托管</text>
+
+  <!-- 底部决策 -->
+  <rect x="30" y="1250" width="1620" height="120" rx="12" fill="#FFFFFF" stroke="#E2E6EC"/>
+  <text x="46" y="1276" font-size="12.5" font-weight="700" fill="#1F2633">本轮架构决策</text>
+  <text x="46" y="1300" font-size="11" fill="#5B6675">1. 业务功能可由插件交付；组件契约稳定；插件是组件实现来源，插件平台是横切控制面。</text>
+  <text x="46" y="1322" font-size="11" fill="#5B6675">2. RAG：检索候选生成可插件化（fanout）；融合、防剧透、引用校验、索引生命周期归内核。</text>
+  <text x="46" y="1344" font-size="11" fill="#5B6675">3. 学习：策略系统插件优先；数据改为“用户所有 · 内核托管 · 插件解释”，统一用户数据面。</text>
+  <text x="860" y="1300" font-size="11" fill="#5B6675">4. 费曼整体插件化＝业务模块插件；掌握度 / 证据 / 审批 / trace 仍归内核。</text>
+  <text x="860" y="1322" font-size="11" fill="#5B6675">5. 虚线提案：业务模块、retriever / embedder 槽位、数据集注册、多索引。</text>
+  <text x="860" y="1344" font-size="11" fill="#5B6675">6. 多索引与“切换模型清空向量”旧定案冲突，需单独拍板。</text>
+</svg>

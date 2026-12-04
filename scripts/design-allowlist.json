@@ -1,0 +1,30 @@
+{
+  "说明": {
+    "用途": "设计标准治理 R3/R4 白名单（docs/project/architecture/design-standards-governance.md §4.1）。初始为空；登记须与触发功能同提交，并在方案文档 §8 台账留痕。",
+    "serif": "R3：允许使用 var(--serif) 的「文件+选择器」。每条 {file, selector, reason}：file 为仓库根相对路径（如 apps/desktop/src/components/reader.css）；selector 为 CSS 规则选择器，声明所在选择器按逗号拆分后任一项精确匹配即放行（空白归一化）；TSX 文件无选择器概念，固定填 \"*\"（表示整个文件）；reason 记录登记理由（阅读正文/书名封面/引文符号）。",
+    "letterSpacing": "R4：允许非零 letter-spacing 的「文件+选择器」，字段含义与 serif 相同（英文装饰类如 overline 小标签；中文标题一律不加字距）。"
+  },
+  "serif": [
+    {
+      "file": "apps/desktop/src/components/annotation-editor.css",
+      "selector": ".annotation-editor-quote",
+      "reason": "引文块：批注原文摘录（书内内容）"
+    },
+    {
+      "file": "apps/desktop/src/components/learning/project-view.css",
+      "selector": ".pv-spine",
+      "reason": "书脊展示（书名封面类）"
+    },
+    {
+      "file": "apps/desktop/src/components/learning/project-view.css",
+      "selector": ".pw-book-spine",
+      "reason": "书脊展示（书名封面类）"
+    },
+    {
+      "file": "apps/desktop/src/components/learning/project-view.css",
+      "selector": ".pw-annotation-text",
+      "reason": "引文块：渲染 item.quote 书内摘录（ProjectWorkspace.tsx）"
+    }
+  ],
+  "letterSpacing": []
+}

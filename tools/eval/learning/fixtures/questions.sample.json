@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "kind": "learning-quiz-sample-questions",
+  "generatedAt": "2026-11-16T00:00:00.000Z",
+  "model": "fixture-synthetic",
+  "baseUrl": "http://127.0.0.1:11434/v1",
+  "promptVersions": {
+    "quiz": 4
+  },
+  "book": {
+    "id": "learning-sample",
+    "title": "学习闭环样本",
+    "dir": null
+  },
+  "options": {
+    "count": 2,
+    "difficulty": "standard",
+    "includeSummary": false
+  },
+  "chapters": [
+    {
+      "index": 19,
+      "chapterId": "ch:19",
+      "title": "第十九章 学习闭环与反馈",
+      "ms": null,
+      "usage": null,
+      "raw": "（fixture：手工合成，不是模型输出，只用于判分链路冒烟）",
+      "parseError": null,
+      "callError": null,
+      "accepted": [
+        {
+          "type": "short_answer",
+          "stem": "为什么说没有测量就没有优化？",
+          "rubric": [
+            "没有测量就无法验证改进是否有效",
+            "先定义可观测指标再讨论改进"
+          ],
+          "sourceCfis": [
+            "md:ch19:p3"
+          ],
+          "recordLink": {
+            "keyPointId": "kp:ch:19:2",
+            "declaredKeyPointId": "kp:ch:19:2",
+            "anchoredBy": "cfi",
+            "ok": true,
+            "issue": "ok"
+          }
+        },
+        {
+          "type": "single_choice",
+          "stem": "学习闭环由哪四个环节组成？",
+          "options": [
+            "输入、练习、反馈、复测",
+            "输入、记忆、考试、遗忘",
+            "阅读、摘抄、背诵、复习",
+            "计划、执行、检查、奖励"
+          ],
+          "answerIndex": 0,
+          "explanation": "材料明确给出输入、练习、反馈、复测。",
+          "sourceCfis": [
+            "md:ch19:p2"
+          ],
+          "recordLink": {
+            "keyPointId": "kp:ch:19:1",
+            "declaredKeyPointId": null,
+            "anchoredBy": "cfi",
+            "ok": true,
+            "issue": "ok"
+          }
+        }
+      ],
+      "discarded": []
+    }
+  ],
+  "totals": {
+    "chapters": 1,
+    "accepted": 2,
+    "discarded": 0,
+    "parseErrors": 0,
+    "callErrors": 0,
+    "unlinked": 0
+  }
+}

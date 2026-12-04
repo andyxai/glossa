@@ -1,0 +1,12 @@
+[package]
+name = "tauri-plugin-reader-platform"
+version = "0.1.0"
+edition = "2021"
+links = "tauri-plugin-reader-platform"
+license = "AGPL-3.0-only"
+
+[dependencies]
+tauri = "2"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
