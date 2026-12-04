@@ -108,7 +108,9 @@ export function syncReadmes(dir) {
   for (const file of [...readmes, ...readmeAssets]) {
     copyFileSync(path.join(source, file), path.join(dir, file))
   }
-  writeFileSync(path.join(dir, '.gitignore'), gitIgnore)
+  if (!existsSync(path.join(dir, 'package.json'))) {
+    writeFileSync(path.join(dir, '.gitignore'), gitIgnore)
+  }
 }
 
 export function init(dir) {
@@ -293,6 +295,26 @@ function allowedFile(name) {
   return !tagVersion(match[1]).local
 }
 
+function treeEntries(dir, commit) {
+  return git(dir, ['ls-tree', '-rz', '--full-tree', commit]).split('\0').filter(Boolean)
+}
+
+function reviewedSourceEntries(dir) {
+  const refs = git(dir, ['for-each-ref', '--format=%(refname)', 'refs/remotes/origin/source/'])
+    .split('\n')
+    .filter((ref) => /^refs\/remotes\/origin\/source\/\d+\.\d+\.\d+$/.test(ref))
+  const entries = new Set()
+  if (refs.length === 0) return entries
+  for (const commit of git(dir, ['rev-list', ...refs])
+    .trim()
+    .split('\n')) {
+    for (const entry of treeEntries(dir, commit)) {
+      if (/^100(?:644|755) blob /.test(entry)) entries.add(entry)
+    }
+  }
+  return entries
+}
+
 export function checkPush(dir, input) {
   assertRepo(dir)
   const commits = new Set()
@@ -305,12 +327,12 @@ export function checkPush(dir, input) {
     }
     for (const commit of git(dir, ['rev-list', oid]).trim().split('\n')) commits.add(commit)
   }
+  const sourceEntries = reviewedSourceEntries(dir)
   for (const commit of commits) {
-    for (const entry of git(dir, ['ls-tree', '-rz', '--full-tree', commit])
-      .split('\0')
-      .filter(Boolean)) {
-      const [mode, name] = entry.split('\t')
-      if (!mode.startsWith('100644 blob ') || !allowedFile(name))
+    for (const entry of treeEntries(dir, commit)) {
+      if (sourceEntries.has(entry)) continue
+      const [metadata, name] = entry.split('\t')
+      if (!metadata.startsWith('100644 blob ') || !allowedFile(name))
         throw new Error(`发布历史包含白名单以外的文件：${name}`)
     }
   }

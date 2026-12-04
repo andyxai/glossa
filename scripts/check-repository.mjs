@@ -19,8 +19,12 @@ if (gitRoot.status === 0 && fs.realpathSync(gitRoot.stdout.trim()) === fs.realpa
   expect(index.status === 0, 'Git 索引读取失败')
   const artifact =
     /(?:^|\/)runs\/|^releases\/|\.app\/|\.(?:apk|aab|apks|idsig|dmg|app\.zip|msi|exe|deb|rpm|appimage|iso|qcow2|ipsw)$/i
+  const releaseMetadata = /^releases\/v\d+\.\d+\.\d+(?:-rc\.\d+)?\/(README\.md|SHA256SUMS)$/
   for (const file of index.stdout?.split('\0') ?? []) {
-    expect(!artifact.test(file), `Git 索引包含运行证据或打包产物：${file}`)
+    expect(
+      !artifact.test(file) || releaseMetadata.test(file),
+      `Git 索引包含运行证据或打包产物：${file}`,
+    )
   }
 }
 const manifest = json('package.json')
@@ -82,11 +86,12 @@ expect(/^schema:\s*(\d+)/m.exec(release)?.[1] === schema, `定版文档: schema 
 const require = createRequire(path.join(root, 'apps/desktop/package.json'))
 const markdown = require('markdown-it')()
 const excluded = new Set(['node_modules', 'dist', 'target', 'vendor', 'out', '.git', 'runs'])
+const excludedRoot = new Set(['releases', 'github', 'artifacts', 'source'])
 const walk = (dir) =>
   fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
     const file = path.posix.join(dir, entry.name)
     if (entry.isDirectory())
-      return excluded.has(entry.name) || file === 'releases' || file === 'github' ? [] : walk(file)
+      return excluded.has(entry.name) || excludedRoot.has(file) ? [] : walk(file)
     return entry.name.endsWith('.md') ? [file] : []
   })
 const docs = walk('')

@@ -177,3 +177,21 @@ test('local builds and source files in any ancestor are blocked from the publica
     /白名单以外的文件：source.ts/,
   )
 })
+
+test('the default branch accepts exact entries from a reviewed source snapshot', (t) => {
+  const { dir, git } = setup(t)
+  git('checkout', '-b', 'source/1.0.0')
+  writeFileSync(path.join(dir, 'package.json'), '{"name":"glossa"}\n')
+  git('add', '-f', 'package.json')
+  git('commit', '-m', 'Reviewed source')
+  const snapshot = git('rev-parse', 'HEAD')
+  git('update-ref', 'refs/remotes/origin/source/1.0.0', snapshot)
+  git('checkout', 'main')
+  git('merge', '--ff-only', snapshot)
+  const push = () =>
+    checkPush(dir, `refs/heads/main ${git('rev-parse', 'HEAD')} refs/heads/main 0000\n`)
+  assert.doesNotThrow(push)
+  writeFileSync(path.join(dir, 'package.json'), '{"name":"unreviewed-change"}\n')
+  git('commit', '-am', 'Modify the reviewed file')
+  assert.throws(push, /白名单以外的文件：package.json/)
+})

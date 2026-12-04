@@ -57,7 +57,11 @@ runs/
 extensions/plugins/*.glossa.zip
 
 # 发布产物（scripts/release.mjs 从 target/ 复制出的版本化交付物，体积大，不入库）
-/releases/
+/releases/*
+!/releases/*/
+/releases/*/*
+!/releases/*/README.md
+!/releases/*/SHA256SUMS
 
 # 独立的 GitHub 发布仓库，有自己的 Git 历史。
 /github/
@@ -94,3 +98,7 @@ __pycache__/
 *~
 Thumbs.db
 desktop.ini
+
+# GitHub checkout staging and local source export
+/artifacts/
+/source/
