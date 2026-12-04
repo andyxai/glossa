@@ -1,0 +1,9 @@
+/*
+!/.gitignore
+!/README.md
+!/releases/
+/releases/*
+!/releases/*/
+/releases/*/*
+!/releases/*/README.md
+!/releases/*/SHA256SUMS
