@@ -1,0 +1,23 @@
+{
+  "updatedAt": "2026-11-24T02:40:37.515Z",
+  "source": "20261124-103856",
+  "scenarios": 57,
+  "assertions": 488,
+  "failures": 0,
+  "hardFailures": 0,
+  "softFailures": 1,
+  "stepFailures": 0,
+  "pageErrors": 0,
+  "viewports": [
+    "1280x900",
+    "390x844",
+    "768x1024",
+    "360x740"
+  ],
+  "warnings": [
+    "reader-open:RD-09"
+  ],
+  "knownWarnings": [
+    "reader-open:RD-09"
+  ]
+}

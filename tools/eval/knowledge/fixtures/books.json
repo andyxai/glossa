@@ -1,0 +1,572 @@
+{
+  "version": 1,
+  "description": "三本最小知识输入：两本中文书共享实体，一本英文书提供跨语言别名与大小写用例。正文只保留提纲，不含版权文本。",
+  "books": [
+    {
+      "id": "book_stats",
+      "title": "统计学习基础",
+      "language": "zh",
+      "summary": "从概率到评估，建立统计学习的基本框架。",
+      "readingTips": [
+        "先读第 1 章，再进入模型与评估部分。",
+        "关系类型里的「前置」表示需要先掌握左侧概念。"
+      ],
+      "chapters": [
+        {
+          "id": "stats-ch01",
+          "index": 0,
+          "title": "概率与分布",
+          "summary": "概率、条件概率与随机变量构成推断的语言。",
+          "text": "概率描述不确定性；条件概率把样本空间限制在已发生事件内；随机变量把结果映射为数值。",
+          "anchors": [
+            "epubcfi(/6/4[stats-ch01]!/4/2/2[c01])",
+            "epubcfi(/6/4[stats-ch01]!/4/4/2[c02])",
+            "epubcfi(/6/4[stats-ch01]!/4/6/2[c03])"
+          ],
+          "textHash": "sha256:stats-ch01-v1",
+          "concepts": [
+            {
+              "id": "e-probability",
+              "name": "概率",
+              "type": "concept",
+              "aliases": ["或然率", "probability"],
+              "importance": 5,
+              "definition": "对随机事件发生可能性的数值度量。",
+              "points": ["取值在 0 与 1 之间。", "频率学派与贝叶斯学派的解释不同。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch01]!/4/2/2[c01])"]
+            },
+            {
+              "id": "e-conditional-probability",
+              "name": "条件概率",
+              "type": "concept",
+              "aliases": ["conditional probability"],
+              "importance": 4,
+              "definition": "在事件 B 已发生的前提下事件 A 的概率。",
+              "points": ["条件概率不改变样本空间本身。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch01]!/4/4/2[c02])"]
+            },
+            {
+              "id": "e-random-variable",
+              "name": "随机变量",
+              "type": "concept",
+              "aliases": ["random variable"],
+              "importance": 3,
+              "definition": "把随机试验结果映射为实数的函数。",
+              "points": ["离散与连续是两类基本形态。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch01]!/4/4/2[c02])"]
+            },
+            {
+              "id": "e-bayes",
+              "name": "贝叶斯定理",
+              "type": "theory",
+              "aliases": ["贝叶斯公式", "Bayes theorem"],
+              "importance": 4,
+              "definition": "用先验与似然更新后验的概率公式。",
+              "points": ["分母是证据的边缘概率。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch01]!/4/6/2[c03])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-probability",
+              "dst": "e-conditional-probability",
+              "type": "前置",
+              "weight": 0.9,
+              "provenanceCfis": ["epubcfi(/6/4[stats-ch01]!/4/4/2[c02])"]
+            },
+            {
+              "src": "e-conditional-probability",
+              "dst": "e-bayes",
+              "type": "应用",
+              "weight": 0.8,
+              "provenanceCfis": ["epubcfi(/6/4[stats-ch01]!/4/6/2[c03])"]
+            },
+            {
+              "src": "e-random-variable",
+              "dst": "e-probability",
+              "type": "前置",
+              "weight": 0.7,
+              "provenanceCfis": ["epubcfi(/6/4[stats-ch01]!/4/2/2[c01])"]
+            }
+          ]
+        },
+        {
+          "id": "stats-ch02",
+          "index": 1,
+          "title": "模型与泛化",
+          "summary": "偏差方差权衡决定模型该多复杂。",
+          "text": "偏差与方差此消彼长；正则化用惩罚限制复杂度，缓解过拟合。",
+          "anchors": [
+            "epubcfi(/6/4[stats-ch02]!/4/2/2[c11])",
+            "epubcfi(/6/4[stats-ch02]!/4/4/2[c12])",
+            "epubcfi(/6/4[stats-ch02]!/4/6/2[c13])"
+          ],
+          "textHash": "sha256:stats-ch02-v1",
+          "concepts": [
+            {
+              "id": "e-bias-variance",
+              "name": "偏差方差权衡",
+              "type": "concept",
+              "aliases": ["偏差-方差", "bias-variance tradeoff"],
+              "importance": 5,
+              "definition": "模型误差可分解为偏差、方差与不可约噪声。",
+              "points": ["偏差随模型复杂度下降。", "方差随模型复杂度上升。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch02]!/4/2/2[c11])"]
+            },
+            {
+              "id": "e-overfitting",
+              "name": "过拟合",
+              "type": "concept",
+              "aliases": ["过度拟合", "overfitting"],
+              "importance": 5,
+              "definition": "模型记住训练噪声，泛化变差。",
+              "points": ["训练误差低但验证误差高。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch02]!/4/4/2[c12])"]
+            },
+            {
+              "id": "e-regularization",
+              "name": "正则化",
+              "type": "concept",
+              "aliases": ["regularization", "正则项"],
+              "importance": 4,
+              "definition": "在目标函数中加入惩罚以限制模型复杂度。",
+              "points": ["L2 惩罚收缩参数。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch02]!/4/6/2[c13])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-bias-variance",
+              "dst": "e-overfitting",
+              "type": "因果",
+              "weight": 0.8,
+              "provenanceCfis": ["epubcfi(/6/4[stats-ch02]!/4/4/2[c12])"]
+            },
+            {
+              "src": "e-regularization",
+              "dst": "e-overfitting",
+              "type": "应用",
+              "weight": 0.9,
+              "provenanceCfis": ["epubcfi(/6/4[stats-ch02]!/4/6/2[c13])"]
+            }
+          ]
+        },
+        {
+          "id": "stats-ch03",
+          "index": 2,
+          "title": "评估与验证",
+          "summary": "用交叉验证与混淆矩阵衡量泛化。",
+          "text": "交叉验证轮换训练与验证折；混淆矩阵按真实与预测类别交叉计数。",
+          "anchors": [
+            "epubcfi(/6/4[stats-ch03]!/4/2/2[c21])",
+            "epubcfi(/6/4[stats-ch03]!/4/4/2[c22])",
+            "epubcfi(/6/4[stats-ch03]!/4/6/2[c23])"
+          ],
+          "textHash": "sha256:stats-ch03-v1",
+          "concepts": [
+            {
+              "id": "e-cross-validation",
+              "name": "交叉验证",
+              "type": "concept",
+              "aliases": ["交叉检验", "cross validation"],
+              "importance": 4,
+              "definition": "轮换训练与验证折以估计泛化误差。",
+              "points": ["k 折是最常见形式。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch03]!/4/2/2[c21])"]
+            },
+            {
+              "id": "e-confusion-matrix",
+              "name": "混淆矩阵",
+              "type": "concept",
+              "aliases": ["confusion matrix"],
+              "importance": 3,
+              "definition": "按真实与预测类别交叉计数的表格。",
+              "points": ["可派生精确率与召回率。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch03]!/4/4/2[c22])"]
+            },
+            {
+              "id": "e-model-evaluation",
+              "name": "模型评估",
+              "type": "concept",
+              "aliases": ["model evaluation"],
+              "importance": 2,
+              "definition": "选择指标并解释误差的过程。",
+              "points": ["指标要匹配任务代价。"],
+              "sourceCfis": ["epubcfi(/6/4[stats-ch03]!/4/6/2[c23])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-cross-validation",
+              "dst": "e-confusion-matrix",
+              "type": "对比",
+              "weight": 0.6,
+              "provenanceCfis": ["epubcfi(/6/4[stats-ch03]!/4/2/2[c21])"]
+            },
+            {
+              "src": "e-confusion-matrix",
+              "dst": "e-model-evaluation",
+              "type": "应用",
+              "weight": 0.7,
+              "provenanceCfis": ["epubcfi(/6/4[stats-ch03]!/4/4/2[c22])"]
+            }
+          ]
+        }
+      ],
+      "crossBookCards": {
+        "e-probability": [
+          {
+            "bookTitle": "Pattern Recognition Primer",
+            "definition": "Probability quantifies uncertainty over outcomes.",
+            "points": ["Values lie between zero and one."],
+            "version": 3,
+            "sourceCfis": ["epubcfi(/6/4[pr-ch01]!/4/2/2[c61])"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "book_ml",
+      "title": "机器学习导论",
+      "language": "zh",
+      "summary": "从线性模型到无监督聚类。",
+      "readingTips": ["第 2 章的过拟合定义可与统计教材对照阅读。"],
+      "chapters": [
+        {
+          "id": "ml-ch01",
+          "index": 0,
+          "title": "监督学习",
+          "summary": "损失函数与梯度下降是训练线性模型的两块基石。",
+          "text": "损失函数衡量预测误差；梯度下降沿负梯度更新参数；线性回归是最基础的回归模型。",
+          "anchors": [
+            "epubcfi(/6/4[ml-ch01]!/4/2/2[c31])",
+            "epubcfi(/6/4[ml-ch01]!/4/4/2[c32])",
+            "epubcfi(/6/4[ml-ch01]!/4/6/2[c33])"
+          ],
+          "textHash": "sha256:ml-ch01-v1",
+          "concepts": [
+            {
+              "id": "e-linear-regression",
+              "name": "线性回归",
+              "type": "concept",
+              "aliases": ["linear regression"],
+              "importance": 5,
+              "definition": "用线性函数拟合连续目标变量。",
+              "points": ["最小二乘是常用求解方式。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch01]!/4/6/2[c33])"]
+            },
+            {
+              "id": "e-loss",
+              "name": "损失函数",
+              "type": "concept",
+              "aliases": ["代价函数", "loss function"],
+              "importance": 4,
+              "definition": "衡量预测与真实值差距的函数。",
+              "points": ["平方损失对大误差更敏感。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch01]!/4/2/2[c31])"]
+            },
+            {
+              "id": "e-gradient-descent",
+              "name": "梯度下降",
+              "type": "concept",
+              "aliases": ["gradient descent"],
+              "importance": 5,
+              "definition": "沿负梯度方向迭代更新参数的优化方法。",
+              "points": ["学习率决定步长。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch01]!/4/4/2[c32])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-loss",
+              "dst": "e-gradient-descent",
+              "type": "前置",
+              "weight": 0.9,
+              "provenanceCfis": ["epubcfi(/6/4[ml-ch01]!/4/2/2[c31])"]
+            },
+            {
+              "src": "e-gradient-descent",
+              "dst": "e-linear-regression",
+              "type": "应用",
+              "weight": 0.9,
+              "provenanceCfis": ["epubcfi(/6/4[ml-ch01]!/4/4/2[c32])"]
+            }
+          ]
+        },
+        {
+          "id": "ml-ch02",
+          "index": 1,
+          "title": "分类",
+          "summary": "逻辑回归给出概率输出，分类边界划分类别。",
+          "text": "逻辑回归把线性输出映射为概率；分类边界是判定面；正则化抑制过拟合。",
+          "anchors": [
+            "epubcfi(/6/4[ml-ch02]!/4/2/2[c41])",
+            "epubcfi(/6/4[ml-ch02]!/4/4/2[c42])",
+            "epubcfi(/6/4[ml-ch02]!/4/6/2[c43])"
+          ],
+          "textHash": "sha256:ml-ch02-v1",
+          "concepts": [
+            {
+              "id": "e-logistic",
+              "name": "逻辑回归",
+              "type": "concept",
+              "aliases": ["logistic regression"],
+              "importance": 4,
+              "definition": "用逻辑函数把线性得分映射为类别概率。",
+              "points": ["输出可解释为概率。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch02]!/4/2/2[c41])"]
+            },
+            {
+              "id": "e-boundary",
+              "name": "分类边界",
+              "type": "concept",
+              "aliases": ["决策边界", "decision boundary"],
+              "importance": 3,
+              "definition": "把特征空间划分类别的曲面。",
+              "points": ["边界复杂度与过拟合相关。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch02]!/4/4/2[c42])"]
+            },
+            {
+              "id": "e-overfitting",
+              "name": "过拟合",
+              "type": "concept",
+              "aliases": ["overfitting"],
+              "importance": 5,
+              "definition": "模型在训练集上表现过好，换数据就退化。",
+              "points": ["训练集准确率不能代表泛化。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch02]!/4/6/2[c43])"]
+            },
+            {
+              "id": "e-regularization",
+              "name": "正则化",
+              "type": "concept",
+              "aliases": ["regularization"],
+              "importance": 4,
+              "definition": "对参数施加约束，抑制过拟合。",
+              "points": ["约束越强，模型越保守。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch02]!/4/6/2[c43])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-logistic",
+              "dst": "e-boundary",
+              "type": "包含",
+              "weight": 0.8,
+              "provenanceCfis": ["epubcfi(/6/4[ml-ch02]!/4/2/2[c41])"]
+            },
+            {
+              "src": "e-regularization",
+              "dst": "e-overfitting",
+              "type": "应用",
+              "weight": 0.9,
+              "provenanceCfis": ["epubcfi(/6/4[ml-ch02]!/4/6/2[c43])"]
+            }
+          ]
+        },
+        {
+          "id": "ml-ch03",
+          "index": 2,
+          "title": "无监督学习",
+          "summary": "聚类把相似样本归组，k均值是最常用的划分方法。",
+          "text": "聚类不依赖标签；k均值交替分配样本与更新中心。",
+          "anchors": [
+            "epubcfi(/6/4[ml-ch03]!/4/2/2[c51])",
+            "epubcfi(/6/4[ml-ch03]!/4/4/2[c52])"
+          ],
+          "textHash": "sha256:ml-ch03-v1",
+          "concepts": [
+            {
+              "id": "e-clustering",
+              "name": "聚类",
+              "type": "concept",
+              "aliases": ["clustering", "无监督聚类"],
+              "importance": 4,
+              "definition": "按相似度把样本划分为若干组。",
+              "points": ["组内相似、组间相异。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch03]!/4/2/2[c51])"]
+            },
+            {
+              "id": "e-kmeans",
+              "name": "k均值",
+              "type": "concept",
+              "aliases": ["K-means", "k-means"],
+              "importance": 3,
+              "definition": "交替分配样本与更新中心的划分聚类算法。",
+              "points": ["需要预先指定簇数。"],
+              "sourceCfis": ["epubcfi(/6/4[ml-ch03]!/4/4/2[c52])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-clustering",
+              "dst": "e-kmeans",
+              "type": "包含",
+              "weight": 0.9,
+              "provenanceCfis": ["epubcfi(/6/4[ml-ch03]!/4/4/2[c52])"]
+            }
+          ]
+        }
+      ],
+      "crossBookCards": {
+        "e-overfitting": [
+          {
+            "bookTitle": "统计学习基础",
+            "definition": "模型记住训练噪声，泛化变差。",
+            "points": ["训练误差低但验证误差高。"],
+            "version": 2,
+            "sourceCfis": ["epubcfi(/6/4[stats-ch02]!/4/4/2[c12])"]
+          }
+        ],
+        "e-regularization": [
+          {
+            "bookTitle": "统计学习基础",
+            "definition": "在目标函数中加入惩罚以限制模型复杂度。",
+            "points": ["L2 惩罚收缩参数。"],
+            "version": 2,
+            "sourceCfis": ["epubcfi(/6/4[stats-ch02]!/4/6/2[c13])"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "book_pr",
+      "title": "Pattern Recognition Primer",
+      "language": "en",
+      "summary": "A compact English primer sharing core concepts with the Chinese books.",
+      "readingTips": ["Use this book to check English case-insensitive search."],
+      "chapters": [
+        {
+          "id": "pr-ch01",
+          "index": 0,
+          "title": "Foundations",
+          "summary": "Probability and random variables frame uncertainty.",
+          "text": "Probability quantifies uncertainty; a random variable maps outcomes to numbers.",
+          "anchors": [
+            "epubcfi(/6/4[pr-ch01]!/4/2/2[c61])",
+            "epubcfi(/6/4[pr-ch01]!/4/4/2[c62])"
+          ],
+          "textHash": "sha256:pr-ch01-v1",
+          "concepts": [
+            {
+              "id": "e-probability",
+              "name": "probability",
+              "type": "concept",
+              "aliases": ["概率"],
+              "importance": 5,
+              "definition": "Probability quantifies uncertainty over outcomes.",
+              "points": ["Values lie between zero and one."],
+              "sourceCfis": ["epubcfi(/6/4[pr-ch01]!/4/2/2[c61])"]
+            },
+            {
+              "id": "e-random-variable",
+              "name": "random variable",
+              "type": "concept",
+              "aliases": ["随机变量"],
+              "importance": 3,
+              "definition": "A function mapping outcomes to real numbers.",
+              "points": ["Discrete and continuous are the two basic forms."],
+              "sourceCfis": ["epubcfi(/6/4[pr-ch01]!/4/4/2[c62])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-probability",
+              "dst": "e-random-variable",
+              "type": "前置",
+              "weight": 0.7,
+              "provenanceCfis": ["epubcfi(/6/4[pr-ch01]!/4/4/2[c62])"]
+            }
+          ]
+        },
+        {
+          "id": "pr-ch02",
+          "index": 1,
+          "title": "Optimization",
+          "summary": "Gradient descent needs a well chosen learning rate.",
+          "text": "Learning rate controls step size; gradient descent iterates along the negative gradient.",
+          "anchors": [
+            "epubcfi(/6/4[pr-ch02]!/4/2/2[c71])",
+            "epubcfi(/6/4[pr-ch02]!/4/4/2[c72])"
+          ],
+          "textHash": "sha256:pr-ch02-v1",
+          "concepts": [
+            {
+              "id": "e-learning-rate",
+              "name": "learning rate",
+              "type": "concept",
+              "aliases": ["步长"],
+              "importance": 3,
+              "definition": "The step size used by gradient based updates.",
+              "points": ["Too large a step diverges."],
+              "sourceCfis": ["epubcfi(/6/4[pr-ch02]!/4/2/2[c71])"]
+            },
+            {
+              "id": "e-gradient-descent",
+              "name": "gradient descent",
+              "type": "concept",
+              "aliases": ["梯度下降"],
+              "importance": 5,
+              "definition": "Iteratively moves parameters along the negative gradient.",
+              "points": ["Batch and stochastic variants differ in variance."],
+              "sourceCfis": ["epubcfi(/6/4[pr-ch02]!/4/4/2[c72])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-learning-rate",
+              "dst": "e-gradient-descent",
+              "type": "应用",
+              "weight": 0.8,
+              "provenanceCfis": ["epubcfi(/6/4[pr-ch02]!/4/2/2[c71])"]
+            }
+          ]
+        },
+        {
+          "id": "pr-ch03",
+          "index": 2,
+          "title": "Unsupervised",
+          "summary": "Clustering groups similar samples; k-means is the classic partition method.",
+          "text": "Clustering needs no labels; k-means alternates assignment and centroid updates.",
+          "anchors": [
+            "epubcfi(/6/4[pr-ch03]!/4/2/2[c81])",
+            "epubcfi(/6/4[pr-ch03]!/4/4/2[c82])"
+          ],
+          "textHash": "sha256:pr-ch03-v1",
+          "concepts": [
+            {
+              "id": "e-clustering",
+              "name": "clustering",
+              "type": "concept",
+              "aliases": ["聚类"],
+              "importance": 4,
+              "definition": "Groups samples so that members are more similar to each other.",
+              "points": ["The number of groups may be unknown."],
+              "sourceCfis": ["epubcfi(/6/4[pr-ch03]!/4/2/2[c81])"]
+            },
+            {
+              "id": "e-kmeans",
+              "name": "k-means",
+              "type": "concept",
+              "aliases": ["K-means", "k均值"],
+              "importance": 3,
+              "definition": "A partition algorithm alternating assignment and centroid updates.",
+              "points": ["Requires the number of clusters upfront."],
+              "sourceCfis": ["epubcfi(/6/4[pr-ch03]!/4/4/2[c82])"]
+            }
+          ],
+          "relations": [
+            {
+              "src": "e-clustering",
+              "dst": "e-kmeans",
+              "type": "包含",
+              "weight": 0.9,
+              "provenanceCfis": ["epubcfi(/6/4[pr-ch03]!/4/4/2[c82])"]
+            }
+          ]
+        }
+      ],
+      "crossBookCards": {}
+    }
+  ]
+}

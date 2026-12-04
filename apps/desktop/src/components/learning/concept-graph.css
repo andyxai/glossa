@@ -1,0 +1,344 @@
+/* ---------- 概念图 ---------- */
+
+.concept-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.concept-graph-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.concept-graph-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+}
+
+.concept-graph-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.concept-graph-legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.concept-graph-mastery-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.concept-graph-mastery-filter select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.concept-graph-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.concept-graph-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  margin-right: 2px;
+  border-right: 1px solid var(--line);
+}
+
+.concept-graph-actions button {
+  min-width: 30px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.concept-graph-actions button:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.concept-graph-actions button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+}
+
+.concept-graph-actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.concept-graph-body {
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+}
+
+.concept-graph-canvas {
+  flex: 1;
+  min-width: 0;
+  height: 480px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--ink-faint) 5%, transparent), transparent 55%),
+    var(--surface);
+  overflow: hidden;
+  cursor: grab;
+}
+
+.concept-graph-canvas:active {
+  cursor: grabbing;
+}
+
+.concept-graph-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.concept-graph-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.concept-graph-edges line {
+  stroke: var(--ink-faint);
+}
+
+.concept-graph-edges line.is-active {
+  stroke: var(--ink-muted);
+}
+
+.concept-graph-node {
+  cursor: pointer;
+}
+
+.concept-graph-node:focus-visible {
+  outline: none;
+}
+
+.concept-graph-node.is-selected > *:first-child {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ink-faint) 55%, transparent));
+}
+
+.concept-graph-node.is-hover > *:first-child {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ink-faint) 45%, transparent));
+}
+
+.concept-graph-canvas-force {
+  position: relative;
+  padding: 0;
+}
+
+.concept-graph-force-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  touch-action: none;
+}
+
+.concept-graph-canvas-3d {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 540px;
+  cursor: default;
+}
+
+.concept-graph-canvas-3d .concept-graph-3d {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.concept-graph-3d-hint {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.concept-graph-label {
+  fill: var(--ink-muted);
+  font-size: var(--text-xs);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+
+.concept-graph-inspector {
+  width: 236px;
+  flex: none;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: auto;
+}
+
+.concept-graph-kicker {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+}
+
+.concept-graph-inspector h3 {
+  margin: 4px 0 12px;
+  font-family: var(--sans);
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+.concept-graph-inspector dl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.concept-graph-inspector dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--text-xs);
+}
+
+.concept-graph-inspector dt {
+  color: var(--ink-faint);
+}
+
+.concept-graph-inspector dd {
+  margin: 0;
+  color: var(--ink);
+  text-align: right;
+}
+
+.concept-graph-muted {
+  color: var(--ink-faint);
+}
+
+.concept-graph-jumps {
+  display: grid;
+  gap: 6px;
+}
+
+.concept-graph-jump {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.concept-graph-jump:hover:not(:disabled) {
+  border-color: var(--ink-faint);
+}
+
+.concept-graph-jump:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.concept-graph-jump:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.concept-graph-note {
+  margin: 6px 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.concept-graph-empty {
+  padding: 28px 12px;
+  color: var(--ink-faint);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.concept-graph-error {
+  padding: 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 860px) {
+  .concept-graph-body {
+    flex-direction: column;
+  }
+
+  .concept-graph-inspector {
+    width: auto;
+  }
+
+  .concept-graph-canvas {
+    height: 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concept-graph-node.is-selected > *:first-child {
+    filter: none;
+  }
+}
+
+.concept-graph-spoiler-toggle {
+  margin-left: 8px;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.concept-graph-spoiler-toggle:hover {
+  border-color: var(--accent);
+}
+
+.concept-graph-spoiler-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

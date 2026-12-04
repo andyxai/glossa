@@ -1,0 +1,12 @@
+{
+  "name": "@glossa-examples/sdk-sample",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --format=iife --platform=browser --outfile=dist/main.js"
+  },
+  "dependencies": {
+    "@glossa/plugin-api": "0.1.0"
+  }
+}

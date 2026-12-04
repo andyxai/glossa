@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1200" viewBox="0 0 1500 1200" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8894A6"/>
+    </marker>
+    <marker id="arBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2F5FE0"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="1200" fill="#F6F7F9"/>
+
+  <!-- 标题 -->
+  <text x="30" y="44" font-size="26" font-weight="700" fill="#1F2633">释读 Glossa · 技术架构</text>
+  <text x="30" y="68" font-size="12" fill="#5B6675">Tauri v2 · React 19 · TypeScript 领域包 · Rust 宿主 · SQLite 本地优先　｜　2026-11-06 · glossa@0b5b002</text>
+  <text x="1470" y="40" font-size="12" font-weight="600" fill="#1F2633" text-anchor="end">当前交付：桌面端（macOS / Windows）</text>
+  <text x="1470" y="62" font-size="11" fill="#5B6675" text-anchor="end">Android / iOS 目标同一套 Tauri 壳，尚未构建</text>
+
+  <!-- A 外部边界 -->
+  <rect x="30" y="82" width="1070" height="100" rx="12" fill="#F1F3F6" stroke="#DDE3EA"/>
+  <text x="46" y="102" font-size="11" font-weight="700" fill="#5B6675">外部输入</text>
+
+  <rect x="46" y="108" width="250" height="62" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+  <text x="60" y="130" font-size="13" font-weight="700" fill="#1F2633">用户</text>
+  <text x="60" y="150" font-size="10.5" fill="#5B6675">桌面窗口 · 拖拽导入 · 命令面板</text>
+
+  <rect x="306" y="108" width="330" height="62" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+  <text x="320" y="130" font-size="13" font-weight="700" fill="#1F2633">书籍文件</text>
+  <text x="320" y="150" font-size="10.5" fill="#5B6675">EPUB · PDF · TXT（本地路径，哈希去重）</text>
+
+  <rect x="646" y="108" width="438" height="62" rx="8" fill="#FFFFFF" stroke="#E2E6EC"/>
+  <text x="660" y="130" font-size="13" font-weight="700" fill="#1F2633">外部数据与安装包</text>
+  <text x="660" y="149" font-size="10.5" fill="#5B6675">Readwise / foliate / 微信读书标注 JSON · 插件 zip · 备份 zip</text>
+
+  <rect x="1120" y="82" width="350" height="100" rx="12" fill="#EAF0FF" stroke="#CFDAF8"/>
+  <text x="1136" y="102" font-size="11" font-weight="700" fill="#2F5FE0">云端与本地 AI</text>
+  <rect x="1130" y="108" width="330" height="34" rx="6" fill="#FFFFFF" stroke="#CFDAF8"/>
+  <text x="1142" y="129" font-size="10.5" fill="#1F2633">LLM：OpenAI · DeepSeek · Anthropic · Gemini　（TS 直连 SSE）</text>
+  <rect x="1130" y="146" width="330" height="28" rx="6" fill="#FFFFFF" stroke="#E2E6EC" stroke-dasharray="4 3"/>
+  <text x="1142" y="164" font-size="10" fill="#6B7686">本地模型（可选）：e5-small / Ollama 向量 · OCR 未就绪</text>
+
+  <!-- B 表现层 -->
+  <rect x="30" y="194" width="1070" height="204" rx="12" fill="#EEF3FF" stroke="#D8E1F8"/>
+  <text x="46" y="216" font-size="12" font-weight="700" fill="#2F5FE0">① React 表现层 · @glossa/desktop（Vite 6 · React 19）</text>
+
+  <rect x="46" y="226" width="490" height="164" rx="8" fill="#FFFFFF" stroke="#D8E1F8"/>
+  <text x="58" y="242" font-size="10.5" font-weight="700" fill="#5B6675">应用视图（App 路由）</text>
+  <rect x="56" y="248" width="228" height="54" rx="6" fill="#F7F9FF" stroke="#E2E6F5"/>
+  <text x="68" y="268" font-size="12" font-weight="700" fill="#1F2633">书房 Home</text>
+  <text x="68" y="286" font-size="10" fill="#5B6675">可配置模块 + 多屏 + 主题色</text>
+  <rect x="292" y="248" width="234" height="54" rx="6" fill="#F7F9FF" stroke="#E2E6F5"/>
+  <text x="304" y="268" font-size="12" font-weight="700" fill="#1F2633">书库 Library</text>
+  <text x="304" y="286" font-size="10" fill="#5B6675">卡片 / 搜索 / 菜单 / 导入入口</text>
+  <rect x="56" y="308" width="228" height="54" rx="6" fill="#F7F9FF" stroke="#E2E6F5"/>
+  <text x="68" y="328" font-size="12" font-weight="700" fill="#1F2633">阅读器 Reader</text>
+  <text x="68" y="346" font-size="10" fill="#5B6675">全书阅读 + 工作面 + 学习入口</text>
+  <rect x="292" y="308" width="234" height="54" rx="6" fill="#F7F9FF" stroke="#E2E6F5"/>
+  <text x="304" y="328" font-size="12" font-weight="700" fill="#1F2633">学习 Learning</text>
+  <text x="304" y="346" font-size="10" fill="#5B6675">今日回顾 · 掌握度 · 概念图</text>
+  <rect x="56" y="368" width="470" height="20" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/>
+  <text x="68" y="382" font-size="10" fill="#5B6675">设置：AI 服务 · 翻译 · 能力与插件（分区可由插件追加）</text>
+
+  <text x="556" y="242" font-size="10.5" font-weight="700" fill="#5B6675">阅读器工作面</text>
+  <g font-size="10" fill="#1F2633" text-anchor="middle">
+    <rect x="556" y="246" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="635" y="261">目录</text>
+    <rect x="726" y="246" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="805" y="261">书内搜索</text>
+    <rect x="896" y="246" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="975" y="261">书签</text>
+    <rect x="556" y="274" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="635" y="289">笔记与标注</text>
+    <rect x="726" y="274" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="805" y="289">查词</text>
+    <rect x="896" y="274" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="975" y="289">划词翻译</text>
+    <rect x="556" y="302" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="635" y="317">脚注与图片</text>
+    <rect x="726" y="302" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="805" y="317">命令面板</text>
+    <rect x="896" y="302" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="975" y="317">知识库面板</text>
+    <rect x="556" y="330" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="635" y="345">助手面板</text>
+    <rect x="726" y="330" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="805" y="345">章末关卡</text>
+    <rect x="896" y="330" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="975" y="345">Quiz 面板</text>
+    <rect x="556" y="358" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="635" y="373">学习工作台</text>
+    <rect x="726" y="358" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="805" y="373">概念图 2D / 3D</text>
+    <rect x="896" y="358" width="158" height="22" rx="5" fill="#FFFFFF" stroke="#E2E6F5"/><text x="975" y="373">PDF 工具栏</text>
+  </g>
+  <text x="556" y="392" font-size="10" fill="#5B6675">通用：拖拽导入 · 快捷键 · 导出 / 备份 · 离线置灰</text>
+
+  <!-- C 领域包 -->
+  <rect x="30" y="410" width="1070" height="248" rx="12" fill="#EAF6F2" stroke="#CFE8DF"/>
+  <text x="46" y="432" font-size="12" font-weight="700" fill="#0E7C86">② TypeScript 领域包（npm workspaces · 纯函数 + 契约）</text>
+
+  <g>
+    <rect x="46" y="440" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="60" y="460" font-size="12" font-weight="700" fill="#1F2633">@glossa/core</text>
+    <text x="60" y="478" font-size="10" fill="#5B6675">12 个能力槽位 + 5 个 UI 挂载点</text>
+    <text x="60" y="494" font-size="10" fill="#5B6675">事件总线 · 设置模型 · 能力 broker</text>
+
+    <rect x="306" y="440" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="320" y="460" font-size="12" font-weight="700" fill="#1F2633">@glossa/plugin-api</text>
+    <text x="320" y="478" font-size="10" fill="#5B6675">manifest v1 · 类型冻结</text>
+    <text x="320" y="494" font-size="10" fill="#5B6675">槽位 / 权限 / 资源 / 版本 / 错误语义</text>
+
+    <rect x="566" y="440" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="580" y="460" font-size="12" font-weight="700" fill="#1F2633">@glossa/reader</text>
+    <text x="580" y="478" font-size="10" fill="#5B6675">EPUB / PDF / TXT 格式 provider</text>
+    <text x="580" y="494" font-size="10" fill="#5B6675">CFI·XPointer·region 锚点 · 搜索导航</text>
+
+    <rect x="826" y="440" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="840" y="460" font-size="12" font-weight="700" fill="#1F2633">@glossa/knowledge</text>
+    <text x="840" y="478" font-size="10" fill="#5B6675">分块 · 编译管线 · 增量编译</text>
+    <text x="840" y="494" font-size="10" fill="#5B6675">实体/关系/概念卡 · wiki · 稳定页码</text>
+
+    <rect x="46" y="524" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="60" y="544" font-size="12" font-weight="700" fill="#1F2633">@glossa/assistant</text>
+    <text x="60" y="562" font-size="10" fill="#5B6675">agent loop · 会话树 / 压缩</text>
+    <text x="60" y="578" font-size="10" fill="#5B6675">工具调用 · 流式网关 · 预算与脱敏</text>
+
+    <rect x="306" y="524" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="320" y="544" font-size="12" font-weight="700" fill="#1F2633">@glossa/learning</text>
+    <text x="320" y="562" font-size="10" fill="#5B6675">掌握度证据+衰减 · FSRS</text>
+    <text x="320" y="578" font-size="10" fill="#5B6675">quiz · 费曼 rubric · 苏格拉底 · 技能</text>
+
+    <rect x="566" y="524" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="580" y="544" font-size="12" font-weight="700" fill="#1F2633">@glossa/infer</text>
+    <text x="580" y="562" font-size="10" fill="#5B6675">本地模型 manifest / 校验 / 安装计划</text>
+    <text x="580" y="578" font-size="10" fill="#5B6675">embedding 已实现（e5/Ollama，仅桌面）· OCR 未就绪</text>
+
+    <rect x="826" y="524" width="252" height="74" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+    <text x="840" y="544" font-size="12" font-weight="700" fill="#1F2633">@glossa/ui</text>
+    <text x="840" y="562" font-size="10" fill="#5B6675">跨端 UI 基础（当前仅导出入口）</text>
+    <text x="840" y="578" font-size="10" fill="#5B6675">为移动端复用预留</text>
+  </g>
+
+  <rect x="46" y="608" width="1032" height="40" rx="8" fill="#FFFFFF" stroke="#CFE8DF"/>
+  <text x="60" y="626" font-size="10.5" fill="#1F2633">UI → invoke(command) → Rust 宿主；Rust → event → UI　｜　插件 → postMessage → capability broker；资源 → glossa-plugin://</text>
+  <text x="60" y="641" font-size="10.5" fill="#1F2633">助手 → HTTPS / SSE 直连云端；Key 经 invoke 从系统 Keychain 取用，用量回写 ai_ledger</text>
+
+  <!-- D 渲染内核 -->
+  <rect x="30" y="670" width="1070" height="94" rx="12" fill="#FFFFFF" stroke="#E2E6EC"/>
+  <text x="46" y="690" font-size="11" font-weight="700" fill="#5B6675">③ 渲染与算法内核（vendored / 本地库）</text>
+  <g>
+    <rect x="46" y="698" width="194" height="52" rx="7" fill="#F7F9FF" stroke="#E2E6F5"/>
+    <text x="58" y="718" font-size="11" font-weight="700" fill="#1F2633">foliate-js</text>
+    <text x="58" y="736" font-size="9.5" fill="#5B6675">EPUB 排版 · 多栏翻页 · CFI</text>
+
+    <rect x="252" y="698" width="194" height="52" rx="7" fill="#F7F9FF" stroke="#E2E6F5"/>
+    <text x="264" y="718" font-size="11" font-weight="700" fill="#1F2633">pdf.js</text>
+    <text x="264" y="736" font-size="9.5" fill="#5B6675">PDF 渲染 · 文本层 · 区域锚点</text>
+
+    <rect x="458" y="698" width="194" height="52" rx="7" fill="#F7F9FF" stroke="#E2E6F5"/>
+    <text x="470" y="718" font-size="11" font-weight="700" fill="#1F2633">TXT decoder worker</text>
+    <text x="470" y="736" font-size="9.5" fill="#5B6675">编码识别 · 分章 · 后台解码</text>
+
+    <rect x="664" y="698" width="194" height="52" rx="7" fill="#F7F9FF" stroke="#E2E6F5"/>
+    <text x="676" y="718" font-size="11" font-weight="700" fill="#1F2633">3d-force-graph + three</text>
+    <text x="676" y="736" font-size="9.5" fill="#5B6675">2D 力导向 · 3D 主题成簇</text>
+
+    <rect x="870" y="698" width="194" height="52" rx="7" fill="#F7F9FF" stroke="#E2E6F5"/>
+    <text x="882" y="718" font-size="11" font-weight="700" fill="#1F2633">ts-fsrs</text>
+    <text x="882" y="736" font-size="9.5" fill="#5B6675">复习调度算法（vendored）</text>
+  </g>
+
+  <!-- E Rust 宿主 -->
+  <rect x="30" y="776" width="1070" height="198" rx="12" fill="#FFF2E8" stroke="#F2DBC6"/>
+  <text x="46" y="798" font-size="12" font-weight="700" fill="#A85B12">④ Rust 宿主 · Tauri v2（invoke 命令 · 插件安装器 · 后台任务）</text>
+
+  <g font-size="10">
+    <rect x="46" y="808" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="58" y="825" font-size="11" font-weight="700" fill="#1F2633">书库与文件</text>
+    <text x="58" y="842" fill="#5B6675">导入 / 去重 / 封面 / 进度 / 章节抽取</text>
+
+    <rect x="396" y="808" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="408" y="825" font-size="11" font-weight="700" fill="#1F2633">SQLite 与迁移</text>
+    <text x="408" y="842" fill="#5B6675">schema v69 · FTS5 · 迁移前快照</text>
+
+    <rect x="746" y="808" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="758" y="825" font-size="11" font-weight="700" fill="#1F2633">知识与 Wiki 文件</text>
+    <text x="758" y="842" fill="#5B6675">wiki/raw 落盘 · 编译任务 · 实体合并</text>
+
+    <rect x="46" y="858" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="58" y="875" font-size="11" font-weight="700" fill="#1F2633">学习服务</text>
+    <text x="58" y="892" fill="#5B6675">mastery · review · quiz · session · report</text>
+
+    <rect x="396" y="858" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="408" y="875" font-size="11" font-weight="700" fill="#1F2633">AI 网关（薄层）</text>
+    <text x="408" y="892" fill="#5B6675">Keychain 存取 · 账本 · 状态；不代理模型请求</text>
+
+    <rect x="746" y="858" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="758" y="875" font-size="11" font-weight="700" fill="#1F2633">导入 / 导出 / 备份</text>
+    <text x="758" y="892" fill="#5B6675">标注 JSON·MD · zip 备份 · 崩溃恢复</text>
+
+    <rect x="46" y="908" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="58" y="925" font-size="11" font-weight="700" fill="#1F2633">词典与翻译</text>
+    <text x="58" y="942" fill="#5B6675">StarDict 导入 / 查询 · 翻译缓存 · LLM（云端/本地）</text>
+
+    <rect x="396" y="908" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="408" y="925" font-size="11" font-weight="700" fill="#1F2633">插件安装器</text>
+    <text x="408" y="942" fill="#5B6675">zip 校验 / 暂存 · 锁文件 · 回滚 · 存储</text>
+
+    <rect x="746" y="908" width="330" height="44" rx="7" fill="#FFFFFF" stroke="#F2DBC6"/>
+    <text x="758" y="925" font-size="11" font-weight="700" fill="#1F2633">日志与诊断</text>
+    <text x="758" y="942" fill="#5B6675">perf.log · 启动耗时 · 中断恢复与清理</text>
+  </g>
+
+  <!-- F 数据 -->
+  <rect x="30" y="986" width="1070" height="146" rx="12" fill="#F1EEFB" stroke="#DED7F2"/>
+  <text x="46" y="1008" font-size="12" font-weight="700" fill="#5B4B9A">⑤ 本地优先数据（结构化唯一真源 + 文件镜像）</text>
+
+  <rect x="46" y="1016" width="640" height="104" rx="8" fill="#FFFFFF" stroke="#DED7F2"/>
+  <text x="60" y="1036" font-size="11.5" font-weight="700" fill="#1F2633">SQLite · glossa.sqlite3</text>
+  <text x="60" y="1056" font-size="9.8" fill="#5B6675">书库：books · reading_progress · chapters · bookmarks · annotations · external_annotations</text>
+  <text x="60" y="1074" font-size="9.8" fill="#5B6675">知识：chunks · chunk_vectors · entities · relations · concept_cards · wiki_pages · compile_jobs · assistant_*</text>
+  <text x="60" y="1092" font-size="9.8" fill="#5B6675">学习：mastery(+evidence) · review_items/logs · quiz_* · learning_sessions/turns · chapter_checks · reports</text>
+  <text x="60" y="1110" font-size="9.8" fill="#5B6675">系统：settings · dictionaries · lookup_history · translation_cache · ai_ledger · tool_audit · migrations</text>
+
+  <rect x="706" y="1016" width="378" height="104" rx="8" fill="#FFFFFF" stroke="#DED7F2"/>
+  <text x="720" y="1036" font-size="11.5" font-weight="700" fill="#1F2633">应用数据目录（文件）</text>
+  <text x="720" y="1056" font-size="9.8" fill="#5B6675">books/ · covers/ · dicts/</text>
+  <text x="720" y="1074" font-size="9.8" fill="#5B6675">wiki/&lt;book&gt;/ · raw/&lt;book&gt;/</text>
+  <text x="720" y="1092" font-size="9.8" fill="#5B6675">compile-cache/ · staging/ · logs/</text>
+  <text x="720" y="1110" font-size="9.8" fill="#5B6675">备份 zip：manifest + DB 快照 + 文件</text>
+
+  <!-- 插件运行时列 -->
+  <rect x="1120" y="194" width="350" height="780" rx="12" fill="#FFFDF7" stroke="#EFE2C4"/>
+  <text x="1136" y="216" font-size="12" font-weight="700" fill="#8A6116">⑥ 插件运行时（与内置能力同一契约）</text>
+
+  <rect x="1136" y="226" width="318" height="96" rx="8" fill="#FFFFFF" stroke="#EFE2C4"/>
+  <text x="1148" y="246" font-size="11.5" font-weight="700" fill="#1F2633">内置插件（builtin.*）</text>
+  <text x="1148" y="266" font-size="10" fill="#5B6675">format.epub / pdf / txt · lookup.builtin</text>
+  <text x="1148" y="284" font-size="10" fill="#5B6675">settings.sections · home.modules</text>
+  <text x="1148" y="302" font-size="10" fill="#5B6675">export target（JSON / Markdown）</text>
+
+  <rect x="1136" y="332" width="318" height="124" rx="8" fill="#FFFFFF" stroke="#EFE2C4"/>
+  <text x="1148" y="352" font-size="11.5" font-weight="700" fill="#1F2633">第三方插件安装</text>
+  <text x="1148" y="372" font-size="10" fill="#5B6675">zip → 清单校验 → 暂存 → 锁文件</text>
+  <text x="1148" y="390" font-size="10" fill="#5B6675">卸载 / 回滚 · 资源级启停</text>
+  <text x="1148" y="408" font-size="10" fill="#5B6675">manifest v1 · platforms · permissions</text>
+  <text x="1148" y="426" font-size="10" fill="#5B6675">示例：examples/plugins/hello-frame</text>
+  <text x="1148" y="444" font-size="10" fill="#5B6675">当前入口：离线 zip（非市场）</text>
+
+  <rect x="1136" y="466" width="318" height="124" rx="8" fill="#FFFFFF" stroke="#EFE2C4"/>
+  <text x="1148" y="486" font-size="11.5" font-weight="700" fill="#1F2633">iframe 沙箱执行面</text>
+  <text x="1148" y="506" font-size="10" fill="#5B6675">CSP frame-src: glossa-plugin:</text>
+  <text x="1148" y="524" font-size="10" fill="#5B6675">只能经 postMessage → capability broker</text>
+  <text x="1148" y="542" font-size="10" fill="#5B6675">插件 storage 隔离（key-value）</text>
+  <text x="1148" y="560" font-size="10" fill="#5B6675">插件不得直连 LLM / SQLite / Keychain</text>
+  <text x="1148" y="578" font-size="10" fill="#5B6675">不得访问任意网络（四期 Worker 另议）</text>
+
+  <rect x="1136" y="600" width="318" height="96" rx="8" fill="#FFFFFF" stroke="#EFE2C4"/>
+  <text x="1148" y="620" font-size="11.5" font-weight="700" fill="#1F2633">权限 / 审计 / 限额</text>
+  <text x="1148" y="640" font-size="10" fill="#5B6675">permissions 声明 · 调用限流</text>
+  <text x="1148" y="658" font-size="10" fill="#5B6675">tool_audit 审计与撤销</text>
+  <text x="1148" y="676" font-size="10" fill="#5B6675">写操作需确认（助手同规则）</text>
+
+  <rect x="1136" y="706" width="318" height="100" rx="8" fill="#FFFFFF" stroke="#EFE2C4"/>
+  <text x="1148" y="726" font-size="11.5" font-weight="700" fill="#1F2633">可扩展槽位（12）</text>
+  <text x="1148" y="746" font-size="10" fill="#5B6675">reader.format · action.lookup · export.target</text>
+  <text x="1148" y="764" font-size="10" fill="#5B6675">action.ask · action.quiz · review.scheduler</text>
+  <text x="1148" y="782" font-size="10" fill="#5B6675">graph.layout · knowledge.processor · sync…</text>
+
+  <rect x="1136" y="816" width="318" height="146" rx="8" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="5 4"/>
+  <text x="1148" y="836" font-size="11.5" font-weight="700" fill="#5B6675">四期未交付（纲要）</text>
+  <text x="1148" y="856" font-size="10" fill="#6B7686">Ed25519 签名 + TOFU 信任</text>
+  <text x="1148" y="874" font-size="10" fill="#6B7686">git / registry 来源与插件市场</text>
+  <text x="1148" y="892" font-size="10" fill="#6B7686">Worker / 子进程执行面</text>
+  <text x="1148" y="910" font-size="10" fill="#6B7686">移动端数据型插件导入</text>
+  <text x="1148" y="928" font-size="10" fill="#6B7686">升级确认 + 回滚（已有回滚基础）</text>
+  <text x="1148" y="946" font-size="10" fill="#6B7686">签名未落地前，公开安装入口不开放</text>
+
+  <!-- 层间箭头 -->
+  <g stroke="#8894A6" stroke-width="2" marker-end="url(#ar)">
+    <line x1="565" y1="398" x2="565" y2="408"/>
+    <line x1="565" y1="658" x2="565" y2="668"/>
+    <line x1="565" y1="764" x2="565" y2="774"/>
+    <line x1="565" y1="974" x2="565" y2="984"/>
+    <line x1="1100" y1="640" x2="1118" y2="640"/>
+    <line x1="1118" y1="660" x2="1100" y2="660" marker-end="url(#ar)"/>
+  </g>
+  <text x="1096" y="632" font-size="9" fill="#6B7686" text-anchor="end">槽位 / broker ↔ 宿主</text>
+
+  <!-- AI 直连折线 -->
+  <polyline points="1078,561 1090,561 1090,112 1128,112" fill="none" stroke="#2F5FE0" stroke-width="2" marker-end="url(#arBlue)"/>
+  <text x="1084" y="330" font-size="9" fill="#2F5FE0" transform="rotate(-90 1084 330)">HTTPS / SSE 直连</text>
+
+  <!-- 底部说明 -->
+  <line x1="30" y1="1148" x2="1470" y2="1148" stroke="#E2E6EC"/>
+  <text x="30" y="1168" font-size="10.5" fill="#5B6675">读法：自上而下是“输入 → 表现 → 领域 → 渲染 → 宿主 → 数据”；右侧插件列贯穿各层，只能经槽位与能力代理接入。</text>
+  <text x="30" y="1186" font-size="10.5" fill="#5B6675">准确边界：AI 网络请求在 TypeScript 网关完成，Rust 只保管 Key 与记账；本地向量（e5-small ONNX / Ollama）已实现、仅桌面，已提交 e82179f；OCR 尚未就绪；移动端不跑本地模型；签名、Worker、市场属于四期。</text>
+  <rect x="1180" y="1157" width="12" height="10" fill="#FFFFFF" stroke="#E2E6EC"/>
+  <text x="1198" y="1166" font-size="10" fill="#5B6675">已交付</text>
+  <rect x="1260" y="1157" width="12" height="10" fill="#F4F5F7" stroke="#9AA4B2" stroke-dasharray="3 2"/>
+  <text x="1278" y="1166" font-size="10" fill="#5B6675">未开工 / 未就绪</text>
+</svg>

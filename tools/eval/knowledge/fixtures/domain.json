@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "description": "领域夹具：两本中文书为成员，英文书不加入领域，用于领域 scope 隔离。主题、概览、对照与开放问题页均由纯函数层生成。",
+  "domain": {
+    "id": "machine-learning",
+    "name": "机器学习",
+    "description": "覆盖概率基础、泛化、优化与无监督方法的跨书领域。",
+    "books": [
+      { "id": "book_stats", "title": "统计学习基础", "role": "core", "weight": 1, "version": 2 },
+      { "id": "book_ml", "title": "机器学习导论", "role": "core", "weight": 1, "version": 3 }
+    ],
+    "rules": {
+      "version": 1,
+      "scope": { "includeKeywords": [], "excludeKeywords": [], "languages": ["zh", "en"] },
+      "topics": { "max": 8, "minEntities": 2, "preferRelationTypes": ["前置", "包含", "对比", "因果", "应用"] },
+      "comparisons": [
+        {
+          "left": "过拟合",
+          "right": "正则化",
+          "why": "两者常被并列讨论",
+          "differences": ["过拟合是现象，正则化是对策。"]
+        }
+      ],
+      "questions": { "focus": ["机制与因果", "例子与应用"], "avoid": ["死记硬背"] },
+      "output": { "language": "zh", "tone": "教材", "maxClaimsPerSection": 4 }
+    }
+  },
+  "entities": [
+    { "id": "e-probability", "name": "概率", "type": "concept", "bookIds": ["book_stats"], "importance": 5, "aliases": ["或然率"] },
+    { "id": "e-conditional-probability", "name": "条件概率", "type": "concept", "bookIds": ["book_stats"], "importance": 4, "aliases": ["conditional probability"] },
+    { "id": "e-random-variable", "name": "随机变量", "type": "concept", "bookIds": ["book_stats"], "importance": 3, "aliases": ["random variable"] },
+    { "id": "e-bayes", "name": "贝叶斯定理", "type": "theory", "bookIds": ["book_stats"], "importance": 4, "aliases": ["贝叶斯公式"] },
+    { "id": "e-bias-variance", "name": "偏差方差权衡", "type": "concept", "bookIds": ["book_stats"], "importance": 5, "aliases": ["偏差-方差"] },
+    { "id": "e-overfitting", "name": "过拟合", "type": "concept", "bookIds": ["book_stats", "book_ml"], "importance": 5, "aliases": ["过度拟合"] },
+    { "id": "e-regularization", "name": "正则化", "type": "concept", "bookIds": ["book_stats", "book_ml"], "importance": 4, "aliases": ["正则项"] },
+    { "id": "e-cross-validation", "name": "交叉验证", "type": "concept", "bookIds": ["book_stats"], "importance": 4, "aliases": ["交叉检验"] },
+    { "id": "e-confusion-matrix", "name": "混淆矩阵", "type": "concept", "bookIds": ["book_stats"], "importance": 3, "mode": "exclude" },
+    { "id": "e-model-evaluation", "name": "模型评估", "type": "concept", "bookIds": ["book_stats"], "importance": 2, "mode": "pin" },
+    { "id": "e-linear-regression", "name": "线性回归", "type": "concept", "bookIds": ["book_ml"], "importance": 5 },
+    { "id": "e-loss", "name": "损失函数", "type": "concept", "bookIds": ["book_ml"], "importance": 4, "aliases": ["代价函数"] },
+    { "id": "e-gradient-descent", "name": "梯度下降", "type": "concept", "bookIds": ["book_ml"], "importance": 5 },
+    { "id": "e-logistic", "name": "逻辑回归", "type": "concept", "bookIds": ["book_ml"], "importance": 4 },
+    { "id": "e-boundary", "name": "分类边界", "type": "concept", "bookIds": ["book_ml"], "importance": 3, "aliases": ["决策边界"] },
+    { "id": "e-clustering", "name": "聚类", "type": "concept", "bookIds": ["book_ml"], "importance": 4 },
+    { "id": "e-kmeans", "name": "k均值", "type": "concept", "bookIds": ["book_ml"], "importance": 3, "aliases": ["K-means"] }
+  ],
+  "relations": [
+    { "from": "e-probability", "to": "e-conditional-probability", "type": "前置", "weight": 0.9 },
+    { "from": "e-conditional-probability", "to": "e-bayes", "type": "应用", "weight": 0.8 },
+    { "from": "e-random-variable", "to": "e-probability", "type": "前置", "weight": 0.7 },
+    { "from": "e-bias-variance", "to": "e-overfitting", "type": "因果", "weight": 0.8 },
+    { "from": "e-regularization", "to": "e-overfitting", "type": "应用", "weight": 0.9 },
+    { "from": "e-cross-validation", "to": "e-overfitting", "type": "应用", "weight": 0.6 },
+    { "from": "e-cross-validation", "to": "e-confusion-matrix", "type": "对比", "weight": 0.5 },
+    { "from": "e-loss", "to": "e-gradient-descent", "type": "前置", "weight": 0.9 },
+    { "from": "e-gradient-descent", "to": "e-linear-regression", "type": "应用", "weight": 0.9 },
+    { "from": "e-logistic", "to": "e-boundary", "type": "包含", "weight": 0.8 },
+    { "from": "e-clustering", "to": "e-kmeans", "type": "包含", "weight": 0.9 }
+  ],
+  "synthesis": {
+    "claimTemplates": ["{name} 在成员书中都有定义。", "{name} 与相邻概念存在明确关系。"],
+    "evidencePerEntity": 1,
+    "degradeTopicIndex": 0,
+    "degradeEvidence": { "present": 2, "missing": 3 },
+    "openQuestions": [
+      { "question": "正则化强度如何随样本量调整？", "topicSlug": null, "evidence": ["e-regularization|book_stats|1"] },
+      { "question": "交叉验证与混淆矩阵应如何配合汇报？", "topicSlug": null }
+    ],
+    "conflictSummaries": [
+      {
+        "id": "conflict-def-overfitting",
+        "summary": "过拟合在两本书中的定义不一致",
+        "status": "open",
+        "topicSlug": null,
+        "evidence": ["e-overfitting|book_stats|1", "e-overfitting|book_ml|1"]
+      },
+      {
+        "id": "conflict-no-evidence",
+        "summary": "别名 embedding 撞车（缺少证据）",
+        "status": "open"
+      }
+    ],
+    "missingEvidence": [
+      { "topicSlug": "linear-regression", "topicTitle": "线性回归", "entityId": "e-linear-regression", "bookId": "book_ml", "chapterIndex": 0, "reason": "概念卡缺出处" }
+    ]
+  }
+}

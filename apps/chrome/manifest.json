@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Glossa",
+  "description": "__MSG_description__",
+  "action": {
+    "default_title": "Glossa",
+    "default_icon": {
+      "32": "icons/glossa-32.png"
+    }
+  },
+  "icons": {
+    "32": "icons/glossa-32.png",
+    "128": "icons/glossa-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' blob: data:; font-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob:; frame-src blob:; worker-src 'self'; base-uri 'none'; form-action 'none';"
+  },
+  "default_locale": "en"
+}

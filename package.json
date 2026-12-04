@@ -1,0 +1,53 @@
+{
+  "name": "glossa",
+  "version": "0.1.5",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "demo": "python3 tools/e2e/build-site.py && python3 -m http.server 4173 --bind 127.0.0.1 --directory tools/e2e/out/site",
+    "dev": "npm run tauri:dev -w @glossa/desktop",
+    "build": "npm run tauri:build -w @glossa/desktop",
+    "release": "node scripts/release.mjs",
+    "release:all": "node scripts/release-all.mjs",
+    "version:set": "node scripts/set-version.mjs",
+    "typecheck": "npm run typecheck:source && npm run typecheck:tests",
+    "typecheck:source": "tsc --noEmit -p tsconfig.json",
+    "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
+    "test": "npm run test --workspaces --if-present",
+    "test:ui": "node tools/e2e/checks/coverage.mjs && python3 tools/e2e/build-site.py && node tools/e2e/checks/run.mjs && node tools/e2e/checks/metrics-baseline.mjs",
+    "test:ui:baseline": "node tools/e2e/checks/metrics-baseline.mjs --update",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:design": "node scripts/check-design.mjs",
+    "format": "prettier --write 'apps/*/src/**/*.{ts,tsx}' 'packages/*/src/**/*.{ts,tsx}' 'scripts/**/*.{js,mjs}'",
+    "check:format": "prettier --check 'apps/*/src/**/*.{ts,tsx}' 'packages/*/src/**/*.{ts,tsx}' 'scripts/**/*.{js,mjs}'",
+    "check:rust-format": "cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check",
+    "evolve:selftest": "node tools/evolve/selftest.mjs",
+    "evolve:diagnose": "node tools/evolve/diagnose.mjs",
+    "eval:skills": "node tools/eval/assistant/skill-memory.mjs",
+    "dicts:fetch": "node scripts/dicts/fetch.mjs",
+    "dicts:build": "node scripts/dicts/build.mjs",
+    "dicts:pack": "node scripts/dicts/pack.mjs",
+    "dicts:check": "node scripts/dicts/check.mjs",
+    "licenses:sync": "node scripts/sync-licenses.mjs",
+    "check": "bash scripts/check-all.sh",
+    "check:repository": "node scripts/check-repository.mjs",
+    "test:tooling": "node --test scripts/*.test.mjs tools/e2e/checks/mock.test.mjs",
+    "pretest:rust": "npm run licenses:sync",
+    "test:rust": "node scripts/tauri-profile.mjs desktop test",
+    "build:chrome": "npm run build -w @glossa/chrome",
+    "test:chrome": "python3 tools/e2e/prepare.py && npm run build:chrome && node tools/e2e/checks/chrome-extension.mjs",
+    "release:github": "node scripts/release-github.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prettier": "3.10.1",
+    "fflate": "0.8.3"
+  }
+}

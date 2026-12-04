@@ -1,0 +1,51 @@
+/*
+ * 设置页导航分组（设计标准 §3.3，WP-G）：
+ * 「高级」折叠组、插件注入分区与「语言与翻译」合并分区的子块标题。
+ * 基础导航样式仍在 styles.css 的 .settings-nav*；这里只补分组增量，颜色/字号一律消费 token。
+ */
+
+.settings-nav-chevron {
+  transition: transform 150ms ease;
+}
+
+.settings-nav-group[aria-expanded='true'] .settings-nav-chevron {
+  transform: rotate(90deg);
+}
+
+.settings-nav-advanced {
+  display: grid;
+  gap: 4px;
+}
+
+/* 子项文字与上级图标右侧对齐：12px 内边距 + 16px 图标 + 10px 间隙 */
+.settings-nav-subitem {
+  padding-left: 38px;
+}
+
+.settings-subsection + .settings-subsection {
+  margin-top: 24px;
+}
+
+.settings-subsection-title {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settings-subsection .settings-ai {
+  margin-top: 10px;
+}
+
+/* 与 styles.css 的设置页响应式断点一致：导航变横排胶囊时子项不再缩进 */
+@media (max-width: 900px) {
+  .settings-nav-advanced {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .settings-nav-subitem {
+    padding-left: 14px;
+  }
+}

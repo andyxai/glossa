@@ -1,0 +1,59 @@
+.feature-hint-tooltip {
+  position: fixed;
+  box-sizing: border-box;
+  z-index: calc(var(--z-dialog) + 1);
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.feature-hint-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-inline-start: 0.25em;
+  padding: 0.25em;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: help;
+}
+
+.feature-hint-info:hover {
+  color: var(--ink);
+}
+
+@media (any-hover: none) {
+  .feature-hint-info:not([data-keyboard]) {
+    display: none;
+  }
+}
+
+.feature-hint-line {
+  margin-block: 0.25em 0.75em;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.ai-field .feature-hint-setting input {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+.reader-knowledge-reason {
+  max-inline-size: 16ch;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}

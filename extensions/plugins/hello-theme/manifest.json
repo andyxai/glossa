@@ -1,0 +1,84 @@
+{
+  "id": "com.example.hello-theme",
+  "name": "Forest Night",
+  "type": "theme",
+  "version": "1.1.0",
+  "apiVersion": 1,
+  "engines": {
+    "glossa": ">=0.1 <1"
+  },
+  "license": "MIT",
+  "execution": "data",
+  "platforms": [
+    "macos",
+    "windows",
+    "linux"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "hello.forest-night",
+        "name": "Forest Night",
+        "dark": true,
+        "palette": {
+          "bg": "#0f1512",
+          "surface": "#16201a",
+          "ink": "#e4efe6",
+          "inkMuted": "#9aae9f",
+          "line": "rgba(228, 239, 230, 0.14)",
+          "accent": "#6fb98f",
+          "warm": "#d2a35f",
+          "contentBg": "#16201a",
+          "contentInk": "#e4efe6",
+          "contentLink": "#6fb98f"
+        }
+      }
+    ]
+  },
+  "resources": [
+    {
+      "id": "hello.forest-night",
+      "kind": "contribution"
+    }
+  ],
+  "permissions": {
+    "required": []
+  },
+  "i18n": {
+    "version": 1,
+    "messages": {
+      "en": {
+        "plugin.name": "Forest Night",
+        "themes.hello.forest-night.name": "Forest Night"
+      },
+      "zh-Hans": {
+        "plugin.name": "墨绿夜间",
+        "themes.hello.forest-night.name": "墨绿夜间"
+      },
+      "zh-Hant": {
+        "plugin.name": "墨綠夜間",
+        "themes.hello.forest-night.name": "墨綠夜間"
+      },
+      "ja": {
+        "plugin.name": "フォレストナイト",
+        "themes.hello.forest-night.name": "フォレストナイト"
+      },
+      "ko": {
+        "plugin.name": "숲의 밤",
+        "themes.hello.forest-night.name": "숲의 밤"
+      },
+      "ar": {
+        "plugin.name": "ليلة الغابة",
+        "themes.hello.forest-night.name": "ليلة الغابة"
+      },
+      "es": {
+        "plugin.name": "Noche en el bosque",
+        "themes.hello.forest-night.name": "Noche en el bosque"
+      },
+      "pt-BR": {
+        "plugin.name": "Noite na floresta",
+        "themes.hello.forest-night.name": "Noite na floresta"
+      }
+    }
+  }
+}

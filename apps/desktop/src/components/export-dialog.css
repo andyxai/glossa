@@ -1,0 +1,68 @@
+/* 壳层（宽度/遮罩/头部）由 DialogShell/ui.css 提供；宽度经 width prop 传入。 */
+
+.export-dialog .dialog-body p + p {
+  margin-top: 6px;
+}
+
+.export-dialog-hint {
+  color: var(--ink-muted);
+}
+
+.export-dialog-warning {
+  margin-top: 12px !important;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: var(--text-sm);
+}
+
+.export-dialog-formats {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.export-dialog-formats legend {
+  padding: 0 6px;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
+.export-dialog-format {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  cursor: pointer;
+}
+
+.export-dialog-format input {
+  accent-color: var(--accent);
+}
+
+.export-dialog-format-name {
+  flex: 1;
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.export-dialog-extension {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
+.export-dialog-result p + p {
+  margin-top: 8px;
+}
+
+.export-dialog-path {
+  color: var(--ink-muted);
+  word-break: break-all;
+  font-size: var(--text-xs);
+}
+
+.export-dialog-error {
+  color: var(--danger);
+}

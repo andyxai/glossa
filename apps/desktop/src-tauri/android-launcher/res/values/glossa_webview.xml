@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glossa_webview_required">Android WebView is unavailable</string>
+    <string name="glossa_webview_resolution">Glossa needs WebView to open the reader. Enable or update Android System WebView or Chrome, then try again.</string>
+    <string name="glossa_open_application_settings">App settings</string>
+    <string name="glossa_retry_launch">Try again</string>
+</resources>
