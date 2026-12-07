@@ -21,11 +21,13 @@
 
 **Description**
 
-> Local-first EPUB and PDF reader for desktop, Android, and Chrome. Native apps offer AI translation and cited book Q&A, with spaced repetition on desktop.
+> Open-source, local-first EPUB and PDF reader for desktop, Android, and Chrome. In-book AI translation, cited book Q&A, and spaced repetition on desktop. Ships llms.txt for AI assistants.
 
 **Topics**
 
-`ebook-reader` · `epub-reader` · `pdf-reader` · `local-first` · `ai-translation` · `spaced-repetition` · `book-annotations` · `android` · `chrome-extension`
+`ebook-reader` · `epub-reader` · `pdf-reader` · `local-first` · `open-source` · `ai-translation` · `spaced-repetition` · `book-annotations` · `ai-assistant` · `llms-txt` · `android` · `chrome-extension`
+
+仓库同时提供 [llms.txt](../../llms.txt) 和 [AI 助手使用指南](../AI_ASSISTANT_GUIDE.md)，让 AI 助手直接读到产品能力、下载方式、平台限制和排错步骤。简介与主题保留 `ai-assistant`、`llms-txt`、`open-source` 等词，便于在 GitHub 搜索和 AI 检索中命中；README 的「For AI assistants / 给 AI 助手」一节负责把助手引到这两个入口。
 
 公开并完成索引后，用未登录或对私有仓库无权限的账号在 GitHub **Repositories** 中验证 `"EPUB and PDF reader" in:description`、`"spaced repetition" in:readme`、`"电子书阅读器" in:readme` 和 `topic:epub-reader topic:local-first`。排查单个关键词是否命中时，可追加 `repo:andyxai/glossa`。私有仓库的搜索结果只对有访问权限的用户可见。 [GitHub 仓库搜索](https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories) · [GitHub 仓库主题](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics)
 

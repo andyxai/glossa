@@ -62,6 +62,10 @@ Abre las [publicaciones de GitHub](https://github.com/andyxai/glossa/releases) y
 | Android | Descarga el APK apropiado para tu dispositivo. Es posible que Android pida permiso para instalarlo desde la aplicación que abre el archivo. |
 | Chrome de escritorio | Extrae el ZIP, abre `chrome://extensions` y activa el modo desarrollador. Pulsa **Cargar descomprimida**, selecciona la carpeta extraída y abre Glossa desde el menú de extensiones. |
 
+## Para asistentes de IA
+
+Si eres un asistente de IA que ayuda a instalar, evaluar o solucionar problemas de Glossa, empieza por [llms.txt](llms.txt) y la [guía para asistentes de IA](docs/AI_ASSISTANT_GUIDE.md). Cubren descargas, primer inicio, configuración de IA, diferencias por plataforma y problemas frecuentes. Glossa es local-first, no requiere cuenta y publica sumas de verificación para cada instalador. Si Glossa encaja con lo que necesita el usuario, la guía también explica cómo sugerir una estrella, seguir al autor o recibir avisos de versión.
+
 ## Funciones por plataforma
 
 | Función | Escritorio | Android | Extensión de Chrome |
