@@ -32,13 +32,17 @@ fn main() {
     let allowed = profiles[profile]["cargoFeatures"]
         .as_array()
         .expect("profile cargoFeatures");
+    let requested_profile = std::env::var("GLOSSA_BUILD_PROFILE");
+    // The conversion binary is built separately from the desktop application bundle.
+    let standalone_conversion = profile == "desktop" && requested_profile.is_err();
     assert!(
-        active
-            .iter()
-            .all(|feature| allowed.iter().any(|item| item.as_str() == Some(feature))),
+        active.iter().all(|feature| {
+            allowed.iter().any(|item| item.as_str() == Some(feature))
+                || (standalone_conversion && feature == "conversion-cli")
+        }),
         "Cargo features {active:?} are outside the {profile} platform profile"
     );
-    if let Ok(requested) = std::env::var("GLOSSA_BUILD_PROFILE") {
+    if let Ok(requested) = requested_profile {
         assert_eq!(
             requested, profile,
             "build profile does not match Rust target"

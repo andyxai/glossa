@@ -40,7 +40,7 @@ import {
 import { subscribeAssistantCompileNotice } from '../services/assistant/compile.ts'
 import { assistantProvider } from '../services/assistant/provider.ts'
 import { pickProjectFolder, scanProjectFolder } from '../lib/api'
-import { AssistantIcon, KnowledgeIcon, CloseIcon } from './icons'
+import { AssistantIcon, ChevronRightIcon, KnowledgeIcon, CloseIcon } from './icons'
 import { PanelHeader } from './ui'
 import './assistant.css'
 import { AssistantMemoryDialog } from './AssistantMemoryDialog'
@@ -85,6 +85,8 @@ export const AssistantPanel = ({
   bound,
   cfi,
   draft = null,
+  docked = false,
+  collapsed = false,
   onGoTo,
   onOpenBook,
   onOpenWiki,
@@ -254,8 +256,17 @@ export const AssistantPanel = ({
   }, [bookId, bookTitle, sessionId, t])
 
   useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true })
-  }, [])
+    if (!draft) return
+    setInput(draft.prompt)
+    setActiveScope(scope)
+  }, [draft, scope])
+
+  useEffect(() => {
+    if (collapsed) return
+    const input = inputRef.current
+    const target = (docked || draft) && input && !input.disabled ? input : closeRef.current
+    target?.focus({ preventScroll: true })
+  }, [collapsed, docked, draft])
 
   useEffect(() => {
     const sync = () => setOnline(navigator.onLine !== false)
@@ -269,8 +280,8 @@ export const AssistantPanel = ({
 
   useLayoutEffect(() => {
     const viewport = scrollRef.current
-    if (viewport) viewport.scrollTop = viewport.scrollHeight
-  }, [messages])
+    if (!collapsed && viewport) viewport.scrollTop = viewport.scrollHeight
+  }, [collapsed, messages])
 
   useLayoutEffect(() => {
     const layer = panelRef.current?.parentElement
@@ -813,7 +824,7 @@ export const AssistantPanel = ({
       onClose()
       return
     }
-    if (event.key === 'Tab') {
+    if (!docked && event.key === 'Tab') {
       const panel = panelRef.current
       if (!panel) return
       const focusables = Array.from(
@@ -1025,20 +1036,26 @@ export const AssistantPanel = ({
 
   return (
     <>
-      <div className="assistant-layer" onKeyDown={handleKeyDown}>
-        <button
-          type="button"
-          className="assistant-backdrop"
-          aria-label={t('关闭助手')}
-          tabIndex={-1}
-          onClick={onClose}
-        />
+      <div
+        className={docked ? 'assistant-layer assistant-layer--docked' : 'assistant-layer'}
+        hidden={collapsed}
+        onKeyDown={handleKeyDown}
+      >
+        {!docked && (
+          <button
+            type="button"
+            className="assistant-backdrop"
+            aria-label={t('关闭助手')}
+            tabIndex={-1}
+            onClick={onClose}
+          />
+        )}
         <aside
           ref={panelRef}
           id="assistant-panel"
           className="assistant-panel"
-          role="dialog"
-          aria-modal="true"
+          role={docked ? undefined : 'dialog'}
+          aria-modal={docked ? undefined : true}
           aria-label={t('学习助手')}
         >
           <PanelHeader
@@ -1064,10 +1081,11 @@ export const AssistantPanel = ({
                   ref={closeRef}
                   type="button"
                   className="ui-icon-button"
-                  aria-label={t('关闭助手')}
+                  aria-label={t(docked ? '收起助手' : '关闭助手')}
+                  title={t(docked ? '收起助手' : '关闭助手')}
                   onClick={onClose}
                 >
-                  <CloseIcon />
+                  {docked ? <ChevronRightIcon /> : <CloseIcon />}
                 </button>
               </>
             }
@@ -1579,37 +1597,36 @@ export const AssistantPanel = ({
                 rows={3}
                 value={input}
                 placeholder={
-                  !online
-                    ? offlineHint
-                    : activeScope === 'library'
-                      ? t('问书库里的书，Enter 发送，Shift+Enter 换行')
-                      : t('问这本书，Enter 发送，Shift+Enter 换行')
+                  !online ? offlineHint : t(activeScope === 'library' ? '向助手提问' : '问这本书')
                 }
                 aria-label={t('向助手提问')}
+                title={t(
+                  activeScope === 'library'
+                    ? '问书库里的书，Enter 发送，Shift+Enter 换行'
+                    : '问这本书，Enter 发送，Shift+Enter 换行',
+                )}
                 onChange={(event) => {
                   setInput(event.target.value)
                 }}
                 onKeyDown={handleComposerKey}
               />
             </div>
-            {ai && (
-              <AiSourceControls
-                label={t('本轮使用')}
-                value={selectedSource}
-                options={ai.options}
-                disabled={running}
-                onChange={(source) => setSourceOverride(source ?? null)}
-                onOpenSettings={onOpenSettings}
-              />
-            )}
             <div className="assistant-actions">
-              <span className="assistant-hint">
-                {blockedSource
-                  ? t('所选来源不可用，请切换来源或打开设置')
-                  : online
-                    ? t('回答仅供学习参考，请回到原文核对。')
-                    : offlineHint}
-              </span>
+              {ai && (
+                <AiSourceControls
+                  label={t('本轮使用')}
+                  value={selectedSource}
+                  options={ai.options}
+                  defaultLabel={
+                    defaultProvider
+                      ? t('默认 · {provider}', { provider: defaultProvider.id })
+                      : undefined
+                  }
+                  disabled={running}
+                  onChange={(source) => setSourceOverride(source ?? null)}
+                  onOpenSettings={onOpenSettings}
+                />
+              )}
               {running ? (
                 <button type="button" className="assistant-send assistant-cancel" onClick={cancel}>
                   {t('取消')}
@@ -1625,11 +1642,18 @@ export const AssistantPanel = ({
                 </button>
               )}
             </div>
+            <p className="assistant-hint">
+              {blockedSource
+                ? t('所选来源不可用，请切换来源或打开设置')
+                : online
+                  ? t('回答仅供学习参考，请回到原文核对。')
+                  : offlineHint}
+            </p>
           </div>
         </aside>
       </div>
       <ConfirmDialog
-        open={sendPreview !== null}
+        open={!collapsed && sendPreview !== null}
         title={t('预览发送')}
         description={
           sendPreview && (
@@ -1673,12 +1697,12 @@ export const AssistantPanel = ({
         }}
       />
       <AssistantMemoryDialog
-        open={memoryOpen}
+        open={!collapsed && memoryOpen}
         bookId={bookId}
         onClose={() => setMemoryOpen(false)}
       />
       <ConfirmDialog
-        open={Boolean(pendingApproval || recoveredApproval)}
+        open={!collapsed && Boolean(pendingApproval || recoveredApproval)}
         title={t('允许助手写入？')}
         description={
           recoveredApproval ? (

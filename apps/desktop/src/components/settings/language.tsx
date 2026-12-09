@@ -14,6 +14,7 @@ import {
 } from '../../lib/language'
 import { loadOutputLanguage, saveOutputLanguage } from '../../lib/language-settings'
 import { messageOf } from './contracts.tsx'
+import { FormSelect } from '../ui/FormSelect'
 
 export const LanguageSection = () => {
   const { t, locale, setting: uiLocale, localeSaveStatus, setLocale } = useI18n()
@@ -63,7 +64,7 @@ export const LanguageSection = () => {
         <h4>{t('应用界面语言')}</h4>
         <div className="ai-grid">
           <label className="ai-field">
-            <select
+            <FormSelect
               ref={localeInput}
               aria-label={t('应用界面语言')}
               value={uiLocale}
@@ -79,7 +80,7 @@ export const LanguageSection = () => {
                   {uiLocaleLabel(tag)}
                 </option>
               ))}
-            </select>
+            </FormSelect>
           </label>
         </div>
         <p className="settings-ai-note">{t('界面语言与 AI 生成语言互不影响。')}</p>
@@ -112,7 +113,7 @@ export const LanguageSection = () => {
         <div className="ai-grid">
           <label className="ai-field">
             <span>{t('知识页、助手回答、题目与评分')}</span>
-            <select
+            <FormSelect
               value={value}
               disabled={busy}
               onChange={(event) => void update(normalizeOutputLanguage(event.target.value))}
@@ -125,7 +126,7 @@ export const LanguageSection = () => {
                   {entry.nativeName}
                 </option>
               ))}
-            </select>
+            </FormSelect>
           </label>
         </div>
         <p className="settings-ai-note">

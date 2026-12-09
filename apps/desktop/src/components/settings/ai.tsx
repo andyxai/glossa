@@ -1,11 +1,15 @@
 import {
   type AiProviderKind,
   type AiProviderEntry,
+  type AiAssistantSetting,
   type AiSettings,
   providerAllowedOnPlatform,
   hasAiKey,
   loadAiSettings,
   normalizeAiProviders,
+  normalizeAiBudget,
+  normalizeAiAssistant,
+  pickAiProvider,
   saveAiProviders,
   saveAiBudget,
   saveAiAssistant,
@@ -18,7 +22,7 @@ import {
   AI_PROVIDER_LIMIT,
 } from '../../services/ai/settings.ts'
 import { useI18n } from '../../lib/i18n'
-import { useContext, useState, useEffect } from 'react'
+import { useState, useEffect, useId, useRef, type SetStateAction } from 'react'
 import {
   type OllamaStatus,
   detectOllama,
@@ -30,9 +34,14 @@ import { isAndroidShell, isMobileShell } from '../../lib/api'
 import { requestAiOnboarding } from '../../lib/ai-onboarding'
 import { isLocalAiBaseUrl } from '../../lib/ai-policy'
 import { platformProfile } from '../../lib/platform-profile.ts'
-import { SettingsScopeContext, messageOf } from './contracts.tsx'
+import { messageOf } from './contracts.tsx'
 import { LocalModelCard } from './local-model.tsx'
 import { AiSourcesSettings } from './ai-sources.tsx'
+import { CheckIcon, ChevronRightIcon, PlusIcon } from '../icons'
+import { FormSelect } from '../ui/FormSelect'
+import { tabNavigationIndex } from '../ui/dialog'
+import { UnslothModelCard } from './unsloth-model'
+import './ai-settings.css'
 
 const PROVIDER_KIND_LABELS: Record<AiProviderKind, string> = {
   openai: 'OpenAI 兼容',
@@ -41,6 +50,18 @@ const PROVIDER_KIND_LABELS: Record<AiProviderKind, string> = {
 }
 
 const PROVIDER_ID = /^[A-Za-z0-9._-]{1,64}$/
+type ModelTab = 'local' | 'remote'
+const modelTabIds = ['local', 'remote'] as const
+
+const providerTab = (provider: AiProviderEntry): ModelTab =>
+  isLocalAiBaseUrl(provider.baseUrl || (provider.preset ? AI_PRESETS[provider.preset].baseUrl : ''))
+    ? 'local'
+    : 'remote'
+
+const providerTabs = (settings: AiSettings) =>
+  Object.fromEntries(
+    Object.values(settings.providers).map((provider) => [provider.id, providerTab(provider)]),
+  )
 
 const providerDraft = (): AiProviderEntry => ({
   id: '',
@@ -52,13 +73,29 @@ const providerDraft = (): AiProviderEntry => ({
 export const AiSection = () => {
   const { t } = useI18n()
   const android = isAndroidShell()
-  const presetIds = android ? AI_PRESET_IDS.filter((id) => !AI_PRESETS[id].local) : AI_PRESET_IDS
-  const scope = useContext(SettingsScopeContext)
+  const mobile = isMobileShell()
+  const [modelTab, setModelTab] = useState<ModelTab>('remote')
+  const [localOpened, setLocalOpened] = useState(false)
+  const [locations, setLocations] = useState<Record<string, ModelTab>>({})
+  const tabId = useId()
+  const localTab = modelTab === 'local'
+  const presetIds = AI_PRESET_IDS.filter((id) => Boolean(AI_PRESETS[id].local) === localTab)
   const [settings, setSettings] = useState<AiSettings | null>(null)
+  const [savedSettings, setSavedSettings] = useState<AiSettings | null>(null)
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [keys, setKeys] = useState<Record<string, boolean>>({})
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({})
-  const [draft, setDraft] = useState<AiProviderEntry>(providerDraft)
+  const [drafts, setDrafts] = useState(() => ({ local: providerDraft(), remote: providerDraft() }))
+  const draft = drafts[modelTab]
+  const setDraft = (next: SetStateAction<AiProviderEntry>) => {
+    setDrafts((current) => ({
+      ...current,
+      [modelTab]: typeof next === 'function' ? next(current[modelTab]) : next,
+    }))
+  }
+  const newProviderRef = useRef<HTMLDetailsElement>(null)
+  const [newProviderOpen, setNewProviderOpen] = useState(false)
+  const [addedProvider, setAddedProvider] = useState<string>()
   const [draftKey, setDraftKey] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -81,6 +118,8 @@ export const AiSection = () => {
   const reloadSettings = async () => {
     const loaded = await loadAiSettings()
     setSettings(loaded)
+    setSavedSettings(loaded)
+    setLocations(providerTabs(loaded))
     await refreshKeys(loaded.providers)
   }
 
@@ -91,6 +130,13 @@ export const AiSection = () => {
         const loaded = await loadAiSettings()
         if (cancelled) return
         setSettings(loaded)
+        setSavedSettings(loaded)
+        setLocations(providerTabs(loaded))
+        const preferred = pickAiProvider(loaded)
+        if (!mobile && preferred && providerTab(preferred.provider) === 'local') {
+          setModelTab('local')
+          setLocalOpened(true)
+        }
         await refreshKeys(loaded.providers)
       } catch (cause) {
         if (!cancelled) {
@@ -106,7 +152,7 @@ export const AiSection = () => {
     return () => {
       cancelled = true
     }
-  }, [loadAttempt])
+  }, [loadAttempt, mobile])
 
   const patchProvider = (id: string, patch: Partial<AiProviderEntry>) => {
     setSettings((current) =>
@@ -142,6 +188,10 @@ export const AiSection = () => {
       setError(t('服务商 {id} 已存在。', { id }))
       return
     }
+    if (Object.keys(settings.providers).length >= AI_PROVIDER_LIMIT) {
+      setError(t('最多可配置 {count} 个服务商。', { count: AI_PROVIDER_LIMIT }))
+      return
+    }
     setError(null)
     const provider = { ...draft, id, model, baseUrl: draft.baseUrl?.trim() || undefined }
     if (android) {
@@ -153,15 +203,15 @@ export const AiSection = () => {
         setError(t('请检查模型名称和 HTTPS 服务地址。'))
         return
       }
-      if (Object.keys(settings.providers).length >= AI_PROVIDER_LIMIT) {
-        setError(t('最多可配置 {count} 个服务商。', { count: AI_PROVIDER_LIMIT }))
-        return
-      }
       setBusy('add-provider')
       setNotice(null)
       try {
         await setAiKey(id, draftKey)
         await saveAiProviders({ ...settings.providers, [id]: provider })
+        setSavedSettings(
+          (current) =>
+            current && { ...current, providers: { ...settings.providers, [id]: provider } },
+        )
         setKeys((current) => ({ ...current, [id]: true }))
         setNotice(t('AI 设置已保存。'))
       } catch (cause) {
@@ -174,8 +224,11 @@ export const AiSection = () => {
     setSettings((current) =>
       current ? { ...current, providers: { ...current.providers, [id]: provider } } : current,
     )
+    setLocations((current) => ({ ...current, [id]: modelTab }))
     setDraft(providerDraft())
     setDraftKey('')
+    setAddedProvider(id)
+    setNewProviderOpen(false)
   }
 
   const removeProvider = (id: string) => {
@@ -201,17 +254,55 @@ export const AiSection = () => {
 
   const save = async () => {
     if (!settings) return
+    setNotice(null)
+    const validProviders = normalizeAiProviders(settings.providers)
+    const invalidProvider = Object.keys(settings.providers).find((id) => !validProviders[id])
+    if (invalidProvider) {
+      changeModelTab(locations[invalidProvider] ?? providerTab(settings.providers[invalidProvider]))
+      setAddedProvider(invalidProvider)
+      setError(t('请检查服务商 {id} 的模型名称和服务地址。', { id: invalidProvider }))
+      return
+    }
     setBusy('settings')
     setError(null)
-    setNotice(null)
     try {
-      await saveAiProviders(settings.providers)
+      await saveAiProviders(validProviders)
       await saveAiBudget(settings.budget)
       await saveAiAssistant(settings.assistant)
+      const applied = {
+        providers: validProviders,
+        budget: normalizeAiBudget(settings.budget),
+        assistant: normalizeAiAssistant(settings.assistant),
+      }
+      setSettings(applied)
+      setSavedSettings(applied)
+      setLocations(providerTabs(applied))
       setNotice(t('AI 设置已保存。'))
       await refreshKeys(settings.providers)
     } catch (cause) {
       setError(messageOf(cause))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  function changeModelTab(tab: ModelTab) {
+    setModelTab(tab)
+    if (tab === 'local') setLocalOpened(true)
+  }
+
+  const saveCliPaths = async (cliPaths: NonNullable<AiAssistantSetting['cliPaths']>) => {
+    setBusy('cli-path')
+    try {
+      const persisted = await loadAiSettings()
+      await saveAiAssistant({ ...persisted.assistant, cliPaths })
+      setSavedSettings(
+        (current) => current && { ...current, assistant: { ...current.assistant, cliPaths } },
+      )
+      setSettings(
+        (current) => current && { ...current, assistant: { ...current.assistant, cliPaths } },
+      )
+      setError(null)
     } finally {
       setBusy(null)
     }
@@ -279,6 +370,11 @@ export const AiSection = () => {
   }
 
   const providers = Object.values(settings.providers).filter(providerAllowedOnPlatform)
+  const savedDefaultId = savedSettings ? pickAiProvider(savedSettings)?.id : undefined
+  const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings)
+  const visibleProviders = providers.filter(
+    (item) => (locations[item.id] ?? providerTab(item)) === modelTab,
+  )
   const ollamaChatModels = (ollama?.models ?? [])
     .filter((model) => model.capabilities.length === 0 || model.capabilities.includes('completion'))
     .sort((a, b) => b.size - a.size)
@@ -299,19 +395,64 @@ export const AiSection = () => {
     setError(null)
   }
 
-  const sourcesSettings = (
-    <AiSourcesSettings
-      settings={settings}
-      save={async (assistant) => {
-        try {
-          await saveAiAssistant(assistant)
-          setSettings((current) => current && { ...current, assistant })
-          setError(null)
-        } catch (cause) {
-          setError(messageOf(cause))
+  const configureUnsloth = () => {
+    const existing = visibleProviders.find((provider) => provider.preset === 'unsloth')
+    if (existing) {
+      setAddedProvider(existing.id)
+      return
+    }
+    setDraft({
+      ...providerDraft(),
+      id: 'unsloth-local',
+      preset: 'unsloth',
+      baseUrl: AI_PRESETS.unsloth.baseUrl,
+    })
+    setNewProviderOpen(true)
+    window.requestAnimationFrame(() => {
+      newProviderRef.current?.querySelector('input')?.focus()
+    })
+  }
+
+  const updateAssistant = (assistant: AiAssistantSetting) => {
+    setSettings((current) => current && { ...current, assistant })
+  }
+
+  const automaticProvider = pickAiProvider({
+    ...settings,
+    assistant: { ...settings.assistant, providerId: undefined },
+  })
+  const defaultProvider = (
+    <label className="ai-field ai-task-row">
+      <span className="ai-task-info">
+        <strong>{t('默认服务商')}</strong>
+        <small className="ai-source-effective">
+          {savedDefaultId
+            ? t('当前使用：{source}', { source: savedDefaultId })
+            : t('尚未配置 AI 服务')}
+        </small>
+      </span>
+      <FormSelect
+        aria-label={t('默认服务商')}
+        value={
+          providers.some((provider) => provider.id === settings.assistant.providerId)
+            ? settings.assistant.providerId
+            : ''
         }
-      }}
-    />
+        disabled={busy !== null}
+        onChange={(event) =>
+          updateAssistant({ ...settings.assistant, providerId: event.target.value || undefined })
+        }
+      >
+        <option value="">
+          {automaticProvider ? `${t('自动')} · ${automaticProvider.id}` : t('自动')}
+        </option>
+        {providers.map((provider) => (
+          <option key={provider.id} value={provider.id}>
+            {provider.id}
+          </option>
+        ))}
+      </FormSelect>
+    </label>
   )
   const feedback = (
     <>
@@ -320,103 +461,64 @@ export const AiSection = () => {
           {error}
         </div>
       )}
-      {notice && (
-        <p className="settings-ai-note" role="status">
-          {notice}
-        </p>
-      )}
+      <p className="ai-save-status settings-ai-note" role="status">
+        {hasChanges ? t('有未保存的更改') : notice}
+      </p>
     </>
   )
-  return (
-    <div className="settings-ai">
-      {!android && sourcesSettings}
-      {ollamaModelListId && (
-        <datalist id={ollamaModelListId}>
-          {ollamaChatModels.map((model) => (
-            <option key={model.name} value={model.name}>
-              {`${model.name} · ${formatModelSize(model.size)}`}
-            </option>
-          ))}
-        </datalist>
-      )}
-      {!scope.bookId && !isMobileShell() && (
-        <>
-          <LocalModelCard
-            onChanged={async () => {
-              await reloadSettings()
-              await refreshOllama()
-            }}
-          />
-          <div className="settings-ai-block">
-            <h4>{t('本机模型引导')}</h4>
-            <p className="settings-ai-note">
-              {t('重新检测本机 Ollama 并按硬件推荐一个模型；已配置的服务商与 API Key 不会丢失。')}
-            </p>
-            <button type="button" className="dialog-button" onClick={requestAiOnboarding}>
-              {t('重新运行 AI 引导')}
-            </button>
-          </div>
-        </>
-      )}
-      <div className="settings-ai-block">
-        <h4>{t('服务商')}</h4>
-        {!android && (
-          <p className="settings-ai-note">
-            {isMobileShell()
-              ? t('移动端只支持在线 API 服务商；本地模型请在桌面端配置。')
-              : t('填写服务商提供的地址与 API Key；本机服务选「无需 Key」并填本机地址。')}
-          </p>
-        )}
-        {!isMobileShell() && (
-          <div className="settings-ai-note">
-            <span>
-              {!ollama?.running
-                ? t('未检测到本机 Ollama 服务，启动后点「重新检测本机服务」。')
-                : ollamaChatModels.length > 0
-                  ? t('已检测到本机 Ollama（{count} 个模型），本地服务商的模型名可从下拉选择。', {
-                      count: ollamaChatModels.length,
-                    })
-                  : t('已检测到本机 Ollama，但还没有可对话的模型，可在上方「本地模型」里下载。')}
-            </span>{' '}
-            <button
-              type="button"
-              className="dialog-button"
-              disabled={busy !== null}
-              onClick={() => void refreshOllama()}
-            >
-              {t('重新检测本机服务')}
-            </button>
-          </div>
-        )}
-        {providers.length === 0 && (
-          <p className="settings-ai-empty">
-            {t('还没有服务商。添加后助手才能发起请求；不配置时助手保持关闭。')}
-          </p>
-        )}
-        {providers.map((provider) => (
-          <div key={provider.id} className="ai-provider">
-            <div className="ai-provider-head">
-              <strong>{provider.id}</strong>
-              <span className={`ai-key-state${keys[provider.id] ? ' is-set' : ''}`}>
-                {provider.noKey
-                  ? t('无需 Key')
-                  : keys[provider.id]
-                    ? t('Key 已保存')
-                    : t('未保存 Key')}
+  const localSetup = !mobile && localOpened && (
+    <div className="ai-runner-list" hidden={!localTab}>
+      <LocalModelCard
+        onStatusChange={setOllama}
+        onChanged={async () => {
+          await reloadSettings()
+          await refreshOllama()
+        }}
+      />
+      <UnslothModelCard onConfigure={configureUnsloth} />
+    </div>
+  )
+  const providerSection = (
+    <div className="ai-provider-list">
+      {visibleProviders.map((provider) => (
+        <details
+          key={provider.id}
+          className="ai-provider ai-disclosure"
+          open={addedProvider === provider.id || undefined}
+          onToggle={(event) => {
+            if (addedProvider === provider.id && !event.currentTarget.open)
+              setAddedProvider(undefined)
+          }}
+        >
+          <summary className="ai-provider-summary">
+            <ChevronRightIcon width={16} height={16} aria-hidden="true" />
+            <span className="ai-provider-name">
+              <span className="ai-provider-title">
+                <strong>{provider.id}</strong>
+                {savedDefaultId === provider.id && (
+                  <small className="ai-provider-default">
+                    <CheckIcon width={12} height={12} aria-hidden="true" />
+                    {t('当前默认')}
+                  </small>
+                )}
               </span>
-              <button
-                type="button"
-                className="dialog-button danger ai-remove"
-                onClick={() => removeProvider(provider.id)}
-                disabled={busy !== null}
-              >
-                {t('移除')}
-              </button>
-            </div>
+              <span className="ai-provider-model">{provider.model}</span>
+            </span>
+            <span
+              className={`ai-key-state${provider.noKey ? '' : keys[provider.id] ? ' is-set' : ' is-missing'}`}
+            >
+              {provider.noKey
+                ? t('无需 Key')
+                : keys[provider.id]
+                  ? t('Key 已保存')
+                  : t('未保存 Key')}
+            </span>
+          </summary>
+          <div className="ai-disclosure-body">
             <div className="ai-grid">
               <label className="ai-field">
                 <span>{t('预设')}</span>
-                <select
+                <FormSelect
                   value={provider.preset ?? ''}
                   disabled={busy !== null}
                   onChange={(event) => {
@@ -427,8 +529,8 @@ export const AiSection = () => {
                         ? {
                             preset,
                             kind: AI_PRESETS[preset].kind,
-                            baseUrl: '',
-                            ...(AI_PRESETS[preset].local ? { noKey: true } : {}),
+                            baseUrl: AI_PRESETS[preset].local ? AI_PRESETS[preset].baseUrl : '',
+                            noKey: AI_PRESETS[preset].noKey === true,
                           }
                         : { preset: undefined },
                     )
@@ -440,11 +542,11 @@ export const AiSection = () => {
                       {AI_PRESETS[id].label}
                     </option>
                   ))}
-                </select>
+                </FormSelect>
               </label>
               <label className="ai-field">
                 <span>{t('类型')}</span>
-                <select
+                <FormSelect
                   value={provider.kind}
                   disabled={busy !== null || Boolean(provider.preset)}
                   onChange={(event) =>
@@ -458,7 +560,7 @@ export const AiSection = () => {
                       {t(PROVIDER_KIND_LABELS[kind])}
                     </option>
                   ))}
-                </select>
+                </FormSelect>
               </label>
               <label className="ai-field">
                 <span>{t('模型')}</span>
@@ -488,9 +590,7 @@ export const AiSection = () => {
                 <input
                   value={provider.baseUrl ?? ''}
                   disabled={busy !== null}
-                  placeholder={
-                    android ? 'https://…/v1' : t('https://…/v1；本地填 http://127.0.0.1:11434/v1')
-                  }
+                  placeholder={localTab ? AI_PRESETS.ollama.baseUrl : 'https://…/v1'}
                   onChange={(event) => patchProvider(provider.id, { baseUrl: event.target.value })}
                 />
               </label>
@@ -503,7 +603,7 @@ export const AiSection = () => {
                   disabled={busy !== null}
                   onChange={(event) => patchProvider(provider.id, { noKey: event.target.checked })}
                 />
-                <span>{t('本地模型，无需 API Key')}</span>
+                <span>{t('无需 Key')}</span>
               </label>
             )}
             {provider.noKey ? (
@@ -514,20 +614,25 @@ export const AiSection = () => {
               </p>
             ) : (
               <div className="ai-key-row">
-                <input
-                  type="password"
-                  autoComplete="off"
-                  value={keyDrafts[provider.id] ?? ''}
-                  disabled={busy !== null}
-                  placeholder={keys[provider.id] ? t('已保存，输入新值可替换') : t('粘贴 API Key')}
-                  aria-label={t('{id} 的 API Key', { id: provider.id })}
-                  onChange={(event) =>
-                    setKeyDrafts((current) => ({
-                      ...current,
-                      [provider.id]: event.target.value,
-                    }))
-                  }
-                />
+                <label className="ai-field ai-key-entry">
+                  <span>API Key</span>
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={keyDrafts[provider.id] ?? ''}
+                    disabled={busy !== null}
+                    placeholder={
+                      keys[provider.id] ? t('已保存，输入新值可替换') : t('粘贴 API Key')
+                    }
+                    aria-label={t('{id} 的 API Key', { id: provider.id })}
+                    onChange={(event) =>
+                      setKeyDrafts((current) => ({
+                        ...current,
+                        [provider.id]: event.target.value,
+                      }))
+                    }
+                  />
+                </label>
                 <button
                   type="button"
                   className="dialog-button"
@@ -539,7 +644,7 @@ export const AiSection = () => {
                 {keys[provider.id] && (
                   <button
                     type="button"
-                    className="dialog-button danger"
+                    className="dialog-button ai-provider-remove"
                     disabled={busy !== null}
                     onClick={() => void clearKey(provider.id)}
                   >
@@ -548,15 +653,51 @@ export const AiSection = () => {
                 )}
               </div>
             )}
+            <div className="ai-actions ai-provider-actions">
+              <button
+                type="button"
+                className="dialog-button ai-make-default"
+                aria-pressed={settings.assistant.providerId === provider.id}
+                disabled={
+                  busy !== null ||
+                  (settings.assistant.localOnly && providerTab(provider) === 'remote')
+                }
+                onClick={() => {
+                  setNotice(null)
+                  updateAssistant({ ...settings.assistant, providerId: provider.id })
+                }}
+              >
+                {t(settings.assistant.providerId === provider.id ? '已选为默认' : '设为默认')}
+              </button>
+              <button
+                type="button"
+                className="dialog-button ai-provider-remove"
+                onClick={() => removeProvider(provider.id)}
+                disabled={busy !== null}
+              >
+                {t('移除')}
+              </button>
+            </div>
           </div>
-        ))}
+        </details>
+      ))}
 
-        <div className="ai-provider ai-provider-new">
-          <div className="ai-provider-head">
-            <strong>{t('新增服务商')}</strong>
-          </div>
+      <details
+        key={modelTab}
+        ref={newProviderRef}
+        className="ai-provider ai-provider-new ai-disclosure"
+        open={newProviderOpen || (android && providers.length === 0) || undefined}
+        onToggle={(event) => {
+          if (newProviderOpen && !event.currentTarget.open) setNewProviderOpen(false)
+        }}
+      >
+        <summary className="ai-provider-summary">
+          <PlusIcon width={16} height={16} aria-hidden="true" />
+          <strong>{t('新增服务商')}</strong>
+        </summary>
+        <div className="ai-disclosure-body">
           <div className="ai-grid">
-            <label className="ai-field">
+            <label className="ai-field ai-field-wide">
               <span>{t('标识')}</span>
               <input
                 value={draft.id}
@@ -569,7 +710,7 @@ export const AiSection = () => {
             </label>
             <label className="ai-field">
               <span>{t('预设')}</span>
-              <select
+              <FormSelect
                 value={draft.preset ?? ''}
                 disabled={busy !== null}
                 onChange={(event) => {
@@ -580,8 +721,8 @@ export const AiSection = () => {
                           ...current,
                           preset,
                           kind: AI_PRESETS[preset].kind,
-                          baseUrl: '',
-                          ...(AI_PRESETS[preset].local ? { noKey: true } : {}),
+                          baseUrl: AI_PRESETS[preset].local ? AI_PRESETS[preset].baseUrl : '',
+                          noKey: AI_PRESETS[preset].noKey === true,
                         }
                       : { ...current, preset: undefined },
                   )
@@ -593,11 +734,11 @@ export const AiSection = () => {
                     {AI_PRESETS[id].label}
                   </option>
                 ))}
-              </select>
+              </FormSelect>
             </label>
             <label className="ai-field">
               <span>{t('类型')}</span>
-              <select
+              <FormSelect
                 value={draft.kind}
                 disabled={busy !== null || Boolean(draft.preset)}
                 onChange={(event) =>
@@ -612,9 +753,9 @@ export const AiSection = () => {
                     {t(PROVIDER_KIND_LABELS[kind])}
                   </option>
                 ))}
-              </select>
+              </FormSelect>
             </label>
-            <label className="ai-field">
+            <label className={android ? 'ai-field ai-field-wide' : 'ai-field'}>
               <span>{t('模型')}</span>
               <input
                 value={draft.model}
@@ -647,9 +788,7 @@ export const AiSection = () => {
               <input
                 value={draft.baseUrl ?? ''}
                 disabled={busy !== null}
-                placeholder={
-                  android ? 'https://…/v1' : t('https://…/v1；本地填 http://127.0.0.1:11434/v1')
-                }
+                placeholder={localTab ? AI_PRESETS.ollama.baseUrl : 'https://…/v1'}
                 onChange={(event) =>
                   setDraft((current) => ({ ...current, baseUrl: event.target.value }))
                 }
@@ -679,7 +818,7 @@ export const AiSection = () => {
                   setDraft((current) => ({ ...current, noKey: event.target.checked }))
                 }
               />
-              <span>{t('本地模型，无需 API Key')}</span>
+              <span>{t('无需 Key')}</span>
             </label>
           )}
           <div className="ai-actions">
@@ -691,7 +830,7 @@ export const AiSection = () => {
             >
               {busy === 'add-provider' ? t('保存中…') : android ? t('保存服务商') : t('添加')}
             </button>
-            {ollamaChatModels.length > 0 && (
+            {localTab && ollamaChatModels.length > 0 && (
               <button
                 type="button"
                 className="dialog-button"
@@ -703,143 +842,184 @@ export const AiSection = () => {
             )}
           </div>
         </div>
-        {android && feedback}
-      </div>
+      </details>
+    </div>
+  )
 
-      {android && sourcesSettings}
-      <div className="settings-ai-block">
-        <h4>{t('调用上限')}</h4>
-        <div className="ai-grid">
-          <label className="ai-field">
-            <span>{t('云端模型每日调用上限（次，0 为不限）')}</span>
-            <input
-              type="number"
-              min={0}
-              step={1}
-              value={settings.budget.dailyCalls}
-              disabled={busy !== null}
-              onChange={(event) =>
-                setSettings((current) =>
-                  current
-                    ? {
-                        ...current,
-                        budget: {
-                          ...current.budget,
-                          dailyCalls: Number(event.target.value),
-                        },
-                      }
-                    : current,
-                )
-              }
-            />
-          </label>
-        </div>
-        <p className="settings-ai-note">
-          {t(
-            '各服务商计费方式不同，应用无法得知实际花费，只统计云端请求次数；本机模型不占用每日上限。当天达到上限后会停止继续调用；可在这里调高，或设为 0 表示不限。',
-          )}
-        </p>
-      </div>
-
-      <div className="settings-ai-block">
-        <h4>{t('助手')}</h4>
-        <p className="settings-ai-note">
-          {t('任务默认来源优先。选择「沿用默认 AI 服务」时使用这里的服务商。')}
-        </p>
-        <div className="ai-grid">
-          <label className="ai-field">
-            <span>{t('默认服务商')}</span>
-            <select
-              value={
-                providers.some((provider) => provider.id === settings.assistant.providerId)
-                  ? settings.assistant.providerId
-                  : ''
-              }
-              disabled={busy !== null}
-              onChange={(event) =>
-                setSettings((current) =>
-                  current
-                    ? {
-                        ...current,
-                        assistant: {
-                          ...current.assistant,
-                          providerId: event.target.value || undefined,
-                        },
-                      }
-                    : current,
-                )
-              }
+  return (
+    <div className="settings-ai ai-settings-page" onChange={() => setNotice(null)}>
+      {ollamaModelListId && (
+        <datalist id={ollamaModelListId}>
+          {ollamaChatModels.map((model) => (
+            <option key={model.name} value={model.name}>
+              {`${model.name} · ${formatModelSize(model.size)}`}
+            </option>
+          ))}
+        </datalist>
+      )}
+      <AiSourcesSettings
+        settings={settings}
+        savedSettings={savedSettings ?? settings}
+        defaultProvider={defaultProvider}
+        disabled={busy !== null}
+        showCli={localTab}
+        onChange={updateAssistant}
+        saveCliPaths={saveCliPaths}
+      >
+        {(cliSettings) => (
+          <section className="settings-ai-block ai-model-settings">
+            <header className="ai-section-heading ai-model-heading">
+              <h3 className="ai-section-title">{t('服务商')}</h3>
+              {!mobile && (
+                <div className="ai-model-tabs" role="tablist" aria-label={t('服务商')}>
+                  {modelTabIds.map((tab) => (
+                    <button
+                      key={tab}
+                      id={`${tabId}-${tab}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={modelTab === tab}
+                      aria-controls={`${tabId}-models`}
+                      tabIndex={modelTab === tab ? 0 : -1}
+                      onClick={() => changeModelTab(tab)}
+                      onKeyDown={(event) => {
+                        const index = tabNavigationIndex(
+                          event.key,
+                          modelTabIds.length,
+                          modelTabIds.indexOf(tab),
+                        )
+                        if (index === null) return
+                        event.preventDefault()
+                        const next = modelTabIds[index]
+                        changeModelTab(next)
+                        document.getElementById(`${tabId}-${next}`)?.focus()
+                      }}
+                    >
+                      {t(tab === 'local' ? '本地模型' : '远程服务')}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </header>
+            <div
+              className="ai-model-pane"
+              id={`${tabId}-models`}
+              role={mobile ? undefined : 'tabpanel'}
+              aria-labelledby={mobile ? undefined : `${tabId}-${modelTab}`}
             >
-              <option value="">{t('按标识排序的第一个')}</option>
-              {providers.map((provider) => (
-                <option key={provider.id} value={provider.id}>
-                  {provider.id}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="ai-field">
-            <span>{t('模型覆盖（可选）')}</span>
-            <input
-              value={settings.assistant.model ?? ''}
-              disabled={busy !== null}
-              placeholder={t('留空用服务商模型')}
-              onChange={(event) =>
-                setSettings((current) =>
-                  current
-                    ? {
-                        ...current,
-                        assistant: {
-                          ...current.assistant,
-                          model: event.target.value || undefined,
-                        },
-                      }
-                    : current,
-                )
-              }
-            />
-          </label>
-          <label className="ai-field">
-            <span>{t('单次工具步数上限')}</span>
-            <input
-              type="number"
-              min={1}
-              max={32}
-              value={settings.assistant.maxSteps}
-              disabled={busy !== null}
-              onChange={(event) =>
-                setSettings((current) =>
-                  current
-                    ? {
-                        ...current,
-                        assistant: {
-                          ...current.assistant,
-                          maxSteps: Number(event.target.value),
-                        },
-                      }
-                    : current,
-                )
-              }
-            />
-          </label>
+              {localSetup}
+              {providerSection}
+              {cliSettings}
+            </div>
+          </section>
+        )}
+      </AiSourcesSettings>
+      <details className="settings-ai-block ai-disclosure">
+        <summary className="ai-section-title">
+          <ChevronRightIcon width={16} height={16} aria-hidden="true" />
+          {t('高级')}
+        </summary>
+        <div className="ai-disclosure-body">
+          <div className="ai-grid">
+            <label className="ai-field">
+              <span>{t('云端模型每日调用上限（次，0 为不限）')}</span>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={settings.budget.dailyCalls}
+                disabled={busy !== null}
+                onChange={(event) =>
+                  setSettings((current) =>
+                    current
+                      ? {
+                          ...current,
+                          budget: {
+                            ...current.budget,
+                            dailyCalls: Number(event.target.value),
+                          },
+                        }
+                      : current,
+                  )
+                }
+              />
+            </label>
+            <label className="ai-field">
+              <span>{t('模型覆盖（可选）')}</span>
+              <input
+                value={settings.assistant.model ?? ''}
+                disabled={busy !== null}
+                placeholder={t('留空用服务商模型')}
+                onChange={(event) =>
+                  setSettings((current) =>
+                    current
+                      ? {
+                          ...current,
+                          assistant: {
+                            ...current.assistant,
+                            model: event.target.value || undefined,
+                          },
+                        }
+                      : current,
+                  )
+                }
+              />
+            </label>
+            <label className="ai-field">
+              <span>{t('单次工具步数上限')}</span>
+              <input
+                type="number"
+                min={1}
+                max={32}
+                value={settings.assistant.maxSteps}
+                disabled={busy !== null}
+                onChange={(event) =>
+                  setSettings((current) =>
+                    current
+                      ? {
+                          ...current,
+                          assistant: {
+                            ...current.assistant,
+                            maxSteps: Number(event.target.value),
+                          },
+                        }
+                      : current,
+                  )
+                }
+              />
+            </label>
+          </div>
+          <p className="settings-ai-note">
+            {t(
+              '各服务商计费方式不同，应用无法得知实际花费，只统计云端请求次数；本机模型不占用每日上限。当天达到上限后会停止继续调用；可在这里调高，或设为 0 表示不限。',
+            )}
+          </p>
+          <p className="settings-ai-note">
+            {t('API Key 只写入系统钥匙串，不进入数据库或备份；调用上限与模型配置保存在本机。')}
+          </p>
+          {!mobile && (
+            <div className="ai-actions ai-actions-start">
+              <button type="button" className="dialog-button" onClick={requestAiOnboarding}>
+                {t('重新运行 AI 引导')}
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+      </details>
 
-      <div className="ai-actions">
-        <button
-          type="button"
-          className="dialog-button primary"
-          disabled={busy !== null}
-          onClick={() => void save()}
-        >
-          {busy === 'settings' ? t('保存中…') : t('保存 AI 设置')}
-        </button>
-      </div>
-
-      {!android && feedback}
-      <p className="settings-ai-note">
-        {t('API Key 只写入系统钥匙串，不进入数据库或备份；调用上限与模型配置保存在本机。')}
-      </p>
+      <footer className="ai-settings-footer">
+        {feedback}
+        <div className="ai-actions">
+          <button
+            type="button"
+            className="dialog-button primary"
+            disabled={busy !== null}
+            onClick={() => void save()}
+          >
+            {busy === 'settings' ? t('保存中…') : t('保存 AI 设置')}
+          </button>
+        </div>
+      </footer>
     </div>
   )
 }

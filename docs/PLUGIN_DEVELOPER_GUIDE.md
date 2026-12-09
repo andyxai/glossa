@@ -33,7 +33,7 @@
 
 ### 0.2 槽位支持
 
-10 个 `SlotId` 在类型层冻结，但第三方 iframe 插件能真正接入的只有三个 provider 槽位：
+第三方 iframe 插件可接入下表中开放跨帧 provider 的槽位。
 
 | 槽位 | 宿主消费 | 跨帧 provider | 方法 | 超时 |
 |---|---|---|---|---|
@@ -41,6 +41,7 @@
 | `action.quiz` | 是 | 是 | `generate` | 90s |
 | `export.target` | 是 | 是 | `render` | 120s |
 | `import.provider` | 是 | 否 | — | 仅内置实现 |
+| `document.ocr` | 是 | 否 | — | 桌面内置插件，由宿主启动本机 OCR 运行库 |
 | `reader.format` | 是 | 否 | — | 仅内置实现 |
 | `reader.textFlow` | 是 | 否 | — | 仅内置实现 |
 | `action.ask` | 是 | 否 | — | 助手运行时未对外开放 |
@@ -48,7 +49,7 @@
 | `knowledge.processor` | 是 | 否 | `process` | 仅内置实现 |
 | `graph.layout` | 是 | 否 | `plan` / `step2d` | 仅内置实现 |
 
-在 `provides` 里声明表外的槽位不会报错，但宿主不会注册该提供方，界面上会标成「宿主尚未接入执行入口」。**不要靠声明这些槽位实现功能。**
+第三方清单声明 `document.ocr` 会在验证时被拒绝。其余未开放跨帧 provider 的槽位不会注册第三方提供方，界面上会标成「宿主尚未接入执行入口」。
 
 ### 0.3 贡献支持
 

@@ -26,11 +26,11 @@ npm run dev -w @glossa/desktop   # Vite 前端开发服务
 
 桌面应用使用 `com.glossa.reader` 标识。同一系统用户下运行两份源码会共享 Tauri 应用数据目录，macOS 默认是 `~/Library/Application Support/com.glossa.reader/`，其中包含 `glossa.sqlite3`、书籍、封面和词典。用浏览器演示、测试系统账号或虚拟机验证新代码，迁移和恢复操作使用数据副本。
 
-本地 AI 可选 Ollama。真实书籍、模型和签名包按下方[仓外输入](#仓外输入)设置。
+「AI 与模型」的「本地模型」页提供 Ollama 和 Unsloth Studio 的安装入口。Ollama 可以从 Glossa 下载推荐模型。Unsloth Studio 使用本机 OpenAI 兼容接口，在 Studio 下载并加载模型后，在 Glossa 填入模型名称与 Studio API Key。真实书籍、模型和签名包按下方[仓外输入](#仓外输入)设置。
 
 桌面书库的「转换并另存…」接受 EPUB、Markdown、带文字层的 PDF、HTML 和 Word（DOCX）。目标可选 EPUB、Markdown 或 PDF。PDF.js 提取 PDF 文字并尽量按书签分章，现有打包器生成 EPUB，均可在应用内运行。EPUB、HTML 或 Word 另存 Markdown 需要本机 Pandoc（命令 `pandoc`），另存 PDF 需要 Calibre（命令 `ebook-convert`）。Glossa 从系统 PATH 与常见安装目录查找命令。若 Markdown 有提取出的附件，移动文件时应带上同级的 `glossa-media-*` 目录。
 
-扫描 PDF 在「转换并另存…」中选择「识别图文并校对（OCR）」，照片或截图在图片书确认页可直接点「导入并识别…」。校对时可以修改文字、图注、页序、图文顺序和裁切范围。识别只在本机运行，首次使用需安装 Docling 并准备 RapidOCR、版面和表格模型。以下是测试过的依赖版本。联网预热使用公开或合成的 PDF 样本，并将 `/absolute/path/to/sample.pdf` 换成样本的实际路径。
+扫描 PDF 在「转换并另存…」中选择「识别图文并校对（OCR）」，照片或截图在图片书确认页可直接点「导入并识别…」。HEIC 在 macOS 使用系统解码，其他桌面平台需要安装支持 HEIC 的 ImageMagick。首次选择 OCR 时可一键下载模型并安装缺少的运行库。中国大陆系统地区默认用魔搭社区，其他地区默认用 Hugging Face，也可在转换对话框选择。Docling 权重逐文件校验 SHA-256，识别只在本机进行。识别分批保存，可暂停后继续。校对稿自动保存，可重新识别指定页、查看全书目录、调整竖排栏序及合并跨页段落。校对后可单独导出 EPUB、Markdown 或重排 PDF，也可以在同一个目录同时保存三种格式。重排 PDF 使用 Calibre。以下是终端单独准备 Docling 的方法，联网预热使用公开或合成的 PDF 样本，并将 `/absolute/path/to/sample.pdf` 换成样本的实际路径。
 
 ```bash
 uv tool install --python 3.12 'docling[rapidocr]==2.156.0' --with 'rapidocr==3.10.0' --with 'onnxruntime==1.32.0'
@@ -40,6 +40,27 @@ HF_HUB_DISABLE_TELEMETRY=1 docling --to json --ocr-engine rapidocr --ocr-lang ch
 ```
 
 从终端启动时，也可以将安装目录加入 PATH 或设置 `DOCLING_ARTIFACTS_PATH` 指向已下载的模型目录。转换时 Glossa 让 Docling 使用已下载的模型。样本和分阶段验收命令见 [OCR 评测](../tools/eval/ocr/README.md)。
+
+### 扫描书命令行
+
+命令行支持影印 PDF 和照片目录，复用 Glossa 的 OCR 调用、图片书 PDF 生成、校对内容整理及导出器。在仓库根目录构建原生程序，再用包含 `pypdfium2` 和 `Pillow` 的 Python 运行。若将 Docling 安装在独立虚拟环境，可用 `--python` 指定其中的 Python，并把该环境的可执行文件目录加入 PATH。
+
+```bash
+cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml --features conversion-cli --bin glossa-convert-core
+node scripts/glossa-convert.mjs --doctor --formats epub,md
+node scripts/glossa-convert.mjs ./photos --output ./output --formats epub,md --pages 1-5 --json
+node scripts/glossa-convert.mjs ./scan.pdf --output ./output --formats epub,pdf,md
+```
+
+可以用 `--dry-run` 检查规划的文件，用 `--review-only` 生成可编辑校对稿，用 `--rtl` 调整侦测到的中文竖排栏序。用 `--model-size tiny|small|medium` 选择已缓存的 RapidOCR 档位。复用同一个输出目录、页段和模型档位时，已完成的分批识别保存在 `.glossa-ocr/`，命令会优先使用对应的校对稿。已有同名成品受到保护。目录输入的输出目录应放在照片目录之外。面向 AI 代理的调用说明由独立的转换项目维护，不随本仓库发布。
+
+### 本地 OCR 选型与验收
+
+目前的 CPU 基线使用 Docling、RapidOCR 及 PP-OCRv6 small。ONNX 检测与识别权重合计约 30 MiB，Docling 的版面和表格权重另计。 [魔搭官方系列](https://modelscope.cn/collections/PaddlePaddle/PP-OCRv6) · [ONNX 文件清单](https://modelscope.cn/models/42ailab/PaddleOCR-ONNX)
+
+困难页优先评估 2026 年 12 月 3 日发布的 PaddleOCR-VL-1.8 和 PP-DocLayoutV4。官方 BF16 GGUF 识别检查点及视觉投影约 1.82 GB，完整解析还需要版面模型。另选 2026 年秋发布的 MiniCPM-OCR-1.0 作为 1.3B 本地候选，其魔搭权重约 2.62 GB，部署文档列有 llama.cpp 与 Ollama。 [PaddleOCR-VL-1.8](https://modelscope.cn/models/PaddlePaddle/PaddleOCR-VL-1.8-GGUF) · [MiniCPM-OCR-1.0](https://modelscope.cn/models/OpenBMB/MiniCPM-OCR-1.0)
+
+升级前使用同一批真实照片、双栏、竖排繁体、低清影印及混合文字层样本比较整页字符错误率、栏序错序、漏块、峰值内存及每页耗时。发布验收还应包含长书中断重开、EPUBCheck、重排 PDF 中文搜索与复制，以及 Markdown 附件随书移动。后续功能包括跨页脚注链接、双页拆分、纠斜和可搜索影印 PDF。
 
 ## 2. 检查入口
 

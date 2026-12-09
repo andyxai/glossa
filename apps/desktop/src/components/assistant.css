@@ -37,6 +37,20 @@
   animation: assistant-slide 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.assistant-layer--docked {
+  left: 100%;
+  right: auto;
+  width: var(--reader-assistant-width);
+  border-left: 1px solid var(--line);
+}
+
+.assistant-layer--docked .assistant-panel {
+  inset: 0;
+  width: auto;
+  box-shadow: none;
+  animation: none;
+}
+
 /* 头部标题行：图标 + 标题 + scope 徽标横排（PanelHeader 的 title 插槽）。 */
 .assistant-panel .ui-panel-header-title {
   display: flex;
@@ -591,14 +605,15 @@
 
 .assistant-composer,
 .assistant-source-row {
-  --assistant-control-height: 36px;
+  --form-control-height: 36px;
   font-size: var(--text-sm);
+  line-height: 1.4;
 }
 
 @media (pointer: coarse) {
   .assistant-composer,
   .assistant-source-row {
-    --assistant-control-height: 44px;
+    --form-control-height: 44px;
   }
 }
 
@@ -624,8 +639,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--assistant-control-height);
-  height: var(--assistant-control-height);
+  width: var(--form-control-height);
+  height: var(--form-control-height);
   border: 1px solid var(--line);
   border-radius: var(--radius-input);
   background: var(--surface-2);
@@ -747,29 +762,27 @@
 .assistant-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 8px;
+  margin-block-start: 8px;
 }
 
 .assistant-hint {
+  margin: 6px 0 0;
   color: var(--ink-muted);
-  line-height: 1.4;
 }
 
 .assistant-send,
-.assistant-source-settings,
-.assistant-source-picker select {
-  min-height: var(--assistant-control-height);
+.assistant-source-settings {
+  min-height: var(--form-control-height);
   border-radius: var(--radius-input);
   font: inherit;
-  line-height: 1.4;
 }
 
 .assistant-send {
   flex: none;
   min-width: 64px;
-  padding: 0 14px;
+  margin-inline-start: auto;
+  padding-inline: 12px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--on-accent);
@@ -1074,57 +1087,30 @@
 .assistant-source-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
-}
-
-.assistant-composer > .assistant-source-row {
-  margin-block-start: 8px;
-}
-
-.assistant-source-picker {
-  position: relative;
-  display: flex;
   min-width: 0;
-  max-width: 100%;
 }
 
-.assistant-source-picker select,
+.assistant-actions .assistant-source-row,
+.assistant-source-row .ui-form-select {
+  flex: 1;
+}
+
 .assistant-source-settings {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--form-control-height);
+  padding: 0;
   border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--ink);
-}
-
-.assistant-source-picker select {
-  appearance: none;
-  min-width: 0;
-  max-width: 100%;
-  padding-block: 6px;
-  padding-inline: 10px 32px;
-}
-
-.assistant-source-picker select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.assistant-source-picker svg {
-  position: absolute;
-  inset-inline-end: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
   color: var(--ink-muted);
-}
-
-.assistant-source-settings {
-  padding: 6px 12px;
   cursor: pointer;
 }
 
 .assistant-source-settings:hover {
   background: var(--surface-2);
+  color: var(--ink);
 }
 
 .assistant-send-preview {

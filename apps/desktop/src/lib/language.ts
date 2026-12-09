@@ -100,7 +100,7 @@ export type UiLocaleSetting = typeof UI_LOCALE_AUTO | UiLocale | CatalogLocale
 
 export const uiLocaleLabel = (locale: CatalogLocale): string => uiCatalog(locale).label
 
-const primaryDeviceLocale = (): string | null =>
+export const primaryDeviceLocale = (): string | null =>
   activeSystemTag ??
   (typeof navigator === 'undefined'
     ? null

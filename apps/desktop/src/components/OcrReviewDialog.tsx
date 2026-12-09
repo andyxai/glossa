@@ -1,25 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getBookFile } from '../lib/api'
 import { conversionLabels } from '../lib/book-conversion'
 import { revealExportFile } from '../lib/export'
 import { useI18n } from '../lib/i18n'
 import {
   ocrKindLabels,
+  cancelBookRecognition,
+  diagramVectorizationStatus,
+  loadOcrDraft,
   recognizeBookPages,
+  recognizeOnePage,
+  saveOcrDraft,
   saveReviewedBook,
   type OcrTarget,
+  type DiagramStatus,
   type PdfPageImages,
+  type ReviewedExport,
 } from '../lib/ocr-conversion'
 import {
   isOcrCrop,
   moveOcrItem,
-  readOcrPages,
+  orderVerticalPage,
   resolveCrop,
   type OcrBlock,
   type OcrKind,
   type OcrPage,
 } from '../lib/ocr-review'
 import type { Book } from '../lib/types'
+import type { OcrProvider } from '../lib/ocr-providers'
 import { ConfirmDialog } from './ConfirmDialog'
 import { OcrSourcePage } from './OcrSourcePage'
 import { DialogShell } from './ui'
@@ -32,11 +40,13 @@ type Review = { source: PdfPageImages; pages: OcrPage[] }
 export function OcrReviewDialog({
   book,
   initialTarget,
+  provider,
   onBack,
   onClose,
 }: {
   book: Book
   initialTarget: OcrTarget
+  provider: OcrProvider
   onBack(): void
   onClose(): void
 }) {
@@ -50,69 +60,185 @@ export function OcrReviewDialog({
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string | null>(null)
+  const [saved, setSaved] = useState<ReviewedExport | null>(null)
+  const [progress, setProgress] = useState({ done: 0, total: 0 })
+  const [confirmRetry, setConfirmRetry] = useState(false)
+  const [vectorize, setVectorize] = useState(false)
+  const [diagramStatus, setDiagramStatus] = useState<DiagramStatus | null>(null)
+  const [diagramCheck, setDiagramCheck] = useState(0)
+  const reviewRef = useRef<Review | null>(null)
+  const writeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const draftRevision = useRef(0)
+  const pendingDraft = useRef<OcrPage[] | null>(null)
+  const draftWrite = useRef<Promise<void>>(Promise.resolve())
 
   const errorDetail = (cause: unknown) =>
     cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : ''
 
   useEffect(() => {
     let closed = false
+    let recognizing = false
     let source: PdfPageImages | undefined
-    const start = window.setTimeout(() => {
+    const load = async () => {
       setLoading(true)
       setFailure(null)
-      const openSource = async () => {
+      try {
         const { openPdfPageImages } = await import('@glossa/reader/pdf-conversion')
-        const data = await getBookFile(book.id, false)
-        if (closed) throw new Error('Cancelled')
+        const [data, draft] = await Promise.all([
+          getBookFile(book.id, false),
+          loadOcrDraft(book.id, provider.id),
+        ])
+        if (closed) return
         source = await openPdfPageImages(data)
-        if (closed) void source.close()
-        return source
+        if (closed) {
+          void source.close()
+          return
+        }
+        const total = source.pageCount
+        const matchingDraft =
+          draft?.pages.length === total &&
+          new Set(draft.pages.map((page) => page.number)).size === total &&
+          draft.pages.every(
+            (page) => Number.isInteger(page.number) && page.number >= 1 && page.number <= total,
+          )
+        setProgress({ done: 0, total })
+        recognizing = !matchingDraft
+        const pages = matchingDraft
+          ? draft.pages
+          : await recognizeBookPages(
+              book.id,
+              total,
+              provider.id,
+              (done) => {
+                if (!closed) setProgress({ done, total })
+              },
+              () => closed,
+            )
+        recognizing = false
+        if (closed) return
+        const next = { source, pages }
+        reviewRef.current = next
+        setReview(next)
+      } catch (cause) {
+        if (closed) return
+        void source?.close()
+        setFailure(errorDetail(cause) || t('无法识别这本书'))
+      } finally {
+        recognizing = false
+        if (!closed) setLoading(false)
       }
-      void Promise.all([recognizeBookPages(book.id), openSource()])
-        .then(([layout, opened]) => {
-          if (closed) return
-          setReview({ source: opened, pages: readOcrPages(layout, opened.pageCount) })
-        })
-        .catch((cause: unknown) => {
-          if (closed) return
-          closed = true
-          void source?.close()
-          setFailure(errorDetail(cause) || t('无法识别这本书'))
-          setLoading(false)
-        })
-        .finally(() => {
-          if (!closed) setLoading(false)
-        })
-    }, 0)
+    }
+    const start = window.setTimeout(() => void load(), 0)
     return () => {
       closed = true
       window.clearTimeout(start)
+      if (recognizing) void cancelBookRecognition(book.id).catch(() => undefined)
       void source?.close()
     }
-  }, [attempt, book.id, t])
+  }, [attempt, book.id, provider.id, t])
 
   const source = review?.source
   const pages = review?.pages ?? []
   const pageIndex = pages.findIndex((candidate) => candidate.number === pageNumber)
   const page = pages[pageIndex]
+  const missing = pages.filter((item) => item.recognitionError).length
   const block = page?.blocks.find((candidate) => candidate.id === blockId) ?? page?.blocks[0]
   const blockIndex = page?.blocks.findIndex((candidate) => candidate.id === block?.id) ?? -1
+  const outline = pages.flatMap((item) =>
+    item.blocks
+      .filter((entry) => entry.kind === 'heading' && !entry.excluded && entry.text.trim())
+      .map((entry) => ({ page: item.number, entry })),
+  )
   const contentAvailable = pages.some(({ blocks }) =>
     blocks.some(
       (item) => !item.excluded && (item.text.trim() || (isOcrCrop(item.kind) && item.region)),
     ),
   )
+  const diagramOption =
+    target === 'epub' &&
+    pages.some(({ blocks }) =>
+      blocks.some(({ kind, region, excluded }) => kind === 'picture' && region && !excluded),
+    )
+  const canVectorize =
+    diagramOption && diagramStatus !== null && diagramStatus.advice !== 'unavailable'
+
+  useEffect(() => {
+    if (!diagramOption) return
+    let active = true
+    setDiagramStatus(null)
+    void diagramVectorizationStatus().then(
+      (status) => {
+        if (active) setDiagramStatus(status)
+      },
+      () => {
+        if (active)
+          setDiagramStatus({
+            advice: 'unavailable',
+            recommendedHardware: false,
+            appleSilicon: false,
+            memoryGib: null,
+            videoMemoryGib: null,
+          })
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [diagramOption, diagramCheck])
+
+  const diagramHint = !diagramStatus
+    ? t('正在检查本机内存和矢量化运行环境…')
+    : diagramStatus.advice === 'recommended'
+      ? t('本机配置适合矢量化，可以勾选。')
+      : diagramStatus.advice === 'caution'
+        ? t('本机可运行矢量化，但可能较慢。建议先试少量插图。')
+        : diagramStatus.recommendedHardware
+          ? t('本机配置适合矢量化，运行库和权重就绪后即可勾选。')
+          : t('本机矢量化运行库或权重尚未就绪，建议保留原图。')
+  const diagramHardware =
+    diagramStatus?.appleSilicon && diagramStatus.memoryGib !== null
+      ? t('Apple Silicon · {count} GiB 统一内存', { count: diagramStatus.memoryGib })
+      : diagramStatus?.videoMemoryGib != null
+        ? t('NVIDIA · {count} GiB 显存', { count: diagramStatus.videoMemoryGib })
+        : diagramStatus?.memoryGib != null
+          ? t('{count} GiB 系统内存', { count: diagramStatus.memoryGib })
+          : ''
+
+  function flushDraft(): Promise<void> {
+    clearTimeout(writeTimer.current)
+    const pages = pendingDraft.current
+    if (!pages) return draftWrite.current
+    pendingDraft.current = null
+    const revision = draftRevision.current
+    draftWrite.current = draftWrite.current
+      .catch(() => undefined)
+      .then(() => saveOcrDraft(book.id, pages, provider.id))
+      .catch((cause: unknown) => {
+        if (revision === draftRevision.current) pendingDraft.current = pages
+        throw cause
+      })
+    return draftWrite.current
+  }
+
+  function changeReview(change: (current: OcrPage[]) => OcrPage[]) {
+    const current = reviewRef.current
+    if (!current) return
+    const next = { ...current, pages: change(current.pages) }
+    reviewRef.current = next
+    setReview(next)
+    pendingDraft.current = next.pages
+    draftRevision.current += 1
+    clearTimeout(writeTimer.current)
+    writeTimer.current = setTimeout(() => {
+      void flushDraft().catch((cause: unknown) =>
+        setError(errorDetail(cause) || t('保存校对稿失败')),
+      )
+    }, 250)
+  }
 
   function changePage(change: (current: OcrPage) => OcrPage) {
-    setReview(
-      (previous) =>
-        previous && {
-          ...previous,
-          pages: previous.pages.map((current) =>
-            current.number === pageNumber ? change(current) : current,
-          ),
-        },
+    changeReview((pages) =>
+      pages.map((current) => (current.number === pageNumber ? change(current) : current)),
     )
   }
 
@@ -129,13 +255,7 @@ export function OcrReviewDialog({
   }
 
   function movePage(offset: -1 | 1) {
-    setReview(
-      (previous) =>
-        previous && {
-          ...previous,
-          pages: moveOcrItem(previous.pages, pageIndex, offset),
-        },
-    )
+    changeReview((pages) => moveOcrItem(pages, pageIndex, offset))
   }
 
   function addBlock(kind: 'paragraph' | 'picture') {
@@ -155,9 +275,37 @@ export function OcrReviewDialog({
     setBusy(true)
     setError(null)
     try {
-      setSaved(await saveReviewedBook(book, pages, target, source))
+      await flushDraft()
+      setSaved(await saveReviewedBook(book, pages, target, source, vectorize && canVectorize))
     } catch (cause) {
       setError(errorDetail(cause) || t('转换书籍失败'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function leave() {
+    if (busy) return
+    try {
+      await flushDraft()
+      onBack()
+    } catch (cause) {
+      setError(errorDetail(cause) || t('保存校对稿失败'))
+    }
+  }
+
+  async function retryPage() {
+    if (!page || !source || busy) return
+    setBusy(true)
+    setConfirmRetry(false)
+    setError(null)
+    try {
+      const retried = await recognizeOnePage(book.id, page.number, source.pageCount, provider.id)
+      changePage(() => retried)
+      setBlockId('')
+      await flushDraft()
+    } catch (cause) {
+      setError(errorDetail(cause) || t('无法识别这本书'))
     } finally {
       setBusy(false)
     }
@@ -169,15 +317,22 @@ export function OcrReviewDialog({
         open
         title={t('转换已保存')}
         description={
-          <p className="export-dialog-path" dir="auto">
-            {saved}
-          </p>
+          <div className="export-dialog-path" dir="auto">
+            {saved.paths.map((path) => (
+              <p key={path}>{path}</p>
+            ))}
+            {saved.diagrams && (
+              <p className="dialog-hint">
+                {t('已矢量化 {converted} 张插图，{kept} 张使用原图。', saved.diagrams)}
+              </p>
+            )}
+          </div>
         }
         confirmLabel={t('打开所在文件夹')}
         cancelLabel={t('完成')}
         error={error}
         onConfirm={() =>
-          void revealExportFile(saved).catch((cause) => setError(errorDetail(cause)))
+          void revealExportFile(saved.paths[0]).catch((cause) => setError(errorDetail(cause)))
         }
         onCancel={onClose}
       >
@@ -202,20 +357,37 @@ export function OcrReviewDialog({
         title={t('校对识别结果')}
         description={
           loading ? (
-            <p role="status">{t('正在本机识别文字和版面…')}</p>
+            <p role="status">
+              {progress.total
+                ? t('正在本机识别 · {done} / {total} 页', progress)
+                : t('正在本机识别文字和版面…')}
+            </p>
           ) : (
-            <p>{t('扫描页识别使用本机 Docling 和 RapidOCR，需要预先下载模型。')}</p>
+            <p>{t(provider.description)}</p>
           )
         }
         confirmLabel={t('重试')}
         confirmDisabled={loading}
-        cancelLabel={t('返回')}
+        cancelLabel={t(loading ? '暂停识别' : '返回')}
         error={failure}
         onConfirm={() => {
           setLoading(true)
           setAttempt((value) => value + 1)
         }}
         onCancel={onBack}
+      />
+    )
+  }
+
+  if (confirmRetry) {
+    return (
+      <ConfirmDialog
+        open
+        title={t('重新识别本页')}
+        description={t('识别成功后会替换本页校对内容。')}
+        confirmLabel={t('重新识别')}
+        onConfirm={() => void retryPage()}
+        onCancel={() => setConfirmRetry(false)}
       />
     )
   }
@@ -227,9 +399,7 @@ export function OcrReviewDialog({
       open
       width={1080}
       title={t('校对识别结果')}
-      onClose={() => {
-        if (!busy) onBack()
-      }}
+      onClose={() => void leave()}
       panelClassName="ocr-review-panel"
     >
       <div className="ocr-review-toolbar">
@@ -248,6 +418,7 @@ export function OcrReviewDialog({
                     order: index + 1,
                     original: item.number,
                   })}
+                  {item.recognitionError ? ` · ${t('识别失败')}` : ''}
                 </option>
               ))}
             </select>
@@ -257,14 +428,32 @@ export function OcrReviewDialog({
             <select
               value={target}
               disabled={busy}
-              onChange={(event) => setTarget(event.target.value === 'md' ? 'md' : 'epub')}
+              onChange={(event) => setTarget(event.target.value as OcrTarget)}
             >
               <option value="epub">{conversionLabels.epub}</option>
               <option value="md">{conversionLabels.md}</option>
+              <option value="pdf">{t('重排 PDF')}</option>
+              <option value="all">{t('同时导出 EPUB、PDF 和 Markdown')}</option>
             </select>
           </label>
         </div>
         <div className="ocr-review-buttons">
+          <button
+            type="button"
+            className="dialog-button"
+            onClick={() => setConfirmRetry(true)}
+            disabled={busy}
+          >
+            {t('重新识别本页')}
+          </button>
+          <button
+            type="button"
+            className="dialog-button"
+            onClick={() => changePage(orderVerticalPage)}
+            disabled={busy}
+          >
+            {t('按竖排栏序重排本页')}
+          </button>
           <button
             type="button"
             className="dialog-button"
@@ -283,6 +472,61 @@ export function OcrReviewDialog({
           </button>
         </div>
       </div>
+      {diagramOption && (
+        <div className="ocr-diagram-option">
+          <label>
+            <input
+              type="checkbox"
+              aria-describedby="ocr-diagram-hint"
+              checked={vectorize && canVectorize}
+              disabled={busy || !canVectorize}
+              onChange={(event) => setVectorize(event.currentTarget.checked)}
+            />
+            <span>{t('将 EPUB 插图转为矢量图')}</span>
+          </label>
+          <p id="ocr-diagram-hint" role="status" className="dialog-hint">
+            {diagramHardware && `${diagramHardware} · `}
+            {diagramHint}
+          </p>
+          {diagramStatus?.advice === 'unavailable' && (
+            <button
+              type="button"
+              className="dialog-button"
+              disabled={busy}
+              onClick={() => setDiagramCheck((value) => value + 1)}
+            >
+              {t('重新检查矢量化环境')}
+            </button>
+          )}
+        </div>
+      )}
+      {missing > 0 && (
+        <p role="status" className="dialog-hint">
+          {t('有 {count} 页识别失败，可选择该页重试。', { count: missing })}
+        </p>
+      )}
+      {outline.length > 0 && (
+        <details className="ocr-review-outline">
+          <summary>{t('全书目录')}</summary>
+          <ol className="ocr-blocks">
+            {outline.map(({ page: number, entry }) => (
+              <li key={entry.id}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setPageNumber(number)
+                    setBlockId(entry.id)
+                  }}
+                >
+                  <span>{t('原始第 {count} 页', { count: number })}</span>
+                  <span dir="auto">{entry.text}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       <div className="ocr-review-workspace">
         <OcrSourcePage
           key={page.number}
@@ -294,6 +538,7 @@ export function OcrReviewDialog({
           onCrop={(id, region) => changeBlock(id, { region })}
         />
         <section aria-label={t('识别内容')} className="ocr-review-inspector">
+          {page.recognitionError && <p className="dialog-error">{page.recognitionError}</p>}
           <div className="ocr-review-buttons">
             <button
               type="button"
@@ -409,6 +654,19 @@ export function OcrReviewDialog({
                   </select>
                 </label>
               )}
+              {block.kind === 'paragraph' && (
+                <label>
+                  <input
+                    type="checkbox"
+                    disabled={busy || block.excluded}
+                    checked={Boolean(block.joinPrevious)}
+                    onChange={(event) =>
+                      changeBlock(block.id, { joinPrevious: event.target.checked })
+                    }
+                  />
+                  {t('与上一段合并')}
+                </label>
+              )}
               {block.kind === 'caption' && (
                 <label>
                   <span>{t('关联图表')}</span>
@@ -488,7 +746,12 @@ export function OcrReviewDialog({
         </p>
       )}
       <div className="dialog-actions">
-        <button type="button" className="dialog-button" disabled={busy} onClick={onBack}>
+        <button
+          type="button"
+          className="dialog-button"
+          disabled={busy}
+          onClick={() => void leave()}
+        >
           {t('返回')}
         </button>
         <button
@@ -498,8 +761,12 @@ export function OcrReviewDialog({
           onClick={() => void save()}
         >
           {busy
-            ? t('正在保存识别结果…')
-            : t('另存为 {format}', { format: conversionLabels[target] })}
+            ? t(vectorize && canVectorize ? '正在重绘插图并保存…' : '正在保存识别结果…')
+            : target === 'all'
+              ? t('选择输出目录')
+              : t('另存为 {format}', {
+                  format: target === 'pdf' ? t('重排 PDF') : conversionLabels[target],
+                })}
         </button>
       </div>
     </DialogShell>

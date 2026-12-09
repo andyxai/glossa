@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { imageFilenameTime, sortImagePaths } from './image-book-order.ts'
+import { countImageSequenceIssues, imageFilenameTime, sortImagePaths } from './image-book-order.ts'
 import type { ImageFileEntry } from './api'
+
+test('flags gaps and duplicate numbers within each filename series', () => {
+  assert.deepEqual(
+    countImageSequenceIssues([
+      '/first/Page-003.heic',
+      '/first/Page-001.jpg',
+      '/second/page-001.png',
+      '/second/plate-042.png',
+      '/cover.jpg',
+      '/photo/IMG_20261207_201123.jpg',
+    ]),
+    { missing: 1, repeated: 1 },
+  )
+})
 
 test('recognizes camera and screenshot timestamps and rejects invalid calendar dates', () => {
   const expected = new Date(2026, 11, 4, 18, 23, 47).valueOf()

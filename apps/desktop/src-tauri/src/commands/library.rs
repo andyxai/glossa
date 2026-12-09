@@ -180,18 +180,138 @@ pub(crate) async fn convert_book_to_file(
 }
 
 #[tauri::command]
+pub(crate) async fn ocr_setup_status(
+    engine: doc_import::ocr::Engine,
+) -> Result<doc_import::ocr_setup::Readiness, String> {
+    crate::reject_on_mobile("检查 OCR 模型")?;
+    tauri::async_runtime::spawn_blocking(move || doc_import::ocr_setup::status(engine))
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub(crate) async fn prepare_ocr(
+    engine: doc_import::ocr::Engine,
+    source: doc_import::ocr_setup::ModelSource,
+) -> Result<(), String> {
+    crate::reject_on_mobile("准备 OCR 模型")?;
+    tauri::async_runtime::spawn_blocking(move || doc_import::ocr_setup::prepare(engine, source))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub(crate) async fn check_paddleocr_runtime() -> Result<(), String> {
+    crate::reject_on_mobile("检查 PaddleOCR-VL")?;
+    tauri::async_runtime::spawn_blocking(doc_import::paddle::check_runtime)
+        .await
+        .map_err(|error| format!("检查识别运行库失败：{error}"))?
+}
+
+#[tauri::command]
+pub(crate) async fn install_paddleocr_runtime() -> Result<(), String> {
+    crate::reject_on_mobile("安装 PaddleOCR-VL")?;
+    tauri::async_runtime::spawn_blocking(|| doc_import::paddle::install_runtime().map(|_| ()))
+        .await
+        .map_err(|error| format!("安装识别运行库失败：{error}"))?
+}
+
+#[tauri::command]
 pub(crate) async fn recognize_book_pages(
     app: tauri::AppHandle,
     id: String,
+    first_page: Option<u32>,
+    last_page: Option<u32>,
+    refresh: Option<bool>,
+    engine: Option<doc_import::ocr::Engine>,
 ) -> Result<serde_json::Value, String> {
     use tauri::Manager;
 
     crate::reject_on_mobile("识别扫描页")?;
+    let range = match (first_page, last_page) {
+        (Some(first), Some(last)) => Some(first..=last),
+        (None, None) => None,
+        _ => return Err("识别页码范围无效".into()),
+    };
     tauri::async_runtime::spawn_blocking(move || {
-        doc_import::ocr::recognize(&app.state::<AppState>(), &id)
+        doc_import::ocr::recognize(
+            &app.state::<AppState>(),
+            &app.state::<doc_import::ocr::Jobs>(),
+            &id,
+            range,
+            refresh.unwrap_or(false),
+            engine.unwrap_or_default(),
+        )
     })
     .await
     .map_err(|error| format!("识别任务失败：{error}"))?
+}
+
+#[tauri::command]
+pub(crate) fn cancel_book_recognition(
+    jobs: tauri::State<'_, doc_import::ocr::Jobs>,
+    id: String,
+) -> Result<(), String> {
+    jobs.cancel(&id)
+}
+
+#[tauri::command]
+pub(crate) fn load_ocr_review(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    engine: Option<doc_import::ocr::Engine>,
+) -> Result<Option<serde_json::Value>, String> {
+    doc_import::ocr::load_review(&state, &id, engine.unwrap_or_default())
+}
+
+#[tauri::command]
+pub(crate) async fn save_ocr_review(
+    app: tauri::AppHandle,
+    id: String,
+    review: serde_json::Value,
+    engine: Option<doc_import::ocr::Engine>,
+) -> Result<(), String> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || {
+        doc_import::ocr::save_review(
+            &app.state::<AppState>(),
+            &id,
+            &review,
+            engine.unwrap_or_default(),
+        )
+    })
+    .await
+    .map_err(|error| format!("保存校对稿失败：{error}"))?
+}
+
+#[tauri::command]
+pub(crate) async fn diagram_vectorization_status() -> Result<doc_import::diagram::Status, String> {
+    crate::reject_on_mobile("检查插图矢量化")?;
+    tauri::async_runtime::spawn_blocking(doc_import::diagram::status)
+        .await
+        .map_err(|error| format!("检查矢量化环境失败：{error}"))
+}
+
+#[tauri::command]
+pub(crate) async fn save_vectorized_epub(
+    app: tauri::AppHandle,
+    id: String,
+    path: String,
+    blocks: Vec<doc_import::ocr::ReviewedBlock>,
+) -> Result<doc_import::ocr::VectorExport, String> {
+    use tauri::Manager;
+
+    crate::reject_on_mobile("导出矢量插图 EPUB")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        doc_import::ocr::save_vectorized_epub(
+            &app.state::<AppState>(),
+            &id,
+            Path::new(&path),
+            blocks,
+        )
+    })
+    .await
+    .map_err(|error| format!("保存任务失败：{error}"))?
 }
 
 #[tauri::command]
@@ -211,6 +331,31 @@ pub(crate) async fn save_recognized_book(
             &id,
             Path::new(&path),
             target,
+            blocks,
+        )
+    })
+    .await
+    .map_err(|error| format!("保存任务失败：{error}"))?
+}
+
+#[tauri::command]
+pub(crate) async fn save_recognized_formats(
+    app: tauri::AppHandle,
+    id: String,
+    directory: String,
+    stem: String,
+    targets: Vec<doc_import::conversion::Target>,
+    blocks: Vec<doc_import::ocr::ReviewedBlock>,
+) -> Result<Vec<String>, String> {
+    use tauri::Manager;
+    crate::reject_on_mobile("另存识别结果")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        doc_import::ocr::save_many(
+            &app.state::<AppState>(),
+            &id,
+            Path::new(&directory),
+            &stem,
+            targets,
             blocks,
         )
     })

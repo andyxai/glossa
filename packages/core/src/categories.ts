@@ -11,6 +11,7 @@ export type PluginCategorySlot = SlotId | UiSlotId | 'themes' | 'skills' | 'comm
 
 export const SLOT_CATEGORIES: Record<PluginCategorySlot, string> = {
   'import.provider': 'import',
+  'document.ocr': 'import.ocr',
   'reader.format': 'reading.format',
   'reader.textFlow': 'reading.layout',
   'knowledge.processor': 'knowledge',

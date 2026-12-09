@@ -1,5 +1,7 @@
 use serde::Serialize;
 use std::io::Read;
+#[cfg(feature = "ai")]
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -9,6 +11,7 @@ const INSTALL_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 const INSTALL_SCRIPT_URL: &str = "https://ollama.com/install.sh";
 const INSTALL_PS1_URL: &str = "https://ollama.com/install.ps1";
 const OUTPUT_LIMIT: usize = 8_000;
+const UNSLOTH_URL: &str = "http://127.0.0.1:8888";
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -109,6 +112,151 @@ pub fn ollama_start() -> Result<(), String> {
         .map_err(|error| format!("无法启动 Ollama 服务：{error}"))
 }
 
+fn unsloth_macos_app() -> Option<PathBuf> {
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
+    [
+        Some(PathBuf::from("/Applications/Unsloth.app")),
+        std::env::home_dir().map(|home| home.join("Applications/Unsloth.app")),
+    ]
+    .into_iter()
+    .flatten()
+    .find(|path| path.is_dir())
+}
+
+fn unsloth_binary() -> Option<PathBuf> {
+    let home = std::env::home_dir()?;
+    let name = if cfg!(windows) {
+        "unsloth.exe"
+    } else {
+        "unsloth"
+    };
+    let scripts = if cfg!(windows) { "Scripts" } else { "bin" };
+    let studio = home.join(".unsloth/studio");
+    let bundled = [
+        studio.join("unsloth_studio"),
+        studio.join(".venv"),
+        studio.join("venv"),
+    ];
+    bundled
+        .into_iter()
+        .map(|dir| dir.join(scripts).join(name))
+        .find(|path| path.is_file())
+        .or_else(|| {
+            crate::doc_import::conversion::converter("unsloth", "Unsloth")
+                .ok()
+                .map(|command| PathBuf::from(command.get_program()))
+        })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnslothStatus {
+    install_supported: bool,
+    installed: bool,
+    running: bool,
+}
+
+#[tauri::command]
+pub async fn unsloth_status() -> Result<UnslothStatus, String> {
+    crate::reject_on_mobile("检查 Unsloth")?;
+    tauri::async_runtime::spawn_blocking(|| {
+        #[cfg(feature = "ai")]
+        let running = reqwest::blocking::Client::builder()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(2))
+            .build()
+            .ok()
+            .and_then(|client| client.get(format!("{UNSLOTH_URL}/api/health")).send().ok())
+            .and_then(|response| response.json::<serde_json::Value>().ok())
+            .is_some_and(|health| {
+                health["service"] == "Unsloth UI Backend" && health["status"] == "healthy"
+            });
+        #[cfg(not(feature = "ai"))]
+        let running = false;
+        UnslothStatus {
+            install_supported: cfg!(feature = "ai")
+                && cfg!(any(
+                    all(target_os = "macos", target_arch = "aarch64"),
+                    all(
+                        target_os = "linux",
+                        any(target_arch = "x86_64", target_arch = "aarch64")
+                    ),
+                    all(target_os = "windows", target_arch = "x86_64")
+                )),
+            installed: running || unsloth_macos_app().is_some() || unsloth_binary().is_some(),
+            running,
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn unsloth_install() -> Result<(), String> {
+    let status = unsloth_status().await?;
+    if status.installed {
+        return Ok(());
+    }
+    if !status.install_supported {
+        return Err("当前系统不支持一键安装 Unsloth".into());
+    }
+    #[cfg(feature = "ai")]
+    return tauri::async_runtime::spawn_blocking(|| {
+        static INSTALLATION: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _job = INSTALLATION.try_lock().map_err(|_| "Unsloth 正在安装")?;
+        user_installer(
+            "https://unsloth.ai/install.sh",
+            "https://unsloth.ai/install.ps1",
+            &[("UNSLOTH_NO_TORCH", "1")],
+        )
+    })
+    .await
+    .map_err(|error| error.to_string())?;
+    #[cfg(not(feature = "ai"))]
+    Err("当前构建不支持安装 Unsloth".into())
+}
+
+#[tauri::command]
+pub async fn unsloth_start() -> Result<(), String> {
+    let status = unsloth_status().await?;
+    if let Some(app) = unsloth_macos_app() {
+        return Command::new("/usr/bin/open")
+            .arg(app)
+            .spawn()
+            .map(|_| ())
+            .map_err(|error| error.to_string());
+    }
+    if !status.running {
+        let binary = unsloth_binary().ok_or("找不到 Unsloth，请先安装运行器")?;
+        Command::new(binary)
+            .args(["studio", "-H", "127.0.0.1", "-p", "8888", "--disable-tools"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| error.to_string())?;
+    }
+    let mut browser = if cfg!(target_os = "windows") {
+        let mut command = Command::new("rundll32.exe");
+        command.arg("url.dll,FileProtocolHandler");
+        command
+    } else {
+        Command::new(if cfg!(target_os = "macos") {
+            "/usr/bin/open"
+        } else {
+            "xdg-open"
+        })
+    };
+    browser
+        .arg(UNSLOTH_URL)
+        .spawn()
+        .map(|_| ())
+        .map_err(|error| error.to_string())
+}
+
 fn ollama_binary() -> PathBuf {
     if cfg!(target_os = "windows") {
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
@@ -145,6 +293,53 @@ fn ollama_binary() -> PathBuf {
         }
     }
     PathBuf::from("ollama")
+}
+
+#[cfg(feature = "ai")]
+pub(crate) fn user_installer(
+    unix_url: &str,
+    windows_url: &str,
+    env: &[(&str, &str)],
+) -> Result<(), String> {
+    let windows = cfg!(windows);
+    let directory = tempfile::tempdir().map_err(|error| error.to_string())?;
+    let path = directory
+        .path()
+        .join(if windows { "install.ps1" } else { "install.sh" });
+    let client = reqwest::blocking::Client::builder()
+        .https_only(true)
+        .timeout(Duration::from_secs(60))
+        .build()
+        .map_err(|error| error.to_string())?;
+    let url = if windows { windows_url } else { unix_url };
+    let response = client
+        .get(url)
+        .send()
+        .and_then(|response| response.error_for_status())
+        .map_err(|error| format!("下载官方安装器失败：{error}"))?;
+    let mut script = Vec::new();
+    response
+        .take(1024 * 1024 + 1)
+        .read_to_end(&mut script)
+        .map_err(|error| error.to_string())?;
+    if script.is_empty() || script.len() > 1024 * 1024 {
+        return Err("官方安装器文件大小无效".into());
+    }
+    std::fs::File::create(&path)
+        .and_then(|mut file| file.write_all(&script))
+        .map_err(|error| error.to_string())?;
+    let mut command = Command::new(if windows { "powershell" } else { "sh" });
+    if windows {
+        command.args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+        ]);
+    }
+    command.arg(path).envs(env.iter().copied());
+    run_with_timeout(command).map(|_| ())
 }
 
 #[cfg(unix)]

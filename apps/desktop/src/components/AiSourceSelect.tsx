@@ -8,7 +8,9 @@ import {
   type AiSourceId,
 } from '../services/ai/settings.ts'
 import { detectAiCli, sourceOptions, type AiSourceOption } from '../services/ai/sources.ts'
-import { ChevronDownIcon } from './icons'
+import { SettingsIcon } from './icons'
+import { FeatureHint } from './FeatureHint'
+import { FormSelect } from './ui/FormSelect'
 
 export function useAiSources() {
   const [value, setValue] = useState<{ settings: AiSettings; options: AiSourceOption[] } | null>(
@@ -48,20 +50,28 @@ interface AiSourceSelectProps {
   label: string
   value: AiSourceId | undefined
   options: AiSourceOption[]
+  defaultLabel?: string
   onChange: (value: AiSourceId | undefined) => void
   disabled?: boolean
 }
 
-export function AiSourceSelect({ label, value, options, onChange, disabled }: AiSourceSelectProps) {
+export function AiSourceSelect({
+  label,
+  value,
+  options,
+  defaultLabel,
+  onChange,
+  disabled,
+}: AiSourceSelectProps) {
   const { t } = useI18n()
   return (
-    <select
+    <FormSelect
       aria-label={label}
       value={value ?? ''}
       disabled={disabled}
       onChange={(event) => onChange(normalizeAiSource(event.currentTarget.value))}
     >
-      <option value="">{t('沿用默认 AI 服务')}</option>
+      <option value="">{defaultLabel ?? t('沿用默认 AI 服务')}</option>
       {value && !options.some((item) => item.id === value) && (
         <option value={value} disabled>
           {t('所选来源不可用')}
@@ -81,7 +91,7 @@ export function AiSourceSelect({ label, value, options, onChange, disabled }: Ai
           )
         )
       })}
-    </select>
+    </FormSelect>
   )
 }
 
@@ -92,14 +102,18 @@ export function AiSourceControls({
   const { t } = useI18n()
   return (
     <div className="assistant-source-row">
-      <div className="assistant-source-picker">
-        <AiSourceSelect {...select} />
-        <ChevronDownIcon width={14} height={14} aria-hidden="true" />
-      </div>
+      <AiSourceSelect {...select} />
       {onOpenSettings && (
-        <button type="button" className="assistant-source-settings" onClick={onOpenSettings}>
-          {t('AI 与模型')}
-        </button>
+        <FeatureHint
+          as="button"
+          type="button"
+          className="assistant-source-settings"
+          aria-label={t('AI 与模型')}
+          message={t('AI 与模型')}
+          onClick={onOpenSettings}
+        >
+          <SettingsIcon width={16} height={16} aria-hidden="true" />
+        </FeatureHint>
       )}
     </div>
   )

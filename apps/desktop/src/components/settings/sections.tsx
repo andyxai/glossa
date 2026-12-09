@@ -12,7 +12,6 @@ import { ObservabilitySection } from '../ObservabilitySection'
 import { type PluginManifest, uiRegistry, registerBuiltinUi } from '@glossa/core'
 import { frameUiTitle, type FrameUiContribution } from '../../lib/plugin-surfaces'
 import { translate } from '../../lib/i18n'
-import { platformCapabilities } from '../../lib/capabilities'
 import { isMobileShell } from '../../lib/api'
 
 // 分区顺序即导航顺序（设计标准 §3.3）：用户项在前，开发者向分区带 group: 'advanced'，
@@ -55,7 +54,7 @@ const languageSection: SettingsSection = {
 const aiSection: SettingsSection = {
   id: 'settings.ai',
   title: TITLE_AI_MODELS,
-  description: '服务商、API Key 与每日调用上限决定助手和知识库编译能否发起请求。',
+  description: '设置助手和翻译使用的模型，管理服务商和 API Key。',
   render: AiSection,
 }
 
@@ -168,15 +167,10 @@ const frameSection = (id: string, frame: FrameUiContribution): FrameSettingsSect
 })
 
 const localizeSection = (section: SettingsSection): SettingsSection => {
-  // 移动端没有知识编译，AI 分区说明不再提它。
-  const description =
-    section.id === 'settings.ai' && !platformCapabilities().knowledgeCompile
-      ? '服务商、API Key 与每日调用上限决定助手能否发起请求。'
-      : section.description
   return {
     ...section,
     title: translate(section.title),
-    description: description ? translate(description) : undefined,
+    description: section.description ? translate(section.description) : undefined,
   }
 }
 

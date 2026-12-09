@@ -1,10 +1,16 @@
+#[cfg(feature = "conversion-cli")]
+pub(crate) mod cli;
 pub(crate) mod conversion;
+pub(crate) mod diagram;
 mod docx;
 mod epub_build;
 mod folder;
 mod html;
 mod markdown;
 pub(crate) mod ocr;
+pub(crate) mod ocr_setup;
+pub(crate) mod paddle;
+mod svg;
 
 use crate::{db, epub, origin, sha256_file, AppState};
 use base64::Engine as _;

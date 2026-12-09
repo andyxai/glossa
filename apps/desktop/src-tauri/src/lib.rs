@@ -67,6 +67,11 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::Manager;
 
+#[cfg(feature = "conversion-cli")]
+pub fn document_conversion_cli() -> Result<(), String> {
+    doc_import::cli::run()
+}
+
 fn reject_on_mobile(action: &str) -> Result<(), String> {
     if cfg!(any(target_os = "android", target_os = "ios")) {
         return Err(format!("{action}需要在桌面应用中进行"));
@@ -148,8 +153,18 @@ macro_rules! command_handler_base {
             commands::library::render_document,
             commands::library::convert_book_to_epub,
             commands::library::convert_book_to_file,
+            commands::library::ocr_setup_status,
+            commands::library::prepare_ocr,
+            commands::library::check_paddleocr_runtime,
+            commands::library::install_paddleocr_runtime,
             commands::library::recognize_book_pages,
+            commands::library::cancel_book_recognition,
+            commands::library::load_ocr_review,
+            commands::library::save_ocr_review,
+            commands::library::diagram_vectorization_status,
+            commands::library::save_vectorized_epub,
             commands::library::save_recognized_book,
+            commands::library::save_recognized_formats,
             commands::library::import_image_book,
             commands::library::list_image_files,
             commands::library::stat_image_files,
@@ -442,7 +457,10 @@ macro_rules! command_handler_base {
             ai_setup::system_resources,
             ai_setup::ollama_install_info,
             ai_setup::ollama_install,
-            ai_setup::ollama_start
+            ai_setup::ollama_start,
+            ai_setup::unsloth_status,
+            ai_setup::unsloth_install,
+            ai_setup::unsloth_start
             $(, $extra)*
         ]
     };
@@ -648,6 +666,7 @@ pub fn run() {
             app.manage(cloud::jobs::CloudJobs::default());
             #[cfg(feature = "ai")]
             app.manage(dictionary_packs::Downloads::default());
+            app.manage(doc_import::ocr::Jobs::default());
             #[cfg(feature = "desktop-cli")]
             app.manage(ai_cli::Runs::default());
             Ok(())

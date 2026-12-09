@@ -10,6 +10,7 @@ const SUPPORTED_API_VERSIONS = new Set<number>([API_VERSION, API_VERSION - 1])
 
 export type SlotId =
   | 'import.provider'
+  | 'document.ocr'
   | 'reader.format'
   | 'reader.textFlow'
   | 'knowledge.processor'
@@ -115,8 +116,7 @@ const dispatchByExtension = (input: SlotDispatchInput): string | undefined => {
 }
 
 /**
- * 12 个槽位在类型层冻结；一期只有 reader.format / action.lookup / export.target
- * 随包提供实现，其余槽位解析为空并由 UI 隐藏入口。
+ * 宿主能力槽位及其契约版本。document.ocr 由桌面宿主执行本地识别。
  */
 export const SLOTS: { readonly [K in SlotId]: SlotDefinition } = {
   'import.provider': {
@@ -125,6 +125,13 @@ export const SLOTS: { readonly [K in SlotId]: SlotDefinition } = {
     cardinality: 'fanout',
     contractVersion: 1,
     defaultProvider: null,
+  },
+  'document.ocr': {
+    id: 'document.ocr',
+    stages: ['process'],
+    cardinality: 'fanout',
+    contractVersion: 1,
+    defaultProvider: 'ocr.docling',
   },
   'reader.format': {
     id: 'reader.format',
@@ -1601,6 +1608,9 @@ export const validateManifest = (
         providerIds.add(provided.id)
       }
       const definition = SLOTS[provided.slot as SlotId]
+      if (provided.slot === 'document.ocr' && execution !== 'builtin') {
+        errors.push(`${at}.slot document.ocr is reserved for builtin plugins`)
+      }
       if (
         !Number.isInteger(provided.contract) ||
         (provided.contract !== definition.contractVersion &&

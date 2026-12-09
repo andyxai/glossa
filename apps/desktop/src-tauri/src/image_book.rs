@@ -127,6 +127,7 @@ fn image_extension(path: &Path) -> Option<&'static str> {
         Some("jpg") | Some("jpeg") => Some("jpg"),
         Some("png") => Some("png"),
         Some("webp") => Some("webp"),
+        Some("heic") | Some("heif") => Some("heic"),
         _ => None,
     }
 }
@@ -152,6 +153,52 @@ fn sniff_image_format(bytes: &[u8], path: &Path) -> Result<ImageFormat, String> 
 
 pub fn is_supported_image(path: &Path) -> bool {
     image_extension(path).is_some()
+}
+
+fn is_heif(bytes: &[u8]) -> bool {
+    bytes.get(4..8) == Some(b"ftyp")
+        && bytes.get(8..bytes.len().min(64)).is_some_and(|brands| {
+            brands.chunks_exact(4).any(|brand| {
+                matches!(
+                    brand,
+                    b"heic" | b"heix" | b"hevc" | b"hevx" | b"mif1" | b"msf1"
+                )
+            })
+        })
+}
+
+fn decode_heif(bytes: &[u8]) -> Result<DynamicImage, String> {
+    let temporary = tempfile::tempdir().map_err(|error| error.to_string())?;
+    let source = temporary.path().join("source.heic");
+    let output = temporary.path().join("decoded.png");
+    fs::write(&source, bytes).map_err(|error| error.to_string())?;
+    #[cfg(target_os = "macos")]
+    let mut command = {
+        let mut command = std::process::Command::new("/usr/bin/sips");
+        command
+            .args(["-s", "format", "png"])
+            .arg(&source)
+            .arg("--out")
+            .arg(&output);
+        command
+    };
+    #[cfg(not(target_os = "macos"))]
+    let mut command = {
+        let mut command = crate::doc_import::conversion::converter("magick", "ImageMagick")
+            .map_err(|_| "读取 HEIC 图片需要安装支持 HEIC 的 ImageMagick".to_string())?;
+        command.arg(&source).arg("-auto-orient").arg(&output);
+        command
+    };
+    let result = command
+        .output()
+        .map_err(|error| format!("读取 HEIC 图片失败：{error}"))?;
+    if !result.status.success() {
+        return Err(format!(
+            "读取 HEIC 图片失败：{}",
+            String::from_utf8_lossy(&result.stderr).trim()
+        ));
+    }
+    image::open(output).map_err(|error| format!("无法解码 HEIC 图片：{error}"))
 }
 
 fn natural_cmp(a: &str, b: &str) -> Ordering {
@@ -229,7 +276,7 @@ pub fn list_images(root: &Path) -> Result<Vec<PathBuf>, String> {
     let mut images = Vec::new();
     collect_images(root, 0, &mut images)?;
     if images.is_empty() {
-        return Err("文件夹里没有 JPG、PNG 或 WebP 图片".to_string());
+        return Err("文件夹里没有 JPG、PNG、WebP 或 HEIC 图片".to_string());
     }
     if images.len() > MAX_IMAGES {
         return Err(format!("图片超过 {MAX_IMAGES} 张，请分批导入"));
@@ -422,13 +469,17 @@ fn flatten_to_rgb(image: DynamicImage) -> image::RgbImage {
 
 fn prepare_image(path: &Path, max_edge: u32) -> Result<PreparedImage, String> {
     let bytes = fs::read(path).map_err(|error| format!("读取图片失败：{error}"))?;
-    let format = sniff_image_format(&bytes, path)?;
-    let decoded = image::load_from_memory_with_format(&bytes, format)
-        .map_err(|error| format!("无法解码图片：{error}"))?;
-    let oriented = if format == ImageFormat::Jpeg {
-        apply_orientation(decoded, jpeg_orientation(&bytes))
+    let oriented = if is_heif(&bytes) {
+        decode_heif(&bytes)?
     } else {
-        decoded
+        let format = sniff_image_format(&bytes, path)?;
+        let decoded = image::load_from_memory_with_format(&bytes, format)
+            .map_err(|error| format!("无法解码图片：{error}"))?;
+        if format == ImageFormat::Jpeg {
+            apply_orientation(decoded, jpeg_orientation(&bytes))
+        } else {
+            decoded
+        }
     };
     let mut rgb = flatten_to_rgb(oriented);
     let (width, height) = fit_long_edge(rgb.width(), rgb.height(), max_edge);
@@ -539,6 +590,30 @@ fn write_pdf(destination: &Path, sources: &[SourceImage], title: &str) -> Result
     Ok(page_count)
 }
 
+#[cfg(feature = "conversion-cli")]
+pub(crate) fn export_folder_pdf(
+    folder: &Path,
+    destination: &Path,
+    title: &str,
+) -> Result<usize, String> {
+    let paths = list_images(folder)?
+        .into_iter()
+        .map(|path| {
+            path.into_os_string()
+                .into_string()
+                .map_err(|_| "图片路径无效".to_string())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let sources = validate_sources(&paths)?;
+    let parent = destination.parent().ok_or("输出目录无效")?;
+    let pending = tempfile::NamedTempFile::new_in(parent).map_err(|error| error.to_string())?;
+    let pages = write_pdf(pending.path(), &sources, title)?;
+    pending
+        .persist_noclobber(destination)
+        .map_err(|error| error.to_string())?;
+    Ok(pages)
+}
+
 fn validate_sources(paths: &[String]) -> Result<Vec<SourceImage>, String> {
     if paths.is_empty() {
         return Err("请先选择图片".to_string());
@@ -553,7 +628,7 @@ fn validate_sources(paths: &[String]) -> Result<Vec<SourceImage>, String> {
         let path = PathBuf::from(raw);
         if !is_supported_image(&path) {
             return Err(format!(
-                "{}：只支持 JPG、PNG 与 WebP 图片",
+                "{}：只支持 JPG、PNG、WebP 与 HEIC 图片",
                 path.file_name()
                     .and_then(|name| name.to_str())
                     .unwrap_or("图片")

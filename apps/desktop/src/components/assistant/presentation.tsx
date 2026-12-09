@@ -268,10 +268,10 @@ export const gateHint = (gate: AiGateResult, supportsLocalModels: boolean): stri
     case 'not_configured':
     case 'missing_key':
       return supportsLocalModels
-        ? translate('在「设置 → AI 服务」填写服务商与 API Key 后再试；本地模型可勾选「无需 Key」。')
+        ? translate('在「AI 与模型」添加服务商，或启用本地模型。')
         : translate('在「设置 → AI 与模型」填写在线服务商与 API Key 后再试。')
     case 'daily_limit':
-      return translate('今日调用次数已达上限，可在「设置 → AI 服务」调高或设为不限。')
+      return translate('今日调用次数已达上限。可在「AI 与模型 → 高级」调整。')
     case 'not_desktop':
       return translate('该能力依赖本机钥匙串与网络，仅在桌面应用中可用。')
     default:

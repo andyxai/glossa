@@ -1167,6 +1167,31 @@ button:focus-visible {
   gap: 6px;
 }
 
+@media (min-width: 860px) and (max-width: 1040px) and (pointer: fine) {
+  .reader-bar:not(.reader-bar-android) {
+    gap: 8px;
+  }
+
+  .reader-bar:not(.reader-bar-android) .reader-bar-left {
+    gap: 6px;
+  }
+
+  .reader-bar:not(.reader-bar-android) .reader-bar-left > .ghost-button {
+    flex: none;
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+
+  .reader-bar:not(.reader-bar-android) .reader-bar-right {
+    gap: 2px;
+  }
+
+  .reader-bar:not(.reader-bar-android) .icon-button {
+    width: 36px;
+    min-width: 36px;
+  }
+}
+
 .reader-indicators {
   display: flex;
   align-items: center;
@@ -1219,6 +1244,11 @@ button:focus-visible {
   min-height: 0;
   /* 阅读面底色随阅读主题；外壳变量不受阅读主题影响 */
   background: var(--reader-content-bg, var(--bg));
+}
+
+.reader-stage--with-assistant {
+  --reader-assistant-width: clamp(320px, 34vw, 420px);
+  margin-right: var(--reader-assistant-width);
 }
 
 .reader-host,
@@ -2468,14 +2498,6 @@ button:focus-visible {
   outline-offset: -2px;
 }
 
-.settings-nav-note {
-  margin: 10px 0 0;
-  padding: 0 12px;
-  color: var(--ink-faint);
-  font-size: var(--text-xs);
-  line-height: 1.6;
-}
-
 .settings-main {
   min-width: 0;
 }
@@ -2993,6 +3015,11 @@ button:focus-visible {
   font: inherit;
 }
 
+.settings-slot-scope .ui-form-select select {
+  padding-inline-end: 30px;
+  font-size: var(--text-sm);
+}
+
 .settings-slot-row {
   display: flex;
   align-items: center;
@@ -3134,9 +3161,10 @@ button:focus-visible {
 
 .settings-ai-block h4 {
   margin: 0;
-  color: var(--ink-faint);
-  font-size: var(--text-xs);
+  color: var(--ink);
+  font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .settings-privacy summary {
@@ -3200,7 +3228,7 @@ button:focus-visible {
 
 .ai-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   row-gap: 12px;
   column-gap: 16px;
 }
@@ -3219,9 +3247,9 @@ button:focus-visible {
   grid-column: 1 / -1;
 }
 
-.ai-field > span {
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
+.ai-field > span:not(.ui-form-select) {
+  color: var(--ink);
+  font-size: var(--text-base);
 }
 
 .ai-field input,
@@ -3236,7 +3264,7 @@ button:focus-visible {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
 }
 
 .ai-field input:focus-visible,
@@ -3244,6 +3272,11 @@ button:focus-visible {
 .ai-key-row input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.ai-field .ui-form-select > select {
+  padding-block: 6px;
+  padding-inline: 10px 32px;
 }
 
 .ai-key-row {
@@ -3285,9 +3318,10 @@ button:focus-visible {
 
 .settings-ai-note {
   margin: 0;
-  color: var(--ink-faint);
-  font-size: var(--text-xs);
-  line-height: 1.6;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .settings-ai-local-progress {
@@ -3481,11 +3515,23 @@ button:focus-visible {
 
 /* ---------- settings page: responsive ---------- */
 
-@media (max-width: 900px) {
+@media (761px <= width <= 900px) {
+  .settings-body {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 24px;
+    padding-inline: 24px;
+  }
+
+  .settings-topbar-inner {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 760px) {
   .settings-body {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
-    padding: 24px 24px 72px;
+    padding: 20px 18px 72px;
   }
 
   .settings-nav {
@@ -3502,19 +3548,8 @@ button:focus-visible {
     border-radius: 999px;
     background: var(--surface);
   }
-
-  .settings-nav-note {
-    display: none;
-  }
-}
-
-@media (max-width: 760px) {
   .settings-topbar-inner {
     padding: 0 18px;
-  }
-
-  .settings-body {
-    padding: 20px 18px 72px;
   }
 }
 
@@ -3557,6 +3592,10 @@ button:focus-visible {
 .edit-field select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.edit-field .ui-form-select select {
+  padding-inline-end: 32px;
 }
 
 .edit-field input::placeholder {

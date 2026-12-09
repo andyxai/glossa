@@ -18,19 +18,23 @@ export function conversionTargets(source: string): BookConversionFormat[] {
   return formats.filter((target) => target !== source)
 }
 
-export function chooseBookConversionPath(
-  book: Book,
-  target: BookConversionFormat,
-): Promise<string | null> {
-  const title = book.title.replace(/[\\/:*?"<>|]/g, ' ').trim()
-  const name =
+export function bookConversionStem(book: Book): string {
+  const title = book.title.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, ' ').trim()
+  return (
     Array.from(title)
       .slice(0, 70)
       .join('')
       .replace(/[. ]+$/, '') || 'book'
+  )
+}
+
+export function chooseBookConversionPath(
+  book: Book,
+  target: BookConversionFormat,
+): Promise<string | null> {
   return save({
     title: translate('转换并另存…'),
-    defaultPath: `${name}.${target}`,
+    defaultPath: `${bookConversionStem(book)}.${target}`,
     filters: [{ name: conversionLabels[target], extensions: [target] }],
   })
 }

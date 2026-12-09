@@ -70,3 +70,31 @@ export function sortImagePaths(
     )
   })
 }
+
+export function countImageSequenceIssues(paths: readonly string[]): {
+  missing: number
+  repeated: number
+} {
+  const groups = new Map<string, number[]>()
+  for (const path of paths) {
+    const stem = imageFileName(path).replace(/\.[^.]+$/, '')
+    const numbered = /^(\D*)(\d{1,7})(\D*)$/.exec(stem)
+    if (!numbered) continue
+    const [, prefix, digits, suffix] = numbered
+    const key = prefix.toLowerCase() + '\u0000' + suffix.toLowerCase()
+    const group = groups.get(key) ?? []
+    group.push(Number(digits))
+    groups.set(key, group)
+  }
+  let missing = 0
+  let repeated = 0
+  for (const group of groups.values()) {
+    group.sort((a, b) => a - b)
+    for (let index = 1; index < group.length; index += 1) {
+      const step = group[index] - group[index - 1]
+      if (step === 0) repeated += 1
+      else if (step > 1 && step <= 500) missing += step - 1
+    }
+  }
+  return { missing, repeated }
+}

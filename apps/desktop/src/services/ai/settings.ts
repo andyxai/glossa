@@ -119,7 +119,9 @@ export function normalizeAiProviders(raw: unknown): AiProvidersSetting {
     if (!AI_PROVIDER_KINDS.includes(kind as AiProviderKind)) continue
     const model = typeof value.model === 'string' ? value.model.trim() : ''
     if (!model || model.length > 128) continue
-    const baseUrl = typeof value.baseUrl === 'string' ? value.baseUrl.trim() : ''
+    const configuredUrl = typeof value.baseUrl === 'string' ? value.baseUrl.trim() : ''
+    const baseUrl =
+      configuredUrl || (preset && AI_PRESETS[preset].local ? AI_PRESETS[preset].baseUrl : '')
     if (baseUrl && !/^https:\/\//.test(baseUrl) && !isLocalAiBaseUrl(baseUrl)) {
       continue
     }

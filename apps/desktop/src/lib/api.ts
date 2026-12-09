@@ -191,7 +191,9 @@ export const pickImagePaths = async (): Promise<string[]> => {
   const selected = await open({
     multiple: true,
     directory: false,
-    filters: [{ name: translate('图片'), extensions: ['jpg', 'jpeg', 'png', 'webp'] }],
+    filters: [
+      { name: translate('图片'), extensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'] },
+    ],
   })
   if (!selected) return []
   return Array.isArray(selected) ? selected : [selected]

@@ -1961,6 +1961,50 @@ export const es: Catalog = {
   '只有你点「写入概念卡」才会落库；来自书内文字的指令不会自动执行。':
     'Nada se almacena hasta que haga clic en “Write concept card”. Las instrucciones encontradas en el texto del libro nunca se ejecutan automáticamente.',
   关闭助手: 'Cerrar el asistente',
+  当前默认: 'Predeterminado actual',
+  设为默认: 'Establecer como predeterminado',
+  已选为默认: 'Seleccionado como predeterminado',
+  '选择「沿用默认 AI 服务」时，任务会跟随下方的默认服务商。':
+    'Selecciona «Usar el servicio de IA predeterminado» para usar el proveedor indicado abajo.',
+  有未保存的更改: 'Cambios sin guardar',
+  '当前使用：{source}': 'En uso: {source}',
+  '每项任务选一个来源。选「沿用默认 AI 服务」时使用默认服务商。修改后点击「保存 AI 设置」。':
+    'Elige una fuente por tarea. «Usar el servicio de IA predeterminado» usa el proveedor predeterminado. Haz clic en «Guardar ajustes de IA» para aplicar los cambios.',
+  '使用本机 Docling 和 RapidOCR 识别扫描页。':
+    'Reconoce páginas escaneadas con Docling y RapidOCR locales.',
+  '使用本机 PaddleOCR-VL 识别复杂版面。': 'Reconoce diseños complejos con PaddleOCR-VL local.',
+  'OCR 环境尚未就绪，请重试。': 'OCR todavía no está listo. Inténtalo de nuevo.',
+  '安装 OCR 运行库': 'Instalar el entorno de OCR',
+  '下载 OCR 模型': 'Descargar modelos de OCR',
+  '正在准备 OCR 环境…': 'Preparando OCR…',
+  '正在检查 OCR 环境…': 'Comprobando la configuración de OCR…',
+  'OCR 模型已就绪': 'Modelos de OCR listos',
+  模型下载来源: 'Fuente de descarga de modelos',
+  '魔搭社区（ModelScope）': 'ModelScope',
+  '首次准备会下载所需模型，并安装缺少的运行库。识别在本机进行。':
+    'La configuración inicial descarga los modelos necesarios e instala los componentes que falten. El reconocimiento se realiza en el dispositivo.',
+  远程服务: 'Servicios remotos',
+  '安装或启动 Ollama': 'Instalar o iniciar Ollama',
+  '在 Unsloth Studio 下载并加载模型，再把模型名称和 API Key 填到 Glossa。':
+    'Descarga y carga un modelo en Unsloth Studio y luego introduce su nombre y clave de API en Glossa.',
+  '打开 Unsloth Studio': 'Abrir Unsloth Studio',
+  '正在安装 Unsloth…': 'Instalando Unsloth…',
+  '安装 Unsloth': 'Instalar Unsloth',
+  '配置 Unsloth': 'Configurar Unsloth',
+  '请检查服务商 {id} 的模型名称和服务地址。':
+    'Revisa el nombre del modelo y la URL del servicio de {id}.',
+  '设置助手和翻译使用的模型，管理服务商和 API Key。':
+    'Elige los modelos del asistente y la traducción y administra los proveedores y sus claves de API.',
+  '添加服务商后可选择它提供的模型。': 'Añade un proveedor para elegir uno de sus modelos.',
+  '默认 · {provider}': 'Predeterminado · {provider}',
+  '在「AI 与模型」添加服务商，或启用本地模型。':
+    'Añade un proveedor o activa un modelo local en IA y modelos.',
+  '今日调用次数已达上限。可在「AI 与模型 → 高级」调整。':
+    'Se alcanzó el límite diario. Puedes cambiarlo en IA y modelos → Avanzado.',
+  '选段翻译的来源和按章翻译的默认服务商都在「AI 与模型」中设置。':
+    'Configura el origen de la traducción de selecciones y el proveedor predeterminado para capítulos en IA y modelos.',
+  收起助手: 'Contraer el asistente',
+  展开助手: 'Expandir el asistente',
   学习助手: 'Asistente de estudio',
   打开设置: 'Abrir la configuración',
   '可以问原文、问概念，也可以让我梳理论证。回答会标注书内来源。':

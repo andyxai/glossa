@@ -19,6 +19,8 @@ export interface Props {
   cfi?: string
   /** 选区/章节入口带出的预填问题，不自动发送。 */
   draft?: { prompt: string; quote?: string; task?: 'summary' } | null
+  docked?: boolean
+  collapsed?: boolean
   /** 第二参数为引用原文片段，供定位失败时重新定位。 */
   onGoTo?(cfi: string, quote?: string): void
   /** 书库级助手可打开引用所在的书，并定位到原文或章节。 */

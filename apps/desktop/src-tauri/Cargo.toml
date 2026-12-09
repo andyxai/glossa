@@ -5,6 +5,12 @@ description = "Glossa reader"
 authors = ["Glossa"]
 edition = "2021"
 rust-version = "1.85"
+default-run = "glossa"
+
+[[bin]]
+name = "glossa-convert-core"
+path = "src/bin/glossa-convert-core.rs"
+required-features = ["conversion-cli"]
 
 [lib]
 name = "glossa_lib"
@@ -14,6 +20,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 # 默认不编入二期能力。网络 AI 与本地推理是两个独立特性：
 # 桌面两者都开，移动端只开 ai，避免把 ONNX Runtime 与 tokenizers 带进移动产物。
 default = []
+conversion-cli = []
 ai = ["dep:reqwest"]
 desktop-cli = ["ai"]
 cloud = ["dep:reqwest"]
@@ -69,7 +76,7 @@ reqwest = { version = "0.13", default-features = false, features = ["blocking", 
 # 系统钥匙串：macOS 走 Security.framework 裸 FFI（见 keychain.rs），不需要 crate。
 # Windows 复用已在依赖树里的 windows-sys，只加 Credential Manager 所需的两个 feature。
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_System_SystemInformation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 # Linux 走 Secret Service（D-Bus）。crypto-rust 用纯 Rust 的 aes/cbc/sha2/hkdf，
 # 不引入 OpenSSL 系统库；blocking API 内部用 zbus 的 async-io 运行时，无需额外依赖。

@@ -182,13 +182,13 @@ export const SettingsPage = ({ onClose, bookId = null, bookTitle, initialSection
           </button>
           <div className="settings-topbar-title">
             <h1>{t('设置')}</h1>
-            <p>
-              {bookId
-                ? t('书籍级设置作用于《{title}》，其余偏好保存在本机。', {
-                    title: bookTitle ?? t('当前书籍'),
-                  })
-                : t('偏好保存在本机，新建书籍会沿用这里的启停状态。')}
-            </p>
+            {bookId && (
+              <p>
+                {t('书籍级设置作用于《{title}》，其余偏好保存在本机。', {
+                  title: bookTitle ?? t('当前书籍'),
+                })}
+              </p>
+            )}
           </div>
         </div>
       </header>
@@ -220,7 +220,6 @@ export const SettingsPage = ({ onClose, bookId = null, bookTitle, initialSection
               )}
             </>
           )}
-          <p className="settings-nav-note">{t('所有设置只写入本机数据库。')}</p>
         </nav>
 
         <main className="settings-main">

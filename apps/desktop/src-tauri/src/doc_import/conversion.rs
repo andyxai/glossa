@@ -18,7 +18,7 @@ pub(crate) enum Target {
 }
 
 impl Target {
-    fn extension(self) -> &'static str {
+    pub(super) fn extension(self) -> &'static str {
         match self {
             Self::Epub => "epub",
             Self::Md => "md",
@@ -124,15 +124,41 @@ pub(super) fn write_epub(
     book: &db::Book,
     output: &Path,
 ) -> Result<(), String> {
+    write_epub_with_metadata(
+        source,
+        kind,
+        &Publication {
+            title: &book.title,
+            author: book.author.as_deref(),
+            language: book.language.as_deref(),
+            id: &book.id,
+        },
+        output,
+    )
+}
+
+pub(super) struct Publication<'a> {
+    pub title: &'a str,
+    pub author: Option<&'a str>,
+    pub language: Option<&'a str>,
+    pub id: &'a str,
+}
+
+pub(super) fn write_epub_with_metadata(
+    source: &Path,
+    kind: &str,
+    publication: &Publication<'_>,
+    output: &Path,
+) -> Result<(), String> {
     let mut content = conversion_for(source, kind)?;
     if content.chapters.is_empty() {
         return Err("文档里没有可读正文".into());
     }
-    content.title = Some(book.title.clone());
-    content.author = book.author.clone().or(content.author);
-    content.language = book.language.clone().or(content.language);
+    content.title = Some(publication.title.to_owned());
+    content.author = publication.author.map(str::to_owned).or(content.author);
+    content.language = publication.language.map(str::to_owned).or(content.language);
     content.language.get_or_insert_with(|| "und".into());
-    epub_build::write(output, &content, &book.id)
+    epub_build::write(output, &content, publication.id)
 }
 
 pub(super) fn publish(
@@ -203,7 +229,7 @@ fn pandoc(
         .arg("--output")
         .arg(output)
         .arg(source);
-    run(command, "Pandoc", stage)?;
+    run(&mut command, "Pandoc", stage)?;
 
     let extracted = stage.join(folder);
     if !extracted.is_dir() {
@@ -217,13 +243,13 @@ fn pandoc(
     Ok(Some(media))
 }
 
-fn calibre(source: &Path, output: &Path, stage: &Path) -> Result<(), String> {
+pub(super) fn calibre(source: &Path, output: &Path, stage: &Path) -> Result<(), String> {
     let mut command = converter("ebook-convert", "Calibre")?;
     command.arg(source).arg(output);
-    run(command, "Calibre", stage)
+    run(&mut command, "Calibre", stage)
 }
 
-pub(super) fn converter(executable: &str, label: &str) -> Result<Command, String> {
+pub(crate) fn converter(executable: &str, label: &str) -> Result<Command, String> {
     let mut directories: Vec<PathBuf> = env::var_os("PATH")
         .map(|path| {
             env::split_paths(&path)
@@ -290,7 +316,7 @@ fn is_executable(path: &Path) -> bool {
     true
 }
 
-pub(super) fn run(mut command: Command, name: &str, stage: &Path) -> Result<(), String> {
+pub(super) fn run(command: &mut Command, name: &str, stage: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

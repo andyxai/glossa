@@ -8,6 +8,7 @@ import {
   type PullProgress,
   loadSystemResources,
   detectOllama,
+  prepareOllamaRuntime,
   loadLocalAiSettings,
   runOllamaSetup,
   saveLocalAiSettings,
@@ -15,6 +16,7 @@ import {
 import { pickLocalModel, formatModelSize } from '../../lib/ollama-models'
 import { isDesktop } from '../../lib/api'
 import { messageOf } from './contracts.tsx'
+import { FormSelect } from '../ui/FormSelect'
 
 interface LocalModelOption {
   id: string
@@ -23,7 +25,13 @@ interface LocalModelOption {
   installed: boolean
 }
 
-export const LocalModelCard = ({ onChanged }: { onChanged: () => Promise<void> }) => {
+export const LocalModelCard = ({
+  onChanged,
+  onStatusChange,
+}: {
+  onChanged: () => Promise<void>
+  onStatusChange(status: OllamaStatus): void
+}) => {
   const { t } = useI18n()
   const [resources, setResources] = useState<SystemResources | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
@@ -165,6 +173,7 @@ export const LocalModelCard = ({ onChanged }: { onChanged: () => Promise<void> }
     try {
       const next = await detectOllama()
       setStatus(next)
+      onStatusChange(next)
       const nextModels = next.models
         .filter(
           (model) => model.capabilities.length === 0 || model.capabilities.includes('completion'),
@@ -181,6 +190,21 @@ export const LocalModelCard = ({ onChanged }: { onChanged: () => Promise<void> }
       )
     } catch (cause) {
       setError(messageOf(cause))
+    }
+  }
+
+  const prepareRunner = async () => {
+    setStage('checking')
+    setError(null)
+    setNotice(null)
+    try {
+      const { status: next } = await prepareOllamaRuntime(undefined, setStage)
+      setStatus(next)
+      onStatusChange(next)
+    } catch (cause) {
+      setError(messageOf(cause))
+    } finally {
+      setStage(null)
     }
   }
 
@@ -204,24 +228,31 @@ export const LocalModelCard = ({ onChanged }: { onChanged: () => Promise<void> }
   }
 
   return (
-    <div className="settings-ai-block">
-      <h4>{t('本地模型（Ollama）')}</h4>
-      <p className="settings-ai-note">
-        {status?.running
-          ? status.version
+    <div className="settings-ai-block ai-runner-card">
+      <div className="ai-runner-heading">
+        <h4>Ollama</h4>
+        {status && (
+          <span className={status.running ? 'is-running' : undefined}>
+            {t(status.running ? '运行中' : '未检测到')}
+          </span>
+        )}
+      </div>
+      {status?.running && (
+        <p className="settings-ai-note">
+          {status.version
             ? t('已连接本机 Ollama（{version}），共 {count} 个对话模型。', {
                 version: status.version,
                 count: installedModels.length,
               })
             : t('已连接本机 Ollama，共 {count} 个对话模型。', {
                 count: installedModels.length,
-              })
-          : t('本机服务未运行；点下面的按钮会自动安装、启动并准备好模型。')}
-      </p>
+              })}
+        </p>
+      )}
       {options.length > 0 ? (
         <label className="ai-field">
           <span>{t('使用模型')}</span>
-          <select
+          <FormSelect
             value={selected}
             disabled={busy}
             onChange={(event) => setSelected(event.target.value)}
@@ -233,11 +264,11 @@ export const LocalModelCard = ({ onChanged }: { onChanged: () => Promise<void> }
                 }`}
               </option>
             ))}
-          </select>
+          </FormSelect>
         </label>
-      ) : (
+      ) : status?.running ? (
         <p className="settings-ai-note">{t('暂无可推荐的本地模型，可改用在线模型服务商。')}</p>
-      )}
+      ) : null}
       <label className="ai-toggle">
         <input
           type="checkbox"
@@ -273,14 +304,26 @@ export const LocalModelCard = ({ onChanged }: { onChanged: () => Promise<void> }
         </p>
       )}
       <div className="ai-actions">
-        <button
-          type="button"
-          className="dialog-button primary"
-          disabled={busy || !selected}
-          onClick={() => void enable()}
-        >
-          {busy ? t('正在配置…') : current?.installed ? t('连接并设为默认') : t('下载并启用')}
-        </button>
+        {status && !status.running && (
+          <button
+            type="button"
+            className={options.length > 0 ? 'dialog-button' : 'dialog-button primary'}
+            disabled={busy}
+            onClick={() => void prepareRunner()}
+          >
+            {t('安装或启动 Ollama')}
+          </button>
+        )}
+        {options.length > 0 && (
+          <button
+            type="button"
+            className="dialog-button primary"
+            disabled={busy || !selected}
+            onClick={() => void enable()}
+          >
+            {busy ? t('正在配置…') : current?.installed ? t('连接并设为默认') : t('下载并启用')}
+          </button>
+        )}
         <button
           type="button"
           className="dialog-button"

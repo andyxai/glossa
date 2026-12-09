@@ -93,6 +93,7 @@ const composerTypographyCheck = (id) => ({
       && styles[1].appearance === 'none'
       && Math.abs(select.height - manage.height) <= 1
       && Math.abs(select.height - send.height) <= 1
+      && Math.abs(select.top - manage.top) <= 1 && Math.abs(select.top - send.top) <= 1
       && select.height >= controlHeight
     return { ok, detail: styles.map(style => style.fontSize).join(' / ')
       + '；控件高度 ' + [select.height, manage.height, send.height].join(' / ') }
@@ -957,6 +958,37 @@ export const scenarios = [
       }
     })()` }],
   },
+  ...[['zh-CN', 'modelscope'], ['en-US', 'huggingface']].map(([systemLocale, hub]) => ({
+    name: 'ocr-model-setup-' + hub,
+    title: '扫描件首次识别前从默认模型站准备本机环境',
+    viewport: { width: 1280, height: 900 },
+    seed: {
+      ...locale, systemLocale, books: [{ ...BOOKS[2], fixture: 'scan' }], ocrNeedsSetup: true,
+      settings: { global: { ...locale.settings.global, 'ui.locale': 'zh-Hans' } },
+    },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { click: '.card-menu-trigger' },
+      { clickText: { selector: '.card-menu-item', text: '转换并另存…' } },
+      { assert: [{ id: 'OCR-ENABLE-' + hub, kind: 'custom', code: `(() => {
+        const select = document.querySelector('.edit-field select:has(option[value=ocr])')
+        select.value = 'ocr'
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+        return { ok: select.value === 'ocr' }
+      })()` }] },
+      { waitFor: '.edit-field select:has(option[value=modelscope])' },
+      { assert: [{ id: 'OCR-HUB-' + hub, kind: 'custom', code: `(() => {
+        const select = document.querySelector('.edit-field select:has(option[value=modelscope])')
+        return { ok: select.value === '${hub}', detail: select.value }
+      })()` }] },
+      { clickText: { selector: '.dialog-actions .primary', text: '下载 OCR 模型' } },
+      { waitFor: { expr: "document.querySelector('.dialog-actions .primary')?.textContent === '识别并预览'" } },
+    ],
+    checks: [{ id: 'OCR-PREPARED-' + hub, kind: 'custom', code: `(() => {
+      const source = window.__GLOSSA_DEBUG__.dialog.ocrPrepared?.docling
+      return { ok: source === '${hub}', detail: source }
+    })()` }],
+  })),
   {
     name: 'library-ocr-review',
     title: '扫描 PDF 对照原页校对，按调整后的页序和裁切另存 Markdown',
@@ -977,6 +1009,7 @@ export const scenarios = [
         window.__GLOSSA_DEBUG__.dialog.savePath = '/mock/ocr-edited.md'
         return { ok: true, detail: '选择 Markdown 和 OCR' }
       })()` }] },
+      { waitFor: '.dialog-actions .primary:not([disabled])' },
       { clickText: { selector: '.dialog-actions button', text: '识别并预览' } },
       { waitFor: { expr: 'document.querySelector(".ocr-source-page img")?.naturalWidth > 0' } },
       { assert: [{ id: 'OCR-SOURCE-PIXELS', kind: 'custom', code: `(() => {
@@ -1023,6 +1056,9 @@ export const scenarios = [
         return Math.abs(canvas.width / canvas.height - .4896) < .01 && g > r + 30 && g > b + 30
       })()`, label: '导出 JPEG 的比例和像素与编辑后的原页裁切一致' } },
       { clickText: { selector: '.dialog-button', text: '继续校对' } },
+      { clickText: { selector: '.dialog-actions button', text: '返回' } },
+      { clickText: { selector: '.dialog-actions button', text: '识别并预览' } },
+      { waitFor: { expr: `document.querySelector('.ocr-block-editor textarea')?.value === '校正后的章节'` } },
       { assert: [{ id: 'OCR-CHANGE-FORMAT', kind: 'custom', code: `(() => {
         const target = document.querySelector('.ocr-review-toolbar select:has(option[value=epub])')
         target.value = 'epub'
@@ -1032,19 +1068,31 @@ export const scenarios = [
       })()` }] },
       { clickText: { selector: '.dialog-actions button', text: '另存为 EPUB' } },
       { waitFor: '.export-dialog-path' },
+      { clickText: { selector: '.dialog-button', text: '继续校对' } },
+      { assert: [{ id: 'OCR-ALL-FORMATS', kind: 'custom', code: `(() => {
+        const target = document.querySelector('.ocr-review-toolbar select:has(option[value=all])')
+        target.value = 'all'
+        target.dispatchEvent(new Event('change', { bubbles: true }))
+        window.__GLOSSA_DEBUG__.dialog.openPath = '/mock/ocr-bundle'
+        return { ok: true, detail: '一次导出三种格式' }
+      })()` }] },
+      { clickText: { selector: '.dialog-actions button', text: '选择输出目录' } },
+      { waitFor: '.export-dialog-path' },
     ],
     checks: [{ id: 'OCR-EXPORT-REVIEWED', kind: 'custom', code: `(() => {
       const debug = window.__GLOSSA_DEBUG__
       const reviewed = debug.files['/mock/ocr-edited.md']
       const epub = debug.files['/mock/ocr-edited.epub']
+      const bundle = Object.entries(debug.files).filter(([path]) => path.startsWith('/mock/ocr-bundle/'))
       const blocks = reviewed?.blocks || []
       return {
         ok: reviewed?.target === 'md' && blocks[0]?.text === '原始第二页的正文'
           && blocks[1]?.text === '校正后的章节' && blocks[1].level === 1
           && blocks[2]?.kind === 'image' && blocks[2].jpeg.startsWith('/9j/')
           && blocks[3]?.text === '原始图注' && debug.books().length === 1
-          && epub?.target === 'epub' && JSON.stringify(epub.blocks) === JSON.stringify(blocks),
-        detail: '两种格式沿用校对后的正文、原页裁图和图注顺序',
+          && epub?.target === 'epub' && JSON.stringify(epub.blocks) === JSON.stringify(blocks)
+          && bundle.length === 3 && bundle.every(([, item]) => JSON.stringify(item.blocks) === JSON.stringify(blocks)),
+        detail: '重开后保留校对，三种格式沿用同一份正文、裁图和图注顺序',
       }
     })()` }],
   },
@@ -1445,6 +1493,7 @@ export const scenarios = [
       { waitFor: { selector: '.image-book-list li', min: 2 } },
       { clickText: { selector: `${IMAGE_IMPORT_DIALOG} .dialog-actions button`, text: '导入并识别…' } },
       { waitFor: { expr: 'document.querySelector(".edit-field select:has(option[value=ocr])")?.value === "ocr"' } },
+      { waitFor: '.dialog-actions .primary:not([disabled])' },
       { clickText: { selector: '.dialog-actions button', text: '识别并预览' } },
       { waitFor: { expr: 'document.querySelector(".ocr-source-page img")?.naturalWidth > 0' } },
       { clickText: { selector: '.dialog-actions button', text: '另存为 EPUB' } },
@@ -2962,7 +3011,7 @@ export const scenarios = [
   },
   {
     name: 'assistant-panel',
-    title: '助手面板：入口、输入区、空态可见（原方案零覆盖）',
+    title: '阅读助手：右侧常驻、正文可以翻页、收起后保留草稿',
     viewport: { width: 1280, height: 900 },
     // 书内问助手同样要求正文 ≥2000 字。
     seed: { ...locale, books: [LONG_BOOK] },
@@ -2976,7 +3025,45 @@ export const scenarios = [
       { click: '[aria-label="问助手"]' },
       { waitFor: '.assistant-panel' },
       { waitFor: '.assistant-source-row select' },
-      { sleep: 400 },
+      { waitFor: '.reader-turn.next' },
+      { assert: [{ id: 'AS-DOCK', kind: 'custom', code: `(() => {
+        const panel = document.querySelector('.assistant-panel')
+        const book = document.querySelector('.reader-host').getBoundingClientRect()
+        const sidebar = panel.getBoundingClientRect()
+        const progress = document.querySelector('.reader-percent')
+        window.__assistantPageBefore = progress.textContent
+        document.querySelector('.reader-turn.next').focus()
+        return {
+          ok: book.width > 0 && Math.abs(sidebar.left - book.right) <= 1 &&
+            Math.abs(sidebar.right - innerWidth) <= 1 &&
+            !panel.hasAttribute('aria-modal') && !document.querySelector('.assistant-backdrop'),
+          detail: '正文右边界 ' + book.right + '，助手范围 ' + sidebar.left + '–' + sidebar.right,
+        }
+      })()` }] },
+      { press: { key: 'PageDown' } },
+      { waitFor: { expr: "document.querySelector('.reader-percent')?.textContent !== window.__assistantPageBefore" } },
+      { fill: { selector: '.assistant-composer textarea', value: '翻页后继续讨论这一段' } },
+      { click: '.assistant-panel [aria-label="收起助手"]' },
+      { waitFor: '.assistant-layer[hidden]' },
+      { assert: [{ id: 'AS-COLLAPSE', kind: 'custom', code: `(() => {
+        const toggle = document.querySelector('.reader-bar [aria-label="展开助手"]')
+        const host = document.querySelector('.reader-host')
+        return {
+          ok: Math.abs(host.getBoundingClientRect().width - innerWidth) <= 1 &&
+            toggle?.getAttribute('aria-expanded') === 'false' && document.activeElement === toggle,
+          detail: '收起后正文宽度 ' + host.getBoundingClientRect().width,
+        }
+      })()` }] },
+      { click: '.reader-bar [aria-label="展开助手"]' },
+      { waitFor: { expr: "document.querySelector('.assistant-layer')?.hidden === false" } },
+      { assert: [{ id: 'AS-DRAFT', kind: 'custom', code: `(() => {
+        const draft = document.querySelector('.assistant-composer textarea').value
+        return { ok: draft === '翻页后继续讨论这一段', detail: draft }
+      })()` }] },
+      { click: '.reader-bar [aria-label="目录"]' },
+      { waitFor: '.toc-panel' },
+      { click: '.toc-assistant' },
+      { waitFor: { expr: "document.querySelector('.assistant-composer textarea')?.value.includes('的要点')" } },
     ],
     checks: [
       { id: 'AS-01', kind: 'count', selector: '.assistant-panel', expect: { min: 1 } },
@@ -2984,6 +3071,172 @@ export const scenarios = [
       { id: 'AS-03', kind: 'noOverflow', selector: '.assistant-panel' },
       composerTypographyCheck('AS-COMPOSER-TYPOGRAPHY'),
       ...sweepChecks('AS'),
+    ],
+  },
+  {
+    name: 'settings-local-model-tabs',
+    title: '本地与远程服务分开，支持安装与配置 Unsloth Studio',
+    viewport: { width: 1280, height: 900 },
+    seed: {
+      ...locale,
+      settings: { global: {
+        ...locale.settings.global,
+        'ai.providers': {
+          cloud: { kind: 'openai', model: 'cloud-model', baseUrl: 'https://example.net/v1' },
+          lab: { kind: 'openai', model: 'local-model', baseUrl: 'http://127.0.0.1:1234/v1', noKey: true },
+        },
+      } },
+    },
+    steps: [
+      ...openSettingsSteps,
+      ...settingsSectionSteps('AI 与模型'),
+      { waitFor: '.ai-model-tabs' },
+      { assert: [{ id: 'AI-TABS-REMOTE', kind: 'custom', code: `(() => {
+        const pane = document.querySelector('.ai-model-pane')
+        return { ok: pane.textContent.includes('cloud-model') && !pane.textContent.includes('local-model') }
+      })()` }] },
+      { clickText: { selector: '.ai-model-tabs button', text: '本地模型' } },
+      { screenshot: 'local-catalog' },
+      { clickText: { selector: '.ai-provider-summary', text: 'lab' } },
+      { clickText: { selector: '.ai-make-default', text: '设为默认' } },
+      { assert: [{ id: 'AI-TABS-DEFAULT-BEFORE-SAVE', kind: 'custom', code: `(() => {
+        const qa = document.querySelector('select[aria-label="助手问答"]').closest('label')
+        return { ok: qa.querySelector('.ai-source-effective').textContent.includes('cloud · cloud-model')
+          && document.querySelector('.ai-make-default').getAttribute('aria-pressed') === 'true'
+          && document.querySelector('.ai-save-status').textContent === '有未保存的更改'
+          && !document.querySelector('.ai-model-pane .ai-provider-default') }
+      })()` }] },
+      { clickText: { selector: '.ai-settings-footer button', text: '保存 AI 设置' } },
+      { waitFor: { expr: "document.querySelector('.ai-model-pane .ai-provider-default')?.textContent === '当前默认'" } },
+      { waitFor: { expr: "document.querySelector('select[aria-label=\"助手问答\"]')?.closest('label')?.querySelector('.ai-source-effective')?.textContent.includes('lab · local-model')" } },
+      { clickText: { selector: '.ai-provider-summary', text: 'lab' } },
+      { waitFor: { expr: "Array.from(document.querySelectorAll('.ai-runner-card button')).some(btn => btn.textContent === '安装 Unsloth')" } },
+      { clickText: { selector: '.ai-runner-card button', text: '安装 Unsloth' } },
+      { waitFor: { expr: "Array.from(document.querySelectorAll('.ai-runner-card button')).some(btn => btn.textContent === '打开 Unsloth Studio')" } },
+      { clickText: { selector: '.ai-runner-card button', text: '打开 Unsloth Studio' } },
+      { clickText: { selector: '.ai-runner-card button', text: '配置 Unsloth' } },
+      { waitFor: '.ai-provider-new[open]' },
+    ],
+    checks: [{ id: 'AI-TABS-LOCAL', kind: 'custom', code: `(() => {
+      const pane = document.querySelector('.ai-model-pane')
+      const add = pane.querySelector('.ai-provider-new')
+      return {
+        ok: !pane.textContent.includes('cloud-model') && pane.textContent.includes('local-model')
+          && add.querySelector('select').value === 'unsloth'
+          && Array.from(add.querySelectorAll('input')).some(input => input.value === 'http://127.0.0.1:8888/v1')
+          && window.__GLOSSA_DEBUG__.dialog.unslothRunning === true,
+      }
+    })()` }],
+  },
+  {
+    name: 'reader-ai-settings-flow',
+    title: '紧凑阅读窗口：打开 AI 设置、查看服务商、保存任务来源并回到助手',
+    viewport: { width: 860, height: 900 },
+    seed: {
+      ...locale,
+      books: [LONG_BOOK],
+      settings: {
+        global: {
+          ...locale.settings.global,
+          'ai.providers': { e2e: { kind: 'openai', model: 'mock-model', noKey: true } },
+        },
+      },
+    },
+    steps: [
+      { clickText: { selector: '.app-nav-item', text: '书库' } },
+      { waitFor: '.book-card-open' },
+      { click: '.book-card-open' },
+      { waitFor: '.reader-turn.next' },
+      { click: '.reader-bar [aria-label="问助手"]' },
+      { waitFor: '.assistant-source-row select' },
+      { assert: [
+        composerTypographyCheck('AIS-COMPOSER'),
+        { id: 'AIS-READER-TITLE', kind: 'noZeroWidth', selector: '.reader-title strong' },
+      ] },
+      { click: '.assistant-source-row [aria-label="AI 与模型"]' },
+      { waitFor: '.settings-section-panel:not([hidden]) .ai-settings-page' },
+      { assert: [{ id: 'AIS-HIERARCHY', kind: 'custom', code: `(() => {
+        const page = document.querySelector('.settings-section-panel:not([hidden]) .ai-settings-page')
+        const first = page.querySelector('section')
+        const open = page.querySelectorAll('details[open]')
+        const controls = Array.from(first.querySelectorAll('select'), element => getComputedStyle(element))
+        const rows = Array.from(page.querySelectorAll('.ai-task-list .ai-task-row'))
+        const rowControls = rows.map(row => row.querySelector('select').getBoundingClientRect())
+        const models = page.querySelector('.ai-model-settings')
+        const save = page.querySelector('.ai-settings-footer button').getBoundingClientRect()
+        return {
+          ok: first.querySelector('h3').textContent === '任务默认来源' && controls.length === 4
+            && controls.every(style => style.fontSize === getComputedStyle(page).fontSize && style.appearance === 'none')
+            && rows.length === 3 && rowControls.every(rect => rect.x === rowControls[0].x && rect.width === rowControls[0].width)
+            && models.contains(page.querySelector('.ai-model-tabs'))
+            && models.getBoundingClientRect().top > first.getBoundingClientRect().bottom
+            && open.length === 0 && save.bottom <= innerHeight,
+          detail: '默认选项 ' + controls.length + ' 个；展开详情 ' + open.length + ' 个；保存按钮底边 ' + save.bottom,
+        }
+      })()` }] },
+      { screenshot: 'ai-defaults' },
+      { clickText: { selector: '.ai-provider-summary', text: 'e2e' } },
+      { waitFor: '.ai-provider[open]:not(.ai-provider-new) .ai-field input' },
+      { fill: { selector: '.ai-provider[open] input[list], .ai-provider[open] input[placeholder="例如 gpt-4o-mini"]', value: '' } },
+      { clickText: { selector: '.ai-settings-footer button', text: '保存 AI 设置' } },
+      { waitFor: { expr: "document.querySelector('.ai-settings-footer [role=alert]')?.textContent.includes('请检查服务商 e2e')" } },
+      { fill: { selector: '.ai-provider[open] input[list], .ai-provider[open] input[placeholder="例如 gpt-4o-mini"]', value: 'mock-model' } },
+      { assert: [{ id: 'AIS-CHANGE-SOURCE', kind: 'custom', code: `(() => {
+        const select = document.querySelector('.ai-settings-page select[aria-label="助手问答"]')
+        select.value = 'cli:codex'
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+        return { ok: select.value === 'cli:codex', detail: select.value }
+      })()` }] },
+      { waitFor: { expr: "document.querySelector('select[aria-label=\"助手问答\"]')?.closest('label')?.querySelector('.ai-source-effective')?.textContent.includes('e2e · mock-model')" } },
+      { clickText: { selector: '.ai-settings-footer button', text: '保存 AI 设置' } },
+      { waitFor: { expr: "document.querySelector('.ai-settings-footer [role=status]')?.textContent.includes('AI 设置已保存')" } },
+      { waitFor: { expr: "document.querySelector('select[aria-label=\"助手问答\"]')?.closest('label')?.querySelector('.ai-source-effective')?.textContent === '当前使用：Codex'" } },
+      { clickText: { selector: '.ai-provider-summary', text: 'e2e' } },
+      { waitFor: { expr: "!document.querySelector('.ai-provider[open]:not(.ai-provider-new)')" } },
+      { screenshot: 'effective-source' },
+      { click: '.settings-topbar [aria-label="返回"]' },
+      { waitFor: { expr: "document.querySelector('.assistant-source-row select')?.value === 'cli:codex'" } },
+    ],
+    checks: [
+      { id: 'AIS-RETURN', kind: 'count', selector: '.assistant-layer--docked:not([hidden])', expect: { min: 1 } },
+      ...sweepChecks('AIS'),
+    ],
+  },
+  {
+    name: 'settings-ai-compact',
+    title: '窄屏 AI 设置按行堆叠，长模型名完整显示',
+    viewport: { width: 420, height: 780 },
+    seed: {
+      ...locale,
+      settings: { global: {
+        ...locale.settings.global,
+        'ui.theme': 'dark',
+        'ai.providers': {
+          ollama: { kind: 'openai', model: 'local-model-with-a-long-name-and-a-quantization-tag:latest', baseUrl: 'http://127.0.0.1:11434/v1', noKey: true },
+        },
+      } },
+    },
+    steps: [
+      ...openSettingsSteps,
+      ...settingsSectionSteps('AI 与模型'),
+      { waitFor: '.ai-task-row' },
+    ],
+    checks: [
+      { id: 'AI-COMPACT-ROWS', kind: 'custom', code: `(() => {
+        const page = document.querySelector('.ai-settings-page')
+        const rows = Array.from(page.querySelectorAll('.ai-task-row'))
+        const aligned = rows.every(row => {
+          const label = row.querySelector('.ai-task-info').getBoundingClientRect()
+          const control = row.querySelector('select').getBoundingClientRect()
+          return control.top >= label.bottom && Math.abs(control.left - label.left) < 1
+            && Math.abs(control.width - label.width) < 1
+        })
+        const tabs = page.querySelector('.ai-model-tabs')
+        const save = page.querySelector('.ai-settings-footer button').getBoundingClientRect()
+        return { ok: aligned && tabs.querySelector('[aria-selected="true"]').textContent === '本地模型'
+          && page.scrollWidth <= page.clientWidth && save.bottom <= innerHeight }
+      })()` },
+      { id: 'AI-COMPACT-LONG-SOURCE', kind: 'noOverflow', selector: '.ai-task-settings' },
     ],
   },
   {

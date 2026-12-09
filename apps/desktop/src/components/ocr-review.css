@@ -31,6 +31,23 @@
   font: inherit;
 }
 
+.ocr-diagram-option {
+  margin-block-end: 14px;
+}
+
+.ocr-review-panel .ocr-diagram-option label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.ocr-diagram-option input[type='checkbox'] {
+  width: auto;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
 .ocr-review-workspace {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
@@ -174,4 +191,12 @@
   .ocr-review-inspector {
     max-height: none;
   }
+}
+.ocr-review-outline {
+  margin-block: 0.5rem;
+}
+
+.ocr-review-outline > ol {
+  max-height: 10rem;
+  overflow: auto;
 }

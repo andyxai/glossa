@@ -3,8 +3,14 @@ import path from 'node:path'
 
 const run = process.env.GLOSSA_OCR_DESKTOP_RUN
 if (!run) throw new Error('Set GLOSSA_OCR_DESKTOP_RUN to the OCR evaluation folder')
+const paddle = process.env.GLOSSA_OCR_DESKTOP_ENGINE === 'paddleocr-vl'
+const diagramAdvice = process.env.GLOSSA_OCR_DIAGRAM_ADVICE
 
-const names = ['english-photo', 'chinese-photo', 'photocopy', 'two-column', 'mixed-layer']
+const customSamples = path.join(run, 'desktop-samples.json')
+const usesCustomSamples = existsSync(customSamples)
+const names = usesCustomSamples
+  ? JSON.parse(readFileSync(customSamples, 'utf8')).map(({ name }) => name)
+  : ['english-photo', 'chinese-photo', 'photocopy', 'two-column', 'mixed-layer']
 const locale = { locale: 'zh-Hans', settings: { global: { 'ai.onboarding': true } } }
 const viewport = { width: 1280, height: 900 }
 const fromLibrary = [
@@ -39,6 +45,17 @@ const fixPhotocopyCaption = [
 
 function reviewScenario(name) {
   const base = path.join(run, 'desktop-previews', name)
+  const layout = JSON.parse(readFileSync(`${base}.json`, 'utf8'))
+  const previews = usesCustomSamples ? Object.keys(layout.pages).slice(1).flatMap((number) => [
+    { assert: [{ id: `OCR-CORPUS-PAGE-${number}`, kind: 'custom', code: `(() => {
+      const select = document.querySelector('.ocr-review-selectors select')
+      select.value = ${JSON.stringify(number)}
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+      return { ok: true }
+    })()` }] },
+    { waitFor: { expr: `document.querySelector('.ocr-source-page img[alt="原始第 ${number} 页"]')?.naturalWidth > 0` } },
+    { screenshot: `original-and-review-${number}` },
+  ]) : []
   return {
     name: `ocr-desktop-${name}`,
     title: `原生识别结果的桌面校对与另存 ${name}`,
@@ -46,7 +63,8 @@ function reviewScenario(name) {
     seed: {
       ...locale,
       books: [{ title: name, format: 'pdf', bytes: readFileSync(`${base}.pdf`, 'base64') }],
-      ocrLayout: JSON.parse(readFileSync(`${base}.json`, 'utf8')),
+      ...(paddle ? { paddleOcrLayout: layout } : { ocrLayout: layout }),
+      ...(diagramAdvice ? { diagramStatus: { advice: diagramAdvice, recommendedHardware: true, appleSilicon: true, memoryGib: 32, videoMemoryGib: null } } : {}),
     },
     steps: [
       ...fromLibrary,
@@ -59,12 +77,29 @@ function reviewScenario(name) {
         window.__GLOSSA_DEBUG__.dialog.savePath = '/mock/ocr.epub'
         return { ok: true }
       })()` }] },
+      ...(paddle ? [{ assert: [{ id: 'OCR-PADDLE-ENGINE', kind: 'custom', code: `(() => {
+        const engine = document.querySelector('.edit-field select:has(option[value=paddleocr-vl])')
+        engine.value = 'paddleocr-vl'
+        engine.dispatchEvent(new Event('change', { bubbles: true }))
+        return { ok: engine.value === 'paddleocr-vl' }
+      })()` }] }] : []),
       { clickText: { selector: '.dialog-actions button', text: '识别并预览' } },
       { waitFor: { expr: 'document.querySelector(".ocr-source-page img")?.naturalWidth > 0' } },
-      ...(name === 'photocopy' ? fixPhotocopyCaption : []),
-      { clickText: { selector: '.ocr-review-inspector button', text: '添加文字' } },
-      { fill: { selector: '.ocr-block-editor textarea', value: correction } },
+      ...(usesCustomSamples ? [] : [
+        ...(name === 'photocopy' ? fixPhotocopyCaption : []),
+        { clickText: { selector: '.ocr-review-inspector button', text: '添加文字' } },
+        { fill: { selector: '.ocr-block-editor textarea', value: correction } },
+      ]),
       { screenshot: 'original-and-review' },
+      ...previews,
+      ...(diagramAdvice ? [
+        { waitFor: { expr: `document.querySelector('#ocr-diagram-hint')?.textContent.includes(${JSON.stringify(diagramAdvice === 'unavailable' ? '权重就绪后即可勾选' : diagramAdvice === 'caution' ? '可能较慢' : '可以勾选')})` } },
+        { assert: [{ id: 'OCR-EPUB-SVG-DEFAULT', kind: 'custom', code: `(() => {
+          const checkbox = document.querySelector('.ocr-diagram-option input')
+          return { ok: !checkbox.checked && checkbox.disabled === ${diagramAdvice === 'unavailable'} }
+        })()` }] },
+        ...(diagramAdvice === 'recommended' ? [{ click: '.ocr-diagram-option input' }] : []),
+      ] : []),
       ...save('EPUB'),
       { clickText: { selector: '.dialog-button', text: '继续校对' } },
       { assert: [{ id: 'OCR-CORPUS-SWITCH', kind: 'custom', code: `(() => {
@@ -83,12 +118,19 @@ function reviewScenario(name) {
       const blocks = epub.blocks
       const detail = JSON.stringify(blocks)
       const photocopyCaption = blocks.findIndex(block => block.text?.includes('上午测量记录'))
-      const photocopyFixed = ${name !== 'photocopy'} || (blocks[photocopyCaption - 1]?.alt === '表格'
+      const photocopyFixed = ${usesCustomSamples || name !== 'photocopy'} || (blocks[photocopyCaption - 1]?.alt === '表格'
         && blocks.filter(block => block.kind === 'image').length === 2)
+      const expectedContent = ${usesCustomSamples}
+        ? blocks.some(block => block.kind === 'text' && block.text.trim())
+        : blocks.some(block => block.text === ${JSON.stringify(correction)}) && blocks.some(block => block.kind === 'image')
+      const vectorized = ${diagramAdvice === 'recommended'}
+      const expectedDiagramExport = Boolean(epub.vectorized) === vectorized
+        && (!vectorized || epub.blocks.some(block => block.diagram === true))
+        && markdown.blocks.every(block => !block.diagram)
+      const comparable = JSON.stringify(blocks.map(({ diagram, ...block }) => block))
       const ok = epub.target === 'epub' && markdown.target === 'md' && books().length === 1
-        && blocks.some(block => block.text === ${JSON.stringify(correction)})
-        && blocks.some(block => block.kind === 'image' && block.jpeg.startsWith('/9j/'))
-        && detail === JSON.stringify(markdown.blocks) && photocopyFixed
+        && expectedContent && blocks.every(block => block.kind !== 'image' || block.jpeg.startsWith('/9j/'))
+        && comparable === JSON.stringify(markdown.blocks) && photocopyFixed && expectedDiagramExport
       return { ok, detail: ok ? detail : '校对内容、原页裁图或双格式输出不完整' }
     })()` }],
   }

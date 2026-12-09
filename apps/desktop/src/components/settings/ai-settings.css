@@ -1,0 +1,438 @@
+.ai-settings-page {
+  --form-control-height: 38px;
+  --ai-panel-padding: clamp(14px, 2vw, 20px);
+  container-type: inline-size;
+  gap: 18px;
+  min-width: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+.ai-settings-page .settings-ai-block {
+  min-width: 0;
+  gap: 14px;
+  padding: var(--ai-panel-padding);
+  border-radius: var(--radius-card);
+}
+
+.ai-settings-page .ai-section-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ai-section-heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ai-task-list {
+  border-block-start: 1px solid var(--line);
+}
+
+.ai-settings-page .ai-task-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 40%);
+  align-items: center;
+  gap: 8px 20px;
+  padding-block: 11px;
+}
+
+.ai-task-list > .ai-task-row + .ai-task-row {
+  border-block-start: 1px solid var(--line);
+}
+
+.ai-task-info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ai-task-info strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ai-source-default {
+  margin-inline: calc(-1 * var(--ai-panel-padding));
+  margin-block-end: calc(-1 * var(--ai-panel-padding));
+  padding: 2px var(--ai-panel-padding) 10px;
+  border-block-start: 1px solid var(--line);
+  border-end-start-radius: calc(var(--radius-card) - 1px);
+  border-end-end-radius: calc(var(--radius-card) - 1px);
+  background: color-mix(in srgb, var(--surface-2) 66%, var(--surface));
+}
+
+.ai-source-default > .ai-toggle {
+  min-height: 32px;
+  font-size: var(--text-sm);
+}
+
+.ai-model-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.ai-model-tabs {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--radius-input);
+  background: var(--surface-2);
+}
+
+.ai-model-tabs > button {
+  flex: 1 1 0;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-input) - 2px);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ai-model-tabs > button[aria-selected='true'] {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ai-model-pane,
+.ai-runner-list,
+.ai-provider-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ai-runner-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 252px), 1fr));
+}
+
+.ai-runner-list[hidden] {
+  display: none;
+}
+
+.ai-settings-page .ai-runner-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  background: color-mix(in srgb, var(--surface-2) 46%, var(--surface));
+}
+
+.ai-runner-card > .ai-actions {
+  justify-content: flex-start;
+  margin-block-start: auto;
+}
+
+.ai-runner-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-runner-heading > span {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.ai-runner-heading > .is-running {
+  color: var(--success);
+}
+
+@media (pointer: coarse) {
+  .ai-settings-page {
+    --form-control-height: 44px;
+  }
+
+  .ai-model-tabs > button {
+    min-height: var(--form-control-height);
+  }
+}
+
+.ai-settings-page .settings-ai-empty,
+.ai-settings-page .ai-key-none {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.ai-settings-page .ai-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+  align-items: start;
+}
+
+.ai-settings-page .ai-toggle {
+  color: var(--ink);
+}
+
+.ai-settings-page .ai-toggle input {
+  flex: none;
+  margin: 0;
+}
+
+.ai-settings-page .ai-field :is(input, select),
+.ai-settings-page .ai-key-row input,
+.ai-settings-page .dialog-button {
+  min-height: var(--form-control-height);
+  font: inherit;
+  border-radius: var(--radius-input);
+}
+
+.ai-settings-page .dialog-button {
+  padding: 5px 12px;
+}
+
+.ai-settings-page .dialog-button.primary {
+  font-weight: 600;
+}
+
+.ai-settings-page .ai-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-settings-page .ai-actions-start {
+  justify-content: flex-start;
+}
+
+.ai-settings-page .ai-disclosure {
+  display: block;
+}
+
+.ai-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.ai-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-disclosure > summary > svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+:dir(rtl) .ai-disclosure:not([open]) > summary > svg {
+  transform: scaleX(-1);
+}
+
+.ai-disclosure[open] > summary > svg {
+  transform: rotate(90deg);
+}
+
+.ai-disclosure-body {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 12px;
+  min-width: 0;
+}
+
+.ai-disclosure-body > .settings-ai-block {
+  padding: 0;
+  border: 0;
+}
+
+.ai-settings-page .ai-provider {
+  padding: 0;
+  background: var(--surface);
+}
+
+.ai-settings-page .ai-provider-summary {
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+}
+
+.ai-provider-summary:hover {
+  background: color-mix(in srgb, var(--surface-2) 54%, var(--surface));
+}
+
+.ai-provider > .ai-disclosure-body {
+  margin: 0;
+  padding: 14px;
+  border-block-start: 1px solid var(--line);
+}
+
+.ai-provider .ai-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ai-provider .ai-key-row {
+  align-items: end;
+}
+
+.ai-key-entry {
+  flex: 1 1 200px;
+}
+
+.ai-provider-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ai-provider-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.ai-provider-model,
+.ai-cli-name > span {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.ai-source-effective {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ai-provider-default {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.ai-make-default[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ai-actions.ai-provider-actions {
+  justify-content: space-between;
+}
+
+.ai-provider .ai-provider-remove {
+  color: var(--danger);
+}
+
+.ai-provider-new[open] > summary > svg {
+  transform: rotate(45deg);
+}
+
+.ai-provider-summary .ai-key-state {
+  flex: none;
+  margin-inline-start: auto;
+  background: var(--surface-2);
+}
+
+.ai-provider-summary .ai-key-state.is-set {
+  background: var(--accent-soft);
+}
+
+.ai-provider-summary .ai-key-state.is-missing {
+  background: color-mix(in srgb, var(--warm) 10%, var(--surface));
+  color: var(--warm);
+}
+
+.ai-cli-settings {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.ai-cli-settings > summary {
+  min-height: 24px;
+  font-weight: 600;
+}
+
+.ai-cli-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.ai-cli-list dd {
+  margin: 0;
+}
+
+.ai-cli-item {
+  display: grid;
+  gap: 6px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.ai-cli-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ai-cli-path {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.ai-settings-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.ai-settings-footer > .ai-actions {
+  margin-inline-start: auto;
+}
+
+.ai-settings-footer :is([role='alert'], [role='status']) {
+  flex: 1 1 180px;
+  margin: 0;
+}
+
+.ai-settings-footer .ai-save-status:empty {
+  flex-basis: 0;
+}
+
+@container (max-width: 480px) {
+  .ai-settings-page .ai-task-row,
+  .ai-settings-page .ai-provider .ai-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ai-model-tabs {
+    width: 100%;
+  }
+
+  .ai-model-tabs > button {
+    white-space: normal;
+  }
+}

@@ -88,11 +88,12 @@ test('私有 SQLite 的版本与配额需在范围内', () => {
   assert.ok(errors.some((error) => error.includes('backup')))
 })
 
-test('12 个槽位定义是冻结值', () => {
+test('能力槽位定义保持稳定', () => {
   assert.deepEqual(Object.keys(SLOTS).sort(), [
     'action.ask',
     'action.lookup',
     'action.quiz',
+    'document.ocr',
     'export.target',
     'graph.layout',
     'import.provider',
@@ -108,11 +109,22 @@ test('12 个槽位定义是冻结值', () => {
   assert.equal(SLOTS['reader.textFlow'].defaultProvider, 'flow.auto')
   assert.equal(SLOTS['action.lookup'].cardinality, 'ordered')
   assert.equal(SLOTS['export.target'].cardinality, 'fanout')
+  assert.equal(SLOTS['document.ocr'].defaultProvider, 'ocr.docling')
   assert.equal(SLOTS['knowledge.retriever'].cardinality, 'fanout')
   assert.equal(SLOTS['knowledge.embedder'].cardinality, 'single')
   for (const definition of Object.values(SLOTS)) {
     assert.equal(definition.contractVersion, 1)
   }
+})
+
+test('本地 OCR 槽位由宿主内置插件提供', () => {
+  const provides = [{ slot: 'document.ocr', id: 'ocr.example', contract: 1 }]
+  assert.deepEqual(errorsOf(validManifest({ provides })), [])
+  assert.ok(
+    errorsOf(validManifest({ provides, execution: 'worker' })).some((error) =>
+      error.includes('document.ocr is reserved for builtin plugins'),
+    ),
+  )
 })
 
 test('reader.format 按扩展名分发', () => {

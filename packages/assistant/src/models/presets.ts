@@ -16,7 +16,8 @@ export type AiPresetJson =
 
 export type AiPresetOptions = Record<string, Record<string, AiPresetJson>>
 
-export type AiPresetId = 'bailian' | 'ark' | 'anthropic' | 'gemini' | 'ollama' | 'lmstudio'
+export type AiPresetId =
+  'bailian' | 'ark' | 'anthropic' | 'gemini' | 'ollama' | 'lmstudio' | 'unsloth'
 
 export interface AiPreset {
   id: AiPresetId
@@ -24,8 +25,10 @@ export interface AiPreset {
   /** 传输层协议；openai 表示 OpenAI 兼容。 */
   kind: AiProviderKind
   baseUrl: string
-  /** 本机服务：免 Key、不占云端调用配额。 */
+  /** 本机服务，不占云端调用配额。 */
   local?: boolean
+  /** 运行器默认不要求 API Key。 */
+  noKey?: boolean
   /** 关闭思考时合并进 OpenAI 兼容请求体的字段。 */
   thinkingOffBody?: Readonly<Record<string, AiPresetJson>>
   /** 关闭思考时下发的 providerOptions（非 OpenAI 兼容传输）。 */
@@ -69,6 +72,7 @@ export const AI_PRESETS: Record<AiPresetId, AiPreset> = {
     kind: 'openai',
     baseUrl: 'http://127.0.0.1:11434/v1',
     local: true,
+    noKey: true,
     thinkingOffBody: { reasoning_effort: 'none' },
   },
   lmstudio: {
@@ -77,7 +81,15 @@ export const AI_PRESETS: Record<AiPresetId, AiPreset> = {
     kind: 'openai',
     baseUrl: 'http://127.0.0.1:1234/v1',
     local: true,
+    noKey: true,
     thinkingOffBody: { reasoning_effort: 'none' },
+  },
+  unsloth: {
+    id: 'unsloth',
+    label: 'Unsloth Studio',
+    kind: 'openai',
+    baseUrl: 'http://127.0.0.1:8888/v1',
+    local: true,
   },
 }
 
@@ -127,7 +139,10 @@ export function resolveAiPreset(hint: AiPresetHint): AiPreset | undefined {
         if (pattern.test(host)) return AI_PRESETS[id]
       }
       const local = LOCAL_URL.exec(baseUrl)
-      if (local) return AI_PRESETS[local[1] === '1234' ? 'lmstudio' : 'ollama']
+      if (local) {
+        if (local[1] === '8888') return AI_PRESETS.unsloth
+        return AI_PRESETS[local[1] === '1234' ? 'lmstudio' : 'ollama']
+      }
     }
     return undefined
   }

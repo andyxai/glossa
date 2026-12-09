@@ -9,8 +9,9 @@ export type OcrBlock = {
   region: PdfPageRegion | null
   captionOf?: string
   excluded?: boolean
+  joinPrevious?: boolean
 }
-export type OcrPage = { number: number; blocks: OcrBlock[] }
+export type OcrPage = { number: number; blocks: OcrBlock[]; recognitionError?: string }
 
 type DocRef = { $ref: string }
 type DoclingBox = { l: number; t: number; r: number; b: number; coord_origin: string }
@@ -86,6 +87,25 @@ function padFormula(block: OcrBlock, page: OcrPage): OcrBlock {
 }
 
 export function readOcrPages(data: unknown, pageCount: number): OcrPage[] {
+  const normalized = data as {
+    schema_name?: string
+    pages?: Record<string, { blocks: OcrBlock[] }>
+  } | null
+  if (normalized?.schema_name === 'GlossaOcrPagesV1') {
+    if (
+      !normalized.pages ||
+      typeof normalized.pages !== 'object' ||
+      Array.isArray(normalized.pages)
+    )
+      throw new Error('Invalid OCR page map')
+    return Array.from({ length: pageCount }, (_, index) => {
+      const number = index + 1
+      const blocks = normalized.pages?.[number]?.blocks ?? []
+      if (!Array.isArray(blocks)) throw new Error(`Invalid OCR blocks on page ${number}`)
+      const page = { number, blocks }
+      return { ...page, blocks: blocks.map((block) => padFormula(block, page)) }
+    })
+  }
   const doc = data as DoclingDocument | null
   if (!doc?.body || !doc.pages) throw new Error('Invalid Docling document')
   const pages: OcrPage[] = Array.from({ length: pageCount }, (_, index) => ({
@@ -141,6 +161,7 @@ export function readOcrPages(data: unknown, pageCount: number): OcrPage[] {
         level: kind === 'heading' ? Math.max(1, Math.min(6, node.level || 1)) : 0,
         region,
       }
+      if (node.label === 'page_header' || node.label === 'page_footer') block.excluded = true
       const key = `${source.page_no}:${node.self_ref}`
       if (isOcrCrop(kind) && !mediaIds.has(key)) mediaIds.set(key, block.id)
       const owner = captionOwners.get(node.self_ref)
@@ -197,4 +218,74 @@ export function orderedOcrBlocks(page: OcrPage): OcrBlock[] {
     }
   }
   return main.flatMap((block) => [block, ...(captions.get(block.id) ?? [])])
+}
+
+export function orderVerticalPage(page: OcrPage): OcrPage {
+  const vertical = page.blocks.filter((block) => {
+    if (block.excluded || block.kind !== 'paragraph' || !block.region) return false
+    const [left, top, right, bottom] = block.region
+    return bottom - top > (right - left) * 1.35 && /\p{Script=Han}/u.test(block.text)
+  })
+  const columns: Array<{ left: number; right: number; blocks: OcrBlock[] }> = []
+  for (const block of vertical.sort((a, b) => b.region![2] - a.region![2])) {
+    const [left, , right] = block.region!
+    const column = columns.find((candidate) => {
+      const overlap = Math.min(right, candidate.right) - Math.max(left, candidate.left)
+      return overlap > Math.min(right - left, candidate.right - candidate.left) / 2
+    })
+    if (column) column.blocks.push(block)
+    else columns.push({ left, right, blocks: [block] })
+  }
+  if (vertical.length < 2) return page
+  const ids = new Set(vertical.map((block) => block.id))
+  const ordered = columns.flatMap(({ blocks }) =>
+    blocks.sort((a, b) => a.region![1] - b.region![1]),
+  )
+  let index = 0
+  return {
+    ...page,
+    blocks: page.blocks.map((block) => (ids.has(block.id) ? ordered[index++] : block)),
+  }
+}
+
+export type ReviewedBlock =
+  | { kind: 'text'; text: string; level: number }
+  | { kind: 'image'; jpeg: string; alt: string; diagram?: true }
+
+export async function prepareReviewedBlocks(
+  pages: OcrPage[],
+  crop: (page: number, region: PdfPageRegion) => Promise<string>,
+  imageLabel: (kind: OcrKind) => string,
+  markDiagrams = false,
+): Promise<ReviewedBlock[]> {
+  const blocks: ReviewedBlock[] = []
+  for (const page of pages) {
+    for (const item of orderedOcrBlocks(page)) {
+      const text = item.text.trim()
+      if (isOcrCrop(item.kind) && item.region) {
+        blocks.push({
+          kind: 'image',
+          jpeg: await crop(page.number, item.region),
+          alt: text || imageLabel(item.kind),
+          ...(markDiagrams && item.kind === 'picture' ? { diagram: true } : {}),
+        })
+        continue
+      }
+      if (!text) continue
+      const previous = blocks.at(-1)
+      if (
+        item.kind === 'paragraph' &&
+        item.joinPrevious &&
+        previous?.kind === 'text' &&
+        !previous.level
+      ) {
+        const adjacentLatin =
+          /[\p{Script=Latin}\d]$/u.test(previous.text) && /^[\p{Script=Latin}\d]/u.test(text)
+        previous.text += adjacentLatin ? ' ' + text : text
+      } else {
+        blocks.push({ kind: 'text', text, level: item.kind === 'heading' ? item.level : 0 })
+      }
+    }
+  }
+  return blocks
 }

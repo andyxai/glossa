@@ -10,6 +10,7 @@ export const PLUGIN_CATEGORY_LABELS: Record<string, string> = {
   'reading.format': '阅读 · 格式',
   'reading.layout': '阅读 · 排版',
   import: '导入',
+  'import.ocr': '导入 · 扫描识别',
   export: '导出',
   sync: '同步',
   agent: '助手',

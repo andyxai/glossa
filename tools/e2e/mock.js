@@ -1331,7 +1331,7 @@
     },
     // 启动链路：插件列表、阅读项目（文件夹项目）、性能打点
     plugin_list_installed: () => [],
-    system_locale: () => SEED.locale ?? null,
+    system_locale: () => SEED.systemLocale ?? SEED.locale ?? null,
     open_reader_search: () => null,
     installed_reader_ask_apps: () => [],
     share_reader_question: () => null,
@@ -1491,6 +1491,7 @@
       })),
     )
 
+  const ocrDrafts = new Map()
   Object.assign(handlers, {
     import_document: ({ path, mode }) => {
       const ext = extOf(path)
@@ -1548,20 +1549,51 @@
       files[path] = target === 'md' ? pdfMarkdown ?? chapterTextOf(book, 0) : FILES[`${target}-1`]
       return path
     },
-    recognize_book_pages: ({ id }) => {
+    check_paddleocr_runtime: () => null,
+    install_paddleocr_runtime: () => null,
+    ocr_setup_status: ({ engine }) => ({
+      runtimeReady: !SEED.ocrNeedsSetup || Boolean(dialog.ocrPrepared?.[engine]),
+      modelsReady: !SEED.ocrNeedsSetup || Boolean(dialog.ocrPrepared?.[engine]),
+      modelBytes: 562000000,
+    }),
+    prepare_ocr: ({ engine, source }) => {
+      dialog.ocrPrepared = { ...dialog.ocrPrepared, [engine]: source }
+      return null
+    },
+    diagram_vectorization_status: () => SEED.diagramStatus ?? {
+      advice: 'unavailable', recommendedHardware: false, appleSilicon: false, memoryGib: null, videoMemoryGib: null,
+    },
+    recognize_book_pages: ({ id, engine = 'docling' }) => {
       const book = bookById(id)
       if (!book || state.trashed[id] || book.format !== 'pdf') throw new Error('请选择扫描 PDF 或图片书')
-      if (!SEED.ocrLayout) throw new Error('未提供 OCR 测试样本')
-      return SEED.ocrLayout
+      const layout = engine === 'paddleocr-vl' ? SEED.paddleOcrLayout : SEED.ocrLayout
+      if (!layout) throw new Error('未提供 OCR 测试样本')
+      return layout
+    },
+    cancel_book_recognition: () => null,
+    load_ocr_review: ({ id, engine = 'docling' }) => ocrDrafts.get(`${id}/${engine}`) ?? null,
+    save_ocr_review: ({ id, review, engine = 'docling' }) => {
+      ocrDrafts.set(`${id}/${engine}`, structuredClone(review))
+      return null
     },
     save_recognized_book: ({ id, path, target, blocks }) => {
       const book = bookById(id)
       if (!book || state.trashed[id] || book.format !== 'pdf') throw new Error('请选择扫描 PDF 或图片书')
-      if (!['epub', 'md'].includes(target) || !path?.endsWith(`.${target}`)) throw new Error('请选择有效的另存位置')
+      if (!['epub', 'md', 'pdf'].includes(target) || !path?.endsWith(`.${target}`)) throw new Error('请选择有效的另存位置')
       if (Object.hasOwn(files, path)) throw new Error('该位置已有同名文件，请选择新的文件名')
       if (!blocks?.length) throw new Error('请保留至少一段文字或一张图片')
       files[path] = { id, target, blocks }
       return path
+    },
+    save_recognized_formats: ({ id, directory, stem, targets, blocks }) =>
+      targets.map((target) =>
+        handlers.save_recognized_book({ id, path: `${directory}/${stem}.${target}`, target, blocks }),
+      ),
+    save_vectorized_epub: ({ id, path, blocks }) => {
+      handlers.save_recognized_book({ id, path, target: 'epub', blocks })
+      const converted = blocks.filter((block) => block.kind === 'image' && block.diagram).length
+      files[path].vectorized = true
+      return { path, converted, kept: 0 }
     },
     list_image_files: ({ path }) => [
       { path: `${path}/page-001.png`, modified: Date.now() - 3000 },
@@ -3465,6 +3497,9 @@
     }),
     ollama_install: () => 'ollama 已就绪（mock）',
     ollama_start: () => null,
+    unsloth_status: () => ({ installSupported: true, installed: Boolean(dialog.unslothInstalled), running: Boolean(dialog.unslothRunning) }),
+    unsloth_install: () => { dialog.unslothInstalled = true },
+    unsloth_start: () => { dialog.unslothRunning = true },
     cloud_status: () => cloudStatus(),
     cloud_share_parse: ({ text }) => {
       const provider = /baidu|pan\.baidu/i.test(text)

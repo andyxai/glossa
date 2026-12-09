@@ -3,7 +3,9 @@
 
 import argparse
 import json
+import shutil
 import subprocess
+import tempfile
 import time
 import unicodedata
 from collections import Counter
@@ -190,6 +192,55 @@ def cli_docling(executable):
                 (log_dir / "cli.log").read_text(encoding="utf-8").strip()
             )
         return docling_pages(load_json(log_dir / (path.stem + ".json")))
+
+    return convert
+
+
+def glossa_paddle(executable):
+    from pypdfium2 import PdfDocument
+
+    def request(payload):
+        result = subprocess.run(
+            [str(executable)],
+            input=json.dumps(payload),
+            capture_output=True,
+            encoding="utf-8",
+            timeout=900,
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip())
+        return json.loads(result.stdout)
+
+    def recognize(path, count, log_dir):
+        pages = []
+        for first in range(1, count + 1, 12):
+            last = min(first + 11, count)
+            result = request(dict(
+                task="recognize", engine="paddleocr-vl", source=str(path), first=first, last=last
+            ))
+            save_json(log_dir / f"paddle-{first}-{last}.json", result)
+            for number in range(first, last + 1):
+                blocks = result["pages"][str(number)]["blocks"]
+                pages.append([
+                    {**block, "box": block["region"]}
+                    for block in blocks
+                    if block["region"] and not block.get("excluded")
+                ])
+        return pages
+
+    def convert(path, log_dir):
+        if path.suffix.lower() == ".pdf":
+            with PdfDocument(path) as pdf:
+                count = len(pdf)
+            return recognize(path, count, log_dir)
+
+        with tempfile.TemporaryDirectory(dir=log_dir) as temporary:
+            photos = Path(temporary) / "photos"
+            photos.mkdir()
+            shutil.copyfile(path, photos / path.name)
+            source = Path(temporary) / "source.pdf"
+            request(dict(task="photos", source=str(photos), destination=str(source), title=path.stem))
+            return recognize(source, 1, log_dir)
 
     return convert
 
@@ -455,7 +506,8 @@ def evaluate(convert, corpus, output):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
-        "engine", choices=["docling-cli", "docling-python", "docling-rust", "rapidocr"]
+        "engine",
+        choices=["docling-cli", "docling-python", "docling-rust", "paddleocr-vl", "rapidocr"],
     )
     cli.add_argument("corpus", type=Path)
     cli.add_argument("output", type=Path)
@@ -463,6 +515,7 @@ if __name__ == "__main__":
         "--docling-rs", type=Path, help="Path to the local Docling.rs CLI binary."
     )
     cli.add_argument("--docling", type=Path, help="Path to the installed Docling CLI.")
+    cli.add_argument("--core", type=Path, help="Path to the Glossa conversion binary.")
     cli.add_argument(
         "--rust-ocr-mode",
         choices=["default", "layout_regions", "pdf_aware_layout_regions", "full_page"],
@@ -477,6 +530,10 @@ if __name__ == "__main__":
         if not args.docling:
             cli.error("--docling must point to the installed executable")
         engine = cli_docling(args.docling.resolve())
+    elif args.engine == "paddleocr-vl":
+        if not args.core:
+            cli.error("--core must point to the glossa-convert-core executable")
+        engine = glossa_paddle(args.core.resolve())
     else:
         engine = python_docling() if args.engine == "docling-python" else rapid_ocr()
     raise SystemExit(

@@ -1,9 +1,36 @@
 /** UI diagnostics and controls that use English when a local translation is unavailable. */
 export const supplementalEnglish: Record<string, string> = {
   按拍摄时间排序: 'Sort by capture time',
+  '按文件名编号推测可能缺 {missing} 页，有 {repeated} 张编号重复。':
+    'Filename numbering suggests {missing} missing pages and {repeated} repeated numbers.',
   转换方式: 'Conversion method',
   使用原文字层: 'Use the original text layer',
   '识别图文并校对（OCR）': 'Recognize and review (OCR)',
+  识别引擎: 'OCR engine',
+  扫描识别: 'Scan recognition',
+  '导入 · 扫描识别': 'Import · Scan recognition',
+  '请在功能目录启用一个扫描识别插件。': 'Enable a scan recognition plugin in the feature catalog.',
+  '本机 PaddleOCR-VL 需要单独安装运行库，首次识别会下载模型。':
+    'Install the local PaddleOCR-VL runtime first. Your first OCR job downloads the models.',
+  '安装 PaddleOCR‑VL 运行库': 'Install PaddleOCR-VL runtime',
+  '正在安装识别运行库…': 'Installing OCR runtime…',
+  '将 EPUB 插图转为矢量图': 'Convert EPUB illustrations to vector graphics',
+  '正在检查本机内存和矢量化运行环境…': 'Checking memory and the local vectorization runtime…',
+  '本机配置适合矢量化，可以勾选。':
+    'This computer is suitable for vectorization. You can enable it.',
+  '本机配置适合矢量化，运行库和权重就绪后即可勾选。':
+    'This computer is suitable for vectorization. The runtime and weights are required to enable it.',
+  '本机可运行矢量化，但可能较慢。建议先试少量插图。':
+    'Vectorization is available but may be slow. Try a few illustrations first.',
+  '本机矢量化运行库或权重尚未就绪，建议保留原图。':
+    'The local vectorization runtime or weights are unavailable. Keep the original images.',
+  'Apple Silicon · {count} GiB 统一内存': 'Apple Silicon · {count} GiB unified memory',
+  'NVIDIA · {count} GiB 显存': 'NVIDIA · {count} GiB VRAM',
+  '{count} GiB 系统内存': '{count} GiB system memory',
+  重新检查矢量化环境: 'Check vectorization again',
+  '正在重绘插图并保存…': 'Redrawing illustrations and saving…',
+  '已矢量化 {converted} 张插图，{kept} 张使用原图。':
+    'Vectorized {converted} illustrations. Kept the original images for {kept}.',
   识别并预览: 'Recognize and preview',
   '导入并识别…': 'Import and recognize…',
   '扫描页识别使用本机 Docling 和 RapidOCR，需要预先下载模型。':
@@ -11,7 +38,22 @@ export const supplementalEnglish: Record<string, string> = {
   校对识别结果: 'Review recognition',
   继续校对: 'Continue reviewing',
   '正在本机识别文字和版面…': 'Recognizing text and layout locally…',
+  '正在本机识别 · {done} / {total} 页': 'Recognizing locally · {done} of {total} pages',
+  暂停识别: 'Pause recognition',
+  保存校对稿失败: 'Could not save the review draft',
+  重新识别本页: 'Recognize this page again',
+  重新识别: 'Recognize again',
+  '识别成功后会替换本页校对内容。': 'Successful recognition replaces the edits on this page.',
+  '重排 PDF': 'Reflowed PDF',
+  '同时导出 EPUB、PDF 和 Markdown': 'Export EPUB, PDF, and Markdown',
+  选择输出目录: 'Choose output folder',
+  按竖排栏序重排本页: 'Reorder vertical columns right to left',
+  全书目录: 'Book outline',
+  与上一段合并: 'Join with the previous paragraph',
   无法识别这本书: 'Could not recognize this book',
+  识别失败: 'Recognition failed',
+  '有 {count} 页识别失败，可选择该页重试。':
+    '{count} pages failed recognition. Select an affected page to retry.',
   无法预览原页: 'Could not preview the original page',
   '正在加载原页…': 'Loading original page…',
   '原始第 {count} 页': 'Original page {count}',
@@ -2664,6 +2706,49 @@ export const en: Record<string, string> = {
   '只有你点「写入概念卡」才会落库；来自书内文字的指令不会自动执行。':
     'Nothing is stored until you click “Write concept card”. Instructions found in the book text are never executed automatically.',
   关闭助手: 'Close assistant',
+  当前默认: 'Current default',
+  设为默认: 'Set as default',
+  已选为默认: 'Selected as default',
+  '选择「沿用默认 AI 服务」时，任务会跟随下方的默认服务商。':
+    'Choose “Use the default AI service” to follow the default provider below.',
+  有未保存的更改: 'Unsaved changes',
+  '当前使用：{source}': 'Currently using: {source}',
+  '每项任务选一个来源。选「沿用默认 AI 服务」时使用默认服务商。修改后点击「保存 AI 设置」。':
+    'Choose one source per task. “Use the default AI service” uses the default provider. Click “Save AI settings” to apply changes.',
+  '使用本机 Docling 和 RapidOCR 识别扫描页。':
+    'Recognize scanned pages with local Docling and RapidOCR.',
+  '使用本机 PaddleOCR-VL 识别复杂版面。': 'Recognize complex layouts with local PaddleOCR-VL.',
+  'OCR 环境尚未就绪，请重试。': 'OCR is not ready yet. Try again.',
+  '安装 OCR 运行库': 'Install OCR runtime',
+  '下载 OCR 模型': 'Download OCR models',
+  '正在准备 OCR 环境…': 'Preparing OCR…',
+  '正在检查 OCR 环境…': 'Checking OCR setup…',
+  'OCR 模型已就绪': 'OCR models ready',
+  模型下载来源: 'Model download source',
+  '魔搭社区（ModelScope）': 'ModelScope',
+  '首次准备会下载所需模型，并安装缺少的运行库。识别在本机进行。':
+    'First-time setup downloads the required models and installs any missing runtime. Recognition runs on this device.',
+  远程服务: 'Remote services',
+  '安装或启动 Ollama': 'Install or start Ollama',
+  '在 Unsloth Studio 下载并加载模型，再把模型名称和 API Key 填到 Glossa。':
+    'Download and load a model in Unsloth Studio, then enter its name and API key in Glossa.',
+  '打开 Unsloth Studio': 'Open Unsloth Studio',
+  '正在安装 Unsloth…': 'Installing Unsloth…',
+  '安装 Unsloth': 'Install Unsloth',
+  '配置 Unsloth': 'Configure Unsloth',
+  '请检查服务商 {id} 的模型名称和服务地址。': 'Check the model name and service URL for {id}.',
+  '设置助手和翻译使用的模型，管理服务商和 API Key。':
+    'Choose models for the assistant and translation, and manage providers and API keys.',
+  '添加服务商后可选择它提供的模型。': 'Add a provider to choose from its models.',
+  '默认 · {provider}': 'Default · {provider}',
+  '在「AI 与模型」添加服务商，或启用本地模型。':
+    'Add a provider or enable a local model in AI & models.',
+  '今日调用次数已达上限。可在「AI 与模型 → 高级」调整。':
+    'The daily limit was reached. Change it in AI & models → Advanced.',
+  '选段翻译的来源和按章翻译的默认服务商都在「AI 与模型」中设置。':
+    'Set the source for selection translation and the default provider for chapter translation in AI & models.',
+  收起助手: 'Collapse assistant',
+  展开助手: 'Expand assistant',
   学习助手: 'Study assistant',
   打开设置: 'Open settings',
   '可以问原文、问概念，也可以让我梳理论证。回答会标注书内来源。':

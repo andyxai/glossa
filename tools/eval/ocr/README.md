@@ -56,6 +56,45 @@ Apple 芯片 macOS 上的 5 份输入和 7 页全部处理完成。下表中插�
 
 模型已缓存时，禁止联网取模型后实跑 CLI，5 份输入均成功，指标与同配置的 Python API 一致。每份以单独 CLI 进程处理约 8.1–8.9 秒，含进程启动。版面和 TableFormer 模型缓存本机约 510 MiB，另外需要 Python 与转换依赖。测试记录中的 Heron 权重修订为 `8f39ad3c0b4c58e9c2d2c84a38465abf757272d8`，TableFormer 权重修订为 `fc0f2d45e2218ea24bce5045f58a389aed16dc23`。
 
+## PaddleOCR-VL-1.8 跨平台运行与验证
+
+PaddleOCR-VL 是桌面内置的 `document.ocr` 插件，可在功能目录启停。对照片书或扫描 PDF 选择「转换并另存 → 识别图文并校对 → PaddleOCR-VL 1.8」。初次使用可在对话框下载模型并准备运行库。PP-DocLayoutV4 检测版面和阅读顺序，PaddleOCR-VL-1.8 识别区块。页码和坐标用于原页校对与裁图，随后可另存 EPUB、重排 PDF 或 Markdown。 [PaddleOCR 完整流程](https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/PaddleOCR-VL.html)
+
+| 平台 | CPU 验证环境 | 加速候选 |
+|---|---|---|
+| macOS Apple Silicon | 原生 ARM64 | MLX-VLM 加速识别阶段，优先比较约 1.09 GB 的 8 位权重和约 0.70 GB 的 4 位权重。 [Apple Silicon 指南](https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/PaddleOCR-VL-Apple-Silicon.html) · [魔搭 8 位](https://modelscope.cn/models/mlx-community/PaddleOCR-VL-1.8-8bit) · [魔搭 4 位](https://modelscope.cn/models/mlx-community/PaddleOCR-VL-1.8-4bit) |
+| Windows x64 | 原生 x64 | NVIDIA 走 WSL2 后端的 Docker Desktop，运行官方 Linux CUDA 镜像。 [Docker Desktop GPU 指南](https://docs.docker.com/desktop/features/gpu/) |
+| Linux x64 | 原生 x64 | NVIDIA 使用官方 3.8 Docker 镜像及配套 vLLM 镜像。 [1.8 部署指南](https://www.paddleocr.ai/main/en/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.html) |
+
+默认 CPU 环境使用 Python 3.12、PaddlePaddle 3.2.1 和 PaddleOCR 3.8.0，装在用户目录的 `.glossa/paddleocr-vl/venv`。首批平台与 Linux ARM64 的二进制依赖均可解算，完整文档推理按下述样本验收。也可将 `GLOSSA_PADDLEOCR_PYTHON` 指向已有虚拟环境的 Python 绝对路径。中国大陆系统地区优先魔搭社区，其他地区优先 Hugging Face。桌面准备模型时可手动切换，CLI 可用 `PADDLE_PDX_MODEL_SOURCE` 覆盖。 [PaddlePaddle 二进制包](https://pypi.org/project/paddlepaddle/3.2.1/#files)
+
+在仓库根目录运行以下命令。将 `sample.pdf` 换成本地扫描 PDF 或照片目录。选择 `pdf` 输出时需安装 Calibre。
+
+```text
+cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml --features conversion-cli --bin glossa-convert-core
+node scripts/glossa-convert.mjs --setup-paddleocr
+node scripts/glossa-convert.mjs --ocr-engine paddleocr-vl --doctor --formats epub,md
+node scripts/glossa-convert.mjs sample.pdf --ocr-engine paddleocr-vl --pages 1 --formats epub,md --output runs/ocr/paddle-vl-1.8
+```
+
+使用加速服务时，在用户目录的 `.glossa/paddleocr-vl/backend.json` 写入配置并启动对应服务。Glossa 通过 `127.0.0.1` 连接识别服务，版面分析继续由宿主的 PaddlePaddle 在本机 CPU 上执行。
+
+| 配置 | 运行方式 |
+|---|---|
+| `{"backend":"mlx","port":8111}` | Apple Silicon 上启动 MLX-VLM 的 OpenAI 兼容服务。默认模型是 `mlx-community/PaddleOCR-VL-1.8-8bit`，可用 `model` 指定 4 位模型名或服务可访问的本地权重路径。 |
+| `{"backend":"vllm","port":8118}` | 在 Linux NVIDIA 或 Windows WSL2/Docker 上启动官方 vLLM 镜像，将服务端口映射到宿主回环地址。默认服务模型名为 `PaddleOCR-VL-1.8-0.9B`。 |
+| `{"backend":"cpu"}` 或省略配置文件 | 原生 CPU 完整推理。 |
+
+在生成语料的 Python 环境运行 `python tools/eval/ocr/run.py paddleocr-vl runs/ocr/2026-12-04/corpus runs/ocr/paddle-eval --core apps/desktop/src-tauri/target/debug/glossa-convert-core`，Windows 将可执行文件名加上 `.exe`。评测复用实际转换后端，保存每批识别 JSON，并对照照片、影印 PDF、双栏和混合文字层样本的字符错误率、阅读顺序和裁切坐标。MLX 还应单独抽查公式、罕见字和竖排原页。
+
+## EPUB 插图矢量化
+
+照片书与扫描 PDF 进入 OCR 校对后，选择 EPUB 即可看到「将 EPUB 插图转为矢量图」。默认未勾选。Glossa 检查本地运行库、权重或推理服务，并显示机器的统一内存或 NVIDIA 显存。有可用运行环境时，Apple Silicon 的建议档位是至少 24 GiB 统一内存，NVIDIA 的建议档位是至少 16 GiB 显存。配置低于建议档位时仍可选择尝试。
+
+Glossa 将插图裁切交给本地 Unlimited-SVG 做低温度重绘。表格和公式沿用原页裁切，失败或无法安全嵌入的 SVG 会用原图导出。保存后会报告矢量图和保留原图的数量。 [Unlimited-SVG 官方推理](https://github.com/baidu/Unlimited-SVG#inference)
+
+Apple Silicon 可在用户目录的 `.glossa/unlimited-svg/backend.json` 配置 `python` 和 `weights` 两个绝对路径，分别指向安装了社区 `unlimited_svg_mlx` 的虚拟环境和 MLX 权重目录。缺省使用该目录下的 `venv/bin/python` 和 `weights`。Linux 或 Windows 的 WSL2 可以运行官方 vLLM 服务，默认使用本机 `127.0.0.1:10000` 和模型名 `Unlimited-SVG`，可在同一配置文件覆盖 `port` 和 `model`。Glossa 的识别图片只发往本机服务。 [社区 MLX 运行库](https://github.com/hanxiao/unlimited-svg-mlx) · [MLX 8 位权重](https://huggingface.co/Xylolabs/Unlimited-SVG-MLX-8bit)
+
 ## 桌面验收
 
 复用同一目录下生成的 5 份样本和模型缓存。从仓库根执行以下命令。原生测试用独立书库导入照片和 PDF，再把版面 JSON 与源页 PDF 交给桌面 UI 工装。浏览器完成校对并生成确认后的原页裁图，原生保存器打包两种格式。第二次浏览器运行重新打开实际生成的 EPUB。使用新的运行目录可重复验收，原生保存沿用产品的同名保护。
@@ -75,3 +114,25 @@ node tools/e2e/checks/run.mjs --scenario-module=tools/eval/ocr/desktop.mjs \
 产物保存在 `desktop-exports/`，原页校对和重开截图分别保存在 `desktop-review/` 和 `desktop-reader/`。2026-12-04 在 Apple 芯片 macOS 上完成原生 OCR 与导出，使用 Chrome 验证桌面界面。低清样本的重叠框已排除，表注已挂回表格。桌面预览中的两个公式框补边后均完整覆盖标注区域。迁移后的 5 份 Markdown 均可访问附件，两种格式中的 9 张 JPEG 内容一致。双栏、低清和混合页的验收仍以本页的合成样本为限。
 
 macOS 调试应用已构建。测试窗口的辅助功能接口超时，系统文件对话框尚未单独签收。原生写入文件和桌面界面所选路径均有以上分段验收覆盖。
+
+## 公开扫描件复测
+
+2026-12-04 另取三个公开馆藏的 11 页。PDF 仅抽取指定页并保留原文字层和扫描图像。《芥子园画传》使用馆藏 JPEG 直接导入图片书。下载原件和本地导出放在 `runs/ocr/2026-12-04-public/`。
+
+| 样本 | 输入页 | 原页核对发现 |
+|---|---|---|
+| [NASA《阿波罗 11 号初步科学报告》](https://ntrs.nasa.gov/citations/19700000726) | PDF 第 27–31 页，印刷页 19–23 | 双栏抽检页先读完整左栏再读右栏，5 页共生成 9 张原页裁图。横转图版的一条侧排图注出现乱码，部分照片内的标记也被重复识别为正文。 |
+| [联合国 1972 年人类环境会议报告中文影印](https://digitallibrary.un.org/record/523249/files/A_?ln=es) | PDF 第 11–13 页，印刷页 3–5 | 默认 PDF 后端无法解析这 3 页。改用 PDFium 后能打开，旧文字层含大量乱码。检测到这类破损文字后自动重跑整页 OCR，可恢复可读正文。个别错字及主标题落到页尾的顺序问题仍需校对。 |
+| [《芥子园画传》馆藏页图](https://www.loc.gov/item/2021666444/) | 馆藏第 4–6 张，取 50% 分辨率 JPEG | 三张能按页序导入，能识别出竖排繁体字。默认栏序从左到右，与原书从右到左的顺序相反。第一页还把「序」重复判成图片。 |
+
+三个样本均由原生保存器生成 EPUB 和 Markdown。三个 EPUB 在桌面浏览器工装中重新打开并命中抽检关键词。Markdown 连同附件迁移后，12 个 JPEG 附件均可读，文件内容与 EPUB 内的 JPEG 一致。对中文影印件，抽检的 3 页里无效控制字符和替换字符的合计由 56 降为 0。合成混合文字层样本仍通过保留原有文字与补识别扫描区的回归。
+
+复测其他馆藏时，在运行目录增加 `desktop-samples.json`，用 `name` 指定产物文件名，用 `files` 列出 `corpus/` 下的相对路径。单个 PDF 直接导入，多张 JPEG 按 `files` 的顺序导入图片书。复用上节的原生和浏览器验收命令，首次输出沿用默认校对状态，便于对照原页定位错误。检测出的页眉和页脚默认排除，校对时可恢复。中文影印样本首页原先仅有页码的 EPUB 章节因此消失。
+
+```json
+[
+  { "name": "apollo-11-photo-report", "files": ["apollo-11-photo-report.pdf"] },
+  { "name": "stockholm-1972-zh", "files": ["stockholm-1972-zh.pdf"] },
+  { "name": "mustard-seed-garden", "files": ["loc-004.jpg", "loc-005.jpg", "loc-006.jpg"] }
+]
+```

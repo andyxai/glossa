@@ -256,6 +256,8 @@ const queueReadingSettingsWrite = <Result,>(write: () => Promise<Result>): Promi
   return pending
 }
 
+const READER_ASSISTANT_DOCK_QUERY = '(min-width: 860px)'
+
 export const Reader = ({
   book,
   initialTarget,
@@ -282,6 +284,7 @@ export const Reader = ({
   const searchButtonRef = useRef<HTMLButtonElement>(null)
   const notesButtonRef = useRef<HTMLButtonElement>(null)
   const paletteButtonRef = useRef<HTMLButtonElement>(null)
+  const assistantButtonRef = useRef<HTMLButtonElement>(null)
   const toastTimerRef = useRef<number | null>(null)
   const selectionCleanupRef = useRef<(() => void) | null>(null)
   const frameWheelRef = useRef<((event: WheelEvent) => void) | null>(null)
@@ -416,7 +419,12 @@ export const Reader = ({
   const [externalReport, setExternalReport] = useState<ExternalImportReport | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [notesOpen, setNotesOpen] = useState(false)
-  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [assistantState, setAssistantState] = useState<'closed' | 'open' | 'collapsed'>('closed')
+  const [wideReader, setWideReader] = useState(
+    () => window.matchMedia(READER_ASSISTANT_DOCK_QUERY).matches,
+  )
+  const assistantOpen = assistantState === 'open'
+  const assistantDocked = !android && wideReader
   const assistantAvailable = useAssistantAvailable()
   const [knowledgeOpen, setKnowledgeOpen] = useState(false)
   const [knowledgeInitialPath, setKnowledgeInitialPath] = useState<string | null>(null)
@@ -427,6 +435,7 @@ export const Reader = ({
     cfi?: string
     scope?: 'paragraph' | 'chapter' | 'book'
     task?: 'summary'
+    chapterIndex?: number
   } | null>(null)
   const [settingsDialogOpen, setSettingsDialogOpen] = useState(false)
   const [settingsInitialSection, setSettingsInitialSection] = useState<string>()
@@ -1856,14 +1865,28 @@ export const Reader = ({
     notesButtonRef.current?.focus({ preventScroll: true })
   }, [])
 
+  const hideAssistant = useCallback(() => {
+    setAssistantState((state) => (state === 'open' ? (android ? 'closed' : 'collapsed') : state))
+    if (android) setAssistantDraft(null)
+  }, [android])
+
   const closeAssistant = useCallback(() => {
-    setAssistantOpen(false)
-    setAssistantDraft(null)
-  }, [])
+    hideAssistant()
+    assistantButtonRef.current?.focus({ preventScroll: true })
+  }, [hideAssistant])
+
+  useEffect(() => {
+    if (android) return
+    const query = window.matchMedia(READER_ASSISTANT_DOCK_QUERY)
+    const sync = () => setWideReader(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [android])
 
   useEffect(() => {
     if (!assistantAvailable) {
-      setAssistantOpen(false)
+      setAssistantState('closed')
       setAssistantDraft(null)
     }
   }, [assistantAvailable])
@@ -1878,25 +1901,27 @@ export const Reader = ({
         task?: 'summary'
       } | null,
     ) => {
-      setTocOpen(false)
-      setBookmarksOpen(false)
-      setSettingsOpen(false)
-      setSearchOpen(false)
-      setNotesOpen(false)
-      setShortcutsOpen(false)
-      setDictionaryOpen(false)
+      if (!assistantDocked || draft) {
+        setTocOpen(false)
+        setBookmarksOpen(false)
+        setSettingsOpen(false)
+        setSearchOpen(false)
+        setNotesOpen(false)
+        setShortcutsOpen(false)
+        setDictionaryOpen(false)
+        setKnowledgeOpen(false)
+        setKnowledgeInitialPath(null)
+        setSelection(null)
+        setLookup(null)
+        translationSessionRef.current += 1
+        setTranslation(null)
+        setEditorAnnotation(null)
+      }
       setPaletteOpen(false)
-      setKnowledgeOpen(false)
-      setKnowledgeInitialPath(null)
-      setAssistantDraft(draft)
-      setAssistantOpen(true)
-      setSelection(null)
-      setLookup(null)
-      translationSessionRef.current += 1
-      setTranslation(null)
-      setEditorAnnotation(null)
+      if (draft) setAssistantDraft({ ...draft, chapterIndex: readingSectionRef.current?.index })
+      setAssistantState('open')
     },
-    [],
+    [assistantDocked],
   )
 
   const closePalette = useCallback(() => {
@@ -1904,31 +1929,37 @@ export const Reader = ({
     paletteButtonRef.current?.focus({ preventScroll: true })
   }, [])
 
-  const openPanel = useCallback((panel: ReaderPanel) => {
-    // 图片书 / 无文字层：文字类面板不应被命令面板或快捷键打开
-    if (
-      profileRef.current.text === 'none' &&
-      (panel === 'search' || panel === 'knowledge' || panel === 'assistant')
-    ) {
-      return
-    }
-    setTocOpen(panel === 'toc')
-    setBookmarksOpen(panel === 'bookmarks')
-    setSettingsOpen(panel === 'settings')
-    setSearchOpen(panel === 'search')
-    setNotesOpen(panel === 'notes')
-    setShortcutsOpen(panel === 'shortcuts')
-    setDictionaryOpen(panel === 'dictionary')
-    setAssistantOpen(panel === 'assistant')
-    setKnowledgeOpen(panel === 'knowledge')
-    if (panel === 'knowledge') setKnowledgeFocus(null)
-    if (panel !== 'assistant') setAssistantDraft(null)
-    setSelection(null)
-    setLookup(null)
-    translationSessionRef.current += 1
-    setTranslation(null)
-    setEditorAnnotation(null)
-  }, [])
+  const openPanel = useCallback(
+    (panel: ReaderPanel) => {
+      // 图片书 / 无文字层：文字类面板不应被命令面板或快捷键打开
+      if (
+        profileRef.current.text === 'none' &&
+        (panel === 'search' || panel === 'knowledge' || panel === 'assistant')
+      ) {
+        return
+      }
+      if (panel === 'assistant') {
+        openAssistant(null)
+        return
+      }
+      if (!assistantDocked) hideAssistant()
+      setTocOpen(panel === 'toc')
+      setBookmarksOpen(panel === 'bookmarks')
+      setSettingsOpen(panel === 'settings')
+      setSearchOpen(panel === 'search')
+      setNotesOpen(panel === 'notes')
+      setShortcutsOpen(panel === 'shortcuts')
+      setDictionaryOpen(panel === 'dictionary')
+      setKnowledgeOpen(panel === 'knowledge')
+      if (panel === 'knowledge') setKnowledgeFocus(null)
+      setSelection(null)
+      setLookup(null)
+      translationSessionRef.current += 1
+      setTranslation(null)
+      setEditorAnnotation(null)
+    },
+    [assistantDocked, hideAssistant, openAssistant],
+  )
 
   const openPalette = useCallback(() => {
     setTocOpen(false)
@@ -1938,16 +1969,15 @@ export const Reader = ({
     setNotesOpen(false)
     setShortcutsOpen(false)
     setDictionaryOpen(false)
-    setAssistantOpen(false)
+    if (!assistantDocked) hideAssistant()
     setKnowledgeOpen(false)
-    setAssistantDraft(null)
     setSelection(null)
     setLookup(null)
     translationSessionRef.current += 1
     setTranslation(null)
     setEditorAnnotation(null)
     setPaletteOpen(true)
-  }, [])
+  }, [assistantDocked, hideAssistant])
 
   const turnPage = useCallback(
     async (direction: 1 | -1) => {
@@ -1977,12 +2007,13 @@ export const Reader = ({
     else if (searchOpen) closeSearch()
     else if (notesOpen) closeNotes()
     else if (knowledgeOpen) setKnowledgeOpen(false)
-    else if (assistantOpen) closeAssistant()
+    else if (assistantOpen && !assistantDocked) closeAssistant()
     else if (selection) {
       if (!annotationBusy) setSelection(null)
     } else if (settingsOpen) closeSettings()
     else if (bookmarksOpen) closeBookmarks()
     else if (tocOpen) setTocOpen(false)
+    else if (assistantOpen) closeAssistant()
     else return false
     return true
   }, [
@@ -1997,6 +2028,7 @@ export const Reader = ({
     notesOpen,
     knowledgeOpen,
     assistantOpen,
+    assistantDocked,
     selection,
     annotationBusy,
     settingsOpen,
@@ -2023,7 +2055,7 @@ export const Reader = ({
   })
 
   useEffect(() => {
-    if (status !== 'ready' || readerTool) return
+    if (status !== 'ready' || readerTool || settingsDialogOpen) return
     const onKey = (event: KeyboardEvent) => {
       // 命令面板是全局入口，输入框里也要能开合
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
@@ -2032,7 +2064,12 @@ export const Reader = ({
         else openPalette()
         return
       }
-      if (isEditableTarget(event.target)) return
+      if (
+        isEditableTarget(event.target) ||
+        (event.target instanceof Element && event.target.closest('#assistant-panel'))
+      ) {
+        return
+      }
       // 脚注与插图弹层自己处理按键，避免空格/方向键把正文翻页
       if (footnote || imageView) return
 
@@ -2071,11 +2108,10 @@ export const Reader = ({
         searchOpen ||
         notesOpen ||
         settingsOpen ||
-        settingsDialogOpen ||
         bookmarksOpen ||
         tocOpen ||
         paletteOpen ||
-        assistantOpen ||
+        (assistantOpen && !assistantDocked) ||
         knowledgeOpen
       ) {
         return
@@ -2124,6 +2160,7 @@ export const Reader = ({
     searchOpen,
     notesOpen,
     assistantOpen,
+    assistantDocked,
     knowledgeOpen,
     shortcutsOpen,
     paletteOpen,
@@ -2852,10 +2889,12 @@ export const Reader = ({
     }
   }
 
-  // 问答上界跟着当前阅读位置走，避免助手提前泄露后文。
-  const assistantBound: ReadingBound | undefined = readingSectionRef.current
-    ? { chapterIndex: readingSectionRef.current.index }
-    : undefined
+  // 普通提问跟随阅读位置。由选区或章节带来的问题保留发起时的检索范围。
+  const assistantChapterIndex = assistantDraft
+    ? assistantDraft.chapterIndex
+    : readingSectionRef.current?.index
+  const assistantBound: ReadingBound | undefined =
+    assistantChapterIndex === undefined ? undefined : { chapterIndex: assistantChapterIndex }
 
   const readingChapterLabel = () => readingSectionRef.current?.chapter ?? location?.chapter ?? ''
 
@@ -3041,14 +3080,14 @@ export const Reader = ({
   const startAssistantPractice = (action: 'quiz' | 'explain' | 'socratic') => {
     const text = selection?.quote?.trim() ?? ''
     if (text) {
-      closeAssistant()
+      if (!assistantDocked) hideAssistant()
       if (action === 'quiz') startSelectionQuiz(text, selection?.cfi)
       else if (action === 'explain') startSelectionExplain(text, selection?.cfi)
       else startSelectionSocratic(text, selection?.cfi)
       return
     }
     if (action === 'quiz' && chapterCheckUi && !chapterCheckUi.busy) {
-      closeAssistant()
+      if (!assistantDocked) hideAssistant()
       startChapterCheck()
       return
     }
@@ -3313,6 +3352,12 @@ export const Reader = ({
     </div>
   )
 
+  const assistantButtonLabel = android
+    ? t('问助手')
+    : assistantState === 'closed'
+      ? t('问助手')
+      : t(assistantOpen ? '收起助手' : '展开助手')
+
   return (
     <div className="reader" style={paletteVars}>
       <header className={android ? 'reader-bar reader-bar-android' : 'reader-bar'}>
@@ -3546,12 +3591,13 @@ export const Reader = ({
           {assistantAvailable && caps.assistantBookScope && (
             <FeatureHint
               as="button"
+              ref={assistantButtonRef}
               className="icon-button"
-              onClick={() => openAssistant(null)}
-              aria-label={t('问助手')}
+              onClick={assistantOpen ? closeAssistant : () => openAssistant(null)}
+              aria-label={assistantButtonLabel}
               aria-expanded={assistantOpen}
-              aria-controls="assistant-panel"
-              message={t('问助手')}
+              aria-controls={assistantState === 'closed' ? undefined : 'assistant-panel'}
+              message={assistantButtonLabel}
             >
               <AssistantIcon />
             </FeatureHint>
@@ -3655,7 +3701,13 @@ export const Reader = ({
         )}
       </header>
 
-      <main className="reader-stage">
+      <main
+        className={
+          assistantOpen && assistantDocked
+            ? 'reader-stage reader-stage--with-assistant'
+            : 'reader-stage'
+        }
+      >
         <div
           ref={hostRef}
           className="reader-host"
@@ -4093,22 +4145,16 @@ export const Reader = ({
           />
         )}
 
-        {assistantOpen && (
+        {assistantState !== 'closed' && (
           <AssistantPanel
             bookId={book.id}
             bookTitle={book.title}
             scope={assistantDraft?.scope ?? 'book'}
             bound={assistantBound}
             cfi={assistantDraft?.cfi ?? location?.cfi ?? undefined}
-            draft={
-              assistantDraft
-                ? {
-                    prompt: assistantDraft.prompt,
-                    quote: assistantDraft.quote,
-                    task: assistantDraft.task,
-                  }
-                : null
-            }
+            draft={assistantDraft}
+            docked={assistantDocked}
+            collapsed={!assistantOpen}
             onGoTo={(cfi, quote) => {
               void (async () => {
                 if (await jumpToCfi(cfi)) return
@@ -4121,7 +4167,7 @@ export const Reader = ({
               })()
             }}
             onOpenWiki={(_bookId, path) => {
-              closeAssistant()
+              if (!assistantDocked) hideAssistant()
               setKnowledgeInitialPath(path)
               setKnowledgeOpen(true)
             }}

@@ -270,6 +270,37 @@ export interface OllamaSetupResult {
   downloaded: boolean
 }
 
+export async function prepareOllamaRuntime(
+  signal?: AbortSignal,
+  onStage?: (stage: OllamaSetupStage) => void,
+): Promise<{ status: OllamaStatus; installed: boolean }> {
+  onStage?.('checking')
+  let status = await detectOllama(signal)
+  signal?.throwIfAborted()
+  if (status.running) return { status, installed: false }
+
+  onStage?.('starting')
+  try {
+    await startOllama()
+    status = await waitForOllama(20_000)
+  } catch {
+    status = { running: false, models: [] }
+  }
+  signal?.throwIfAborted()
+  if (status.running) return { status, installed: false }
+
+  onStage?.('installing')
+  await installOllama()
+  signal?.throwIfAborted()
+  onStage?.('starting')
+  await startOllama()
+  status = await waitForOllama(30_000)
+  if (!status.running) {
+    throw new Error(translate('Ollama 已安装但服务没有启动，请重试或重启应用。'))
+  }
+  return { status, installed: true }
+}
+
 /**
  * 一键把本机模型跑起来：检测 → 缺服务就先拉起、拉不起来再装 → 拉模型 → 写成默认 provider。
  * 每一步都幂等，重复点击不会重复安装或下载。
@@ -281,34 +312,7 @@ export async function runOllamaSetup(options: OllamaSetupOptions): Promise<Ollam
     if (signal?.aborted) throw new DOMException('aborted', 'AbortError')
   }
 
-  stage('checking')
-  let status = await detectOllama(signal)
-  ensureAlive()
-  let installed = false
-
-  if (!status.running) {
-    stage('starting')
-    try {
-      await startOllama()
-      status = await waitForOllama(20_000)
-    } catch {
-      status = { running: false, models: [] }
-    }
-    ensureAlive()
-
-    if (!status.running) {
-      stage('installing')
-      await installOllama()
-      installed = true
-      ensureAlive()
-      stage('starting')
-      await startOllama()
-      status = await waitForOllama(30_000)
-    }
-    if (!status.running) {
-      throw new Error(translate('Ollama 已安装但服务没有启动，请重试或重启应用。'))
-    }
-  }
+  const { status, installed } = await prepareOllamaRuntime(signal, stage)
 
   let downloaded = false
   if (!status.models.some((item) => item.name === model)) {

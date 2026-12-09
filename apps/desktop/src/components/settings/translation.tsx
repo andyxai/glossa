@@ -10,8 +10,8 @@ import {
 import { useI18n } from '../../lib/i18n'
 import { useContext, useState, useEffect } from 'react'
 import { hasBookSetting, deleteSetting } from '../../lib/settings'
-import { platformCapabilities } from '../../lib/capabilities'
 import { SettingsScopeContext, messageOf } from './contracts.tsx'
+import { FormSelect } from '../ui/FormSelect'
 
 const GLOSSARY_PLACEHOLDER =
   '每行一条：原文 = 译文\n例如：attention = 注意力\n空行与 # 开头的行会被忽略'
@@ -144,7 +144,7 @@ export const TranslationSection = () => {
           <h4>{t('语言')}</h4>
           <label className="settings-slot-scope">
             <span>{t('作用范围')}</span>
-            <select
+            <FormSelect
               value={useBook ? 'book' : 'global'}
               disabled={busy !== null}
               onChange={(event) =>
@@ -157,13 +157,13 @@ export const TranslationSection = () => {
                   {scope.bookTitle ? t('本书：{title}', { title: scope.bookTitle }) : t('本书')}
                 </option>
               )}
-            </select>
+            </FormSelect>
           </label>
         </div>
         <div className="ai-grid">
           <label className="ai-field">
             <span>{t('目标语言')}</span>
-            <select
+            <FormSelect
               value={settings.targetLang}
               disabled={busy !== null}
               onChange={(event) =>
@@ -177,7 +177,7 @@ export const TranslationSection = () => {
                   {target.label}
                 </option>
               ))}
-            </select>
+            </FormSelect>
           </label>
         </div>
         <p className="settings-ai-note">
@@ -186,15 +186,11 @@ export const TranslationSection = () => {
           )}
         </p>
         <p className="settings-ai-note">
-          {platformCapabilities().fullBookTranslation
-            ? t(
-                '划词、按章与全文翻译都使用「AI 服务」中配置的服务商。本地 Ollama / LM Studio 勾选「无需 Key」即可离线使用；目标语言支持本书覆盖，术语表始终全局共享。',
-              )
-            : t(
-                '划词与按章翻译都使用「AI 服务」中配置的在线服务商；目标语言支持本书覆盖，术语表始终全局共享。',
-              )}
-          {hasOverride && !useBook ? t('本书仍有覆盖，会继续优先生效。') : ''}
+          {t('选段翻译的来源和按章翻译的默认服务商都在「AI 与模型」中设置。')}
         </p>
+        {hasOverride && !useBook && (
+          <p className="settings-ai-note">{t('本书仍有覆盖，会继续优先生效。')}</p>
+        )}
         {hasOverride && scope.bookId && (
           <div className="ai-actions">
             <button

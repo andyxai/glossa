@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   listImageFiles,
   pickImageFolder,
@@ -8,6 +8,7 @@ import {
   type ImageFileEntry,
 } from '../lib/api'
 import {
+  countImageSequenceIssues,
   imageFileName as fileName,
   sortImagePaths,
   type ImageBookSort,
@@ -51,6 +52,7 @@ export const ImageBookDialog = ({
   const sortModeRef = useRef<ImageBookSort>('name')
   const fileMetadata = useRef(new Map<string, ImageFileEntry>())
   const [items, setItems] = useState(() => sortImagePaths([...new Set(paths)], 'name'))
+  const sequenceIssues = useMemo(() => countImageSequenceIssues(items), [items])
   const [sortMode, setSortMode] = useState<ImageBookSort>('name')
   const [readingTimes, setReadingTimes] = useState(paths.length > 0)
   const [title, setTitle] = useState(initialTitle)
@@ -258,6 +260,11 @@ export const ImageBookDialog = ({
         </div>
       </div>
 
+      {(sequenceIssues.missing > 0 || sequenceIssues.repeated > 0) && (
+        <p role="status" className="dialog-hint">
+          {t('按文件名编号推测可能缺 {missing} 页，有 {repeated} 张编号重复。', sequenceIssues)}
+        </p>
+      )}
       {items.length === 0 ? (
         <div className="image-book-empty">
           <PlusIcon width={22} height={22} />
