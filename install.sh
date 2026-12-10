@@ -149,10 +149,13 @@ install_macos() {
 }
 
 install_linux() {
+  local args=(install --no-remove -y)
+  # A source build may have the same app version as the installed release.
+  if [[ $source_build == 1 ]]; then args+=(--reinstall); fi
   if [[ $EUID == 0 ]]; then
-    apt-get install --no-remove -y "$artifact"
+    apt-get "${args[@]}" "$artifact"
   else
-    sudo apt-get install --no-remove -y "$artifact"
+    sudo apt-get "${args[@]}" "$artifact"
   fi
   printf 'Installed Glossa. Launch it from your app menu or run glossa.\n'
 }
