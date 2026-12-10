@@ -47,7 +47,7 @@ case "$1" in
     test "$(dpkg-deb -f "$package" Version)" = "$version"
     test "$(dpkg-deb -f "$package" Architecture)" = "$architecture"
     dpkg-deb --fsys-tarfile "$package" | tar -tf - > "$work/contents"
-    for required in /usr/bin/glossa cedict.sqlite3 wordnet.sqlite3; do
+    for required in usr/bin/glossa cedict.sqlite3 wordnet.sqlite3; do
       phase="verify $required in $platform"
       if ! grep -qiF "$required" "$work/contents"; then
         paths=$(awk '/bin\/|dict|sqlite/ { print }' "$work/contents" | sed -n '1,20p' | paste -sd ' ' -)
