@@ -85,6 +85,19 @@ jobs:
             args+=(--android-version-code "$ANDROID_VERSION_CODE")
           fi
           npm run release:all -- "${args[@]}"
+      - name: Smoke test the desktop install command
+        if: matrix.platform != 'android'
+        shell: bash
+        env:
+          TARGET_PLATFORM: ${{ matrix.platform }}
+        run: |
+          export GLOSSA_INSTALL_APP_DIR="$RUNNER_TEMP/glossa-install-smoke"
+          bash ./install.sh
+          case "$TARGET_PLATFORM" in
+            macos) test -x "$GLOSSA_INSTALL_APP_DIR/Glossa.app/Contents/MacOS/glossa" ;;
+            windows) test -f "$(cygpath -u "$LOCALAPPDATA")/Glossa/glossa.exe" ;;
+            linux) command -v glossa ;;
+          esac
       - uses: actions/upload-artifact@v6
         with:
           name: glossa-${{ matrix.name }}

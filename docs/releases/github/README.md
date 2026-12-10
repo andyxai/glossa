@@ -1,109 +1,154 @@
 <p align="center">
-  <img src="assets/glossa.png" width="72" height="72" alt="">
+  <img src="assets/glossa.png" width="56" height="56" alt="">
 </p>
-<h1 align="center">Glossa</h1>
-<p align="center"><strong>AI that searches your books and shows its sources.</strong></p>
-<p align="center">Ask across your library, translate in the reader, and turn chapters into practice. Use an online model, local Ollama, or a supported CLI.</p>
-<p align="center">
-  <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Download Glossa</strong></kbd></a>
-  &nbsp; · &nbsp; <a href="#why-does-alice-follow-the-white-rabbit">See Glossa in action</a>
-  &nbsp; · &nbsp; <a href="#set-up-ai">Set up AI</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">Source code</a>
-</p>
+
+# Glossa · Open-source EPUB and PDF reader with AI translation
+
+Translate EPUB and PDF in the reader, ask your books questions with clickable citations, and turn chapters into practice. Glossa keeps your library on your device. The desktop app can also convert scans with OCR and supports plugins.
+
+**Run AI locally on a Windows PC or Mac.** Load a model such as Qwen4-35B-A3B in Unsloth Studio and use it in Glossa for in-book translation, questions, and summaries.
+
+[**Install Glossa**](#install-glossa) · [See AI in action](#ai-in-action) · [Run Qwen4 locally](#run-qwen4-locally-with-unsloth-studio) · [Try the browser demo locally](#try-glossa-locally) · [Multilingual reading](#multilingual-reading) · [Plugin design](#plugin-first-design)
+
 <p align="center" dir="ltr">
   <strong lang="en">English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
-## Why does Alice follow the White Rabbit?
+## AI in action
 
-[![Glossa desktop showing the opening of Alice’s Adventures in Wonderland and a sample answer with a clickable source](assets/demo-reader.webp)](assets/demo-reader.webp)
+### Translate EPUB and PDF while you read
 
-Glossa shows the answer beside the book. Click the source in the desktop app to open the passage in Chapter 1. The screenshot shows a sample answer.
+Select a phrase or paragraph in an EPUB or a PDF with selectable text. For formats such as EPUB, translate a whole chapter from the reader toolbar and see the translation under each source paragraph. Desktop also offers full-book translation for supported formats. Set a target language per book and use a glossary for recurring names or technical terms. You can reopen saved translations on your device.
 
-### What Glossa can do with your books
+[![English text from Alice’s Adventures in Wonderland with Thai translation beneath each paragraph in the Glossa desktop reader](assets/demo-ai-translation.webp)](assets/demo-ai-translation.webp)
 
-- **Find the evidence behind an answer.** Ask “Where does the author explain this?” Glossa retrieves relevant passages and can flag missing or weak citations. Click a source to reopen the relevant part of the book.
-- **Compare books with your notes in view.** On desktop, try “How do these two books define the same idea?” Open the assistant from your library to search indexed passages, highlights, notes, and knowledge pages. In the reader, use a passage or chapter to narrow the context.
-- **Translate where you read.** Select a passage or translate a chapter from the reader. Set a target language and glossary under **Language & translation**. Saved translations can be reopened on the device.
-- **Turn scans into reflowable books.** On desktop, run OCR locally, review the recognized text against the scan, and export EPUB, Markdown, or reflowed PDF.
-- **Turn a chapter into a study session.** On desktop, compile linked chapter notes and concept maps, generate questions, get feedback on an explanation in your own words, and schedule spaced review with FSRS.
+Chapter translation in Glossa’s browser demo, with simulated English-to-Thai translations.
 
-## Set up AI
+### Ask a book and jump to the source
 
-Open **Settings → AI & models**, or click **AI & models** beside the assistant’s message box. Pick a setup that fits how you read.
+Try “Why does Alice follow the White Rabbit? Show me the passage.” Glossa retrieves relevant text, and the citation in the answer opens that passage in the book. On desktop, you can also ask across indexed books, highlights, notes, and knowledge pages. Narrow the scope to a passage or chapter for a closer reading.
 
-1. **Online LLM API · desktop and Android.** Under **Providers → Add provider**, choose an Anthropic or Gemini preset, or enter the API type and Base URL for an OpenAI-compatible service. Fill in the model ID and API key. Add the provider, then select it under **Assistant → Default provider** and choose **Save AI settings**.
-2. **Local model · desktop.** Under **Local models**, use Ollama to download or connect a model. To use Unsloth Studio, load a model in Studio, then enter the model name and Studio API key in Glossa. Use **Disable online AI calls** to limit Glossa to local models.
-3. **CLI · desktop.** Install and sign in to Codex, Claude Code, Qwen Code, or Qoder in a terminal. Under **Installed CLI tools**, click **Detect CLI tools again**, or use **Choose executable**. Select text in a book, open the assistant, select your CLI under **Source for this turn**, and review the send preview. Glossa hands the question and the selected excerpt you approve to the CLI. The CLI uses its configured account and online service for inference.
+[![Glossa desktop reader showing Alice’s Adventures in Wonderland beside a sample AI answer with a Go to source link](assets/demo-reader.webp)](assets/demo-reader.webp)
 
-[![Desktop AI settings showing separate task defaults and a detected Codex CLI](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+In this sample answer, **Go to source** reopens the cited passage in *Alice’s Adventures in Wonderland*.
 
-**Try it in a book.** Open **Ask assistant** to ask a question, select text for translation or key points, or use the translation button for a chapter. On desktop, leave assistant Q&A on **Use the default AI service** for whole-book or library retrieval. For a focused question, select a passage and choose a CLI or online provider for that turn. For example, use the default provider for library Q&A, Ollama for passage translation, and Codex for key points. The desktop app lets you save those preferences under **Default sources by task**.
+### Extract key points and practice what you read
 
-## Reading in other languages
+On desktop, select a passage to summarize its key points, or compile a chapter into knowledge pages and a concept graph with links to the source. Generate practice questions from the reading, or explain an idea in your own words and get feedback in a Feynman exercise. Add material to review and Glossa schedules spaced repetition using FSRS.
+
+[![Glossa desktop chapter quiz with a submitted answer, explanation, and link to the source in the Simplified Chinese interface](assets/demo-ai-quiz.webp)](assets/demo-ai-quiz.webp)
+
+A sample chapter quiz in the Simplified Chinese interface. Once you submit an answer, you can read the explanation and open the source passage.
+
+## Install Glossa
+
+Paste this single command into a terminal to install Glossa directly. On Windows, use Git Bash.
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+If you already have a clone, run `bash ./install.sh` from its root instead.
+
+The script downloads the matching installer from the pinned public release `v0.2.0-rc.1`, verifies its SHA-256 checksum, and installs it without Node.js or Rust.
+
+| System | Installation |
+| --- | --- |
+| macOS (Apple Silicon or Intel) | `~/Applications/Glossa.app` |
+| Windows x64 | NSIS installs for the current user |
+| Debian or Ubuntu (x64 or ARM64) | `apt` installs the package and may prompt for `sudo` access |
+
+This release candidate has unnotarized macOS packages and an unsigned Windows installer. Its Android APK and Chrome ZIP are available for manual download. [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [GitHub Releases](https://github.com/andyxai/glossa/releases)
+
+## Try Glossa locally
+
+Run the browser demo with **Node.js 24+** and **Python 3**.
+
+```bash
+git clone https://github.com/andyxai/glossa.git
+cd glossa
+npm ci
+npm run demo
+```
+
+Open <http://127.0.0.1:4173>. Browse the sample books, select a passage, and explore the translation and assistant controls. This local preview uses a simulated backend and needs no account or API key.
+
+### Build from source
+
+To build and install the desktop app from your current checkout, run `bash ./install.sh --source`. This requires Node.js 24+, stable Rust, and the Tauri prerequisites for your platform.
+
+- **macOS, Windows, or Linux.** Install the Tauri prerequisites for your OS, then run `npm run dev` in the same checkout.
+- **Android.** Set up the Android toolchain and build the app using the development guide.
+- **Chrome.** Run `npm run build:chrome` after `npm ci`. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select `apps/chrome/dist`.
+
+[Desktop and Android build guide (Simplified Chinese)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)
+
+## Set up AI on desktop or Android
+
+### Run Qwen4 locally with Unsloth Studio
+
+On a Windows x64 PC or an Apple Silicon Mac, pick a Qwen4-35B-A3B quantization that fits your hardware.
+
+1. In Unsloth Studio, search for `unsloth/Qwen4-35B-A3B-GGUF` in the model hub. Download and load the model, then create a local API key under **Settings → API**. [Unsloth’s Qwen4 setup guide](https://unsloth.ai/docs/models/qwen4) · [Unsloth’s local API guide](https://unsloth.ai/docs/basics/api)
+2. In Glossa, open **Settings → AI & models → Local models → Configure Unsloth**. Enter the model ID reported by Unsloth’s `/v1/models` endpoint. Glossa prefills `http://127.0.0.1:8888/v1`. Use the port shown in Studio if it differs, then click **Add**.
+3. In the new provider card, paste the Studio API key and click **Save key**. Choose **Set as default**, then **Save AI settings**. If you already set a source for a specific task, select Unsloth in **Default sources by task**. Open an EPUB and translate a passage or ask a question. To restrict Glossa’s AI requests to local models, enable **Disable online AI calls**.
+
+Glossa can also connect to Ollama under **Local models**. For online AI on desktop or Android, add a provider such as Anthropic, Gemini, or an OpenAI-compatible endpoint under **Settings → AI & models**.
+
+On desktop, you can set different sources for book Q&A, passage translation, and key-point extraction. For example, use an online model for cited Q&A, local Ollama for passage translation, and Codex for key points. Supported CLI tools include Codex, Claude Code, Qwen Code, and Qoder. For a CLI question about selected text, Glossa shows the excerpt and question for approval before sending. Keep the default AI service selected for desktop Q&A across a book or library. [AI setup guide](https://github.com/andyxai/glossa/blob/main/docs/AI_ASSISTANT_GUIDE.md#5-set-up-ai)
+
+[![Glossa desktop AI settings showing task defaults and a detected Codex CLI](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+
+Books, reading progress, and annotations are stored on your device. AI is optional. Online providers may receive your question, selected text, or retrieved excerpts. CLI tools use their own provider and account settings.
+
+## Multilingual reading
+
+- **Keep your menus, AI answers, and book translations in the languages you choose.** The app includes English, Simplified and Traditional Chinese, Japanese, Korean, Arabic, Spanish, and Brazilian Portuguese. Follow the device language or choose one in Settings. Set the AI answer language and each book’s translation target independently. Translation targets also include Thai, French, and Russian.
+- **Read the original in its own layout.** Glossa can preserve Japanese vertical text and furigana when they are present in the EPUB. Arabic menus use a right-to-left layout. The reader and translation view can display right-to-left text alongside left-to-right text. Available page layouts depend on the book format.
+- **Use a model that knows the language you’re reading.** Keep the menus in English, for example, and select Thai as an English book’s translation target. You can also select text in a Thai book and translate it into English. Coverage and quality depend on the selected model. The offline dictionaries cover English (WordNet) and Chinese–English (CC-CEDICT) when installed. Desktop lookup plugins can add sources for other languages.
+
+The screenshots show a Japanese EPUB with vertical text and furigana, and English, Japanese, and Spanish books in Glossa for Chrome.
 
 <p align="center" dir="ltr">
-  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Japanese EPUB with vertical text and ruby annotations in Glossa for Chrome"></a>
+  <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Japanese EPUB with vertical text and furigana in Glossa for Chrome"></a>
   <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="Glossa for Chrome library showing three EPUBs in English, Japanese, and Spanish"></a>
 </p>
 
-Vertical Japanese text with pronunciation guides, alongside a multilingual library in Glossa for Chrome.
-
 **Sample books** · [Alice’s Adventures in Wonderland](https://www.gutenberg.org/ebooks/11) · [Night on the Galactic Railroad](https://www.aozora.gr.jp/cards/000081/card456.html) · [Don Quijote](https://www.gutenberg.org/ebooks/2000) · [White Rabbit illustration by John Tenniel](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
-## Download and install
+## Plugin-first design
 
-Open [GitHub Releases](https://github.com/andyxai/glossa/releases) and choose the installer for your platform. Each release lists the platforms and architectures tested. GitHub displays a SHA-256 digest for each installer. Pre-releases are for testing and may have upgrade or signing limitations.
+Glossa connects reading and study features to the host through versioned plugin interfaces. Built-in plugins supply reading formats, text layouts, local OCR, and review scheduling. Each plugin declares its capabilities in a manifest, and the host resolves providers and attaches their contributions.
 
-| Platform | Installation |
-| --- | --- |
-| macOS | Open the matching DMG and drag Glossa to Applications. Choose Apple Silicon or Intel as indicated in the release notes. |
-| Windows | Run the MSI or EXE for your architecture, when available. |
-| Linux | Choose the DEB, RPM, or AppImage offered for your distribution and architecture. |
-| Android | Download the APK matching your device. Android may ask you to allow installation from the app you used to open it. |
-| Desktop Chrome | Extract the Chrome ZIP. Open `chrome://extensions`, enable Developer mode, and use **Load unpacked** on the extracted folder. Open Glossa from the extensions menu. |
+The desktop SDK lets you add a dictionary lookup for a language you read, a quiz generator, an export format for annotations, a theme, or a settings panel. Plugins can also contribute tools for the assistant. Executable third-party plugins run inside a sandboxed iframe. The host validates the manifest and checks permissions for calls through its API. [Plugin architecture](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_ARCHITECTURE.md) · [Plugin developer guide](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_DEVELOPER_GUIDE.md) · [Runnable plugin example](https://github.com/andyxai/glossa/blob/main/extensions/plugins/hello-frame/README.md)
 
-## Features by platform
+## Convert a scanned PDF to EPUB with local OCR
 
-| Capability | Desktop app | Android app | Chrome extension |
+On desktop, open **Convert and save as…** in the library and choose the OCR workflow for a scanned PDF or a folder of book photos. Review recognized text against the original pages, then export a reflowable EPUB, Markdown, or reflowed PDF. The first run may download models and runtime dependencies. Reflowed PDF export requires Calibre. For batch conversion and page ranges, use the `glossa-convert` CLI. [Conversion and CLI guide (Simplified Chinese)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md#%E6%89%AB%E6%8F%8F%E4%B9%A6%E5%91%BD%E4%BB%A4%E8%A1%8C)
+
+## Platforms and reading formats
+
+| | Desktop app | Android app | Chrome extension |
 | --- | --- | --- | --- |
-| File import and offline reading | EPUB, PDF, TXT, Markdown, HTML, DOCX, and supported ebook and comic formats | EPUB, PDF, and other supported local formats | EPUB and PDF |
-| Reading tools | Folder scan, bookmarks, highlights and notes, reading progress | Folder scan, bookmarks, highlights and notes, reading progress | Contents, bookmarks, reading progress |
-| Offline dictionary | WordNet and CC-CEDICT in standard builds | WordNet and CC-CEDICT in standard builds | — |
-| Translation and book Q&A | Configured online providers, supported local models or CLI tools | Configured online providers | — |
-| Desktop study workspace | Chapter notes, wiki pages, concept graph, practice questions, Feynman-style recall, and FSRS review | — | — |
+| Read offline | EPUB, PDF, TXT, Markdown, HTML, DOCX, and other supported ebooks and comics | EPUB, PDF, and other supported local formats | EPUB and PDF |
+| Reading tools | Bookmarks, highlights, notes, and offline dictionaries when installed | Bookmarks, highlights, notes, and offline dictionaries when installed | Table of contents, bookmarks, and reading progress |
+| AI sources | Local models via Unsloth Studio or Ollama, online providers, and supported CLI tools | Online providers | — |
+| Translation and cited Q&A | Passage, chapter, and full-book translation, plus cited Q&A | Passage and chapter translation, plus cited Q&A with an online provider | — |
+| OCR, study, and third-party plugins | Local OCR with page review, chapter practice, FSRS review, and desktop plugins | — | — |
 
-The interface includes English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Arabic, Spanish, and Brazilian Portuguese. It follows the device or browser language by default, with English as the fallback and a manual override.
+Chrome stores its library in the current browser profile.
 
-Books, notes, and reading progress are stored locally. Chrome stores its own library in the current browser profile. AI is optional. Requests to an online provider can include the selected text, question, and relevant excerpts retrieved from the book or notes. Desktop CLI tools follow their own data-handling settings.
+## Documentation and source
 
-## How Glossa compares
-
-| Project | What it emphasizes |
-| --- | --- |
-| [calibre](https://www.calibre-ebook.com/about) | Ebook collection management, metadata, format conversion, and transfer to reading devices. |
-| [KOReader](https://koreader.rocks/doc/topics/README.md.html) | Multi-format document reading on E Ink devices, including layout controls for fixed-page and reflowable formats. |
-| [Readest](https://readest.com/docs) | Cross-platform reading with parallel reading, text-to-speech, translation and lookup, and library and reading-progress sync. |
-| **Glossa** | A workflow from reading and annotating a passage to checking a cited answer, organizing chapter knowledge, and practicing recall on desktop. |
-
-## Architecture
+[Documentation](https://github.com/andyxai/glossa/blob/main/docs/README.md) · [Glossa 0.2.0 notes](https://github.com/andyxai/glossa/blob/main/docs/releases/v0.2.0.md) · [Contributing](https://github.com/andyxai/glossa/blob/main/CONTRIBUTING.md) · [Versioned source](https://github.com/andyxai/glossa/tree/source/0.2.0) · [llms.txt](https://github.com/andyxai/glossa/blob/main/llms.txt)
 
 ```mermaid
 flowchart LR
-    A["Import a book or document"] --> B["Reader: render, navigate, anchor selections"]
+    A["Open an EPUB or PDF"] --> B["Reader: render, navigate, anchor selections"]
     B --> C["Local library: highlights, notes, and progress"]
-    B --> D["Native apps: dictionary, translation, and cited Q&A"]
-    C --> E["Desktop: chapter knowledge, practice, and review"]
+    B --> D["Native apps: translation and cited Q&A"]
+    C --> E["Desktop: chapter notes, practice, and review"]
     D --> B
-    E --> B
 ```
 
-- **Reading engine.** The shared reader selects a format handler and gives bookmarks, highlights, and citations locators back into the originating document. EPUB and PDF rendering build on Foliate JS and PDF.js.
-- **Native apps.** React renders the reader, library, and study tools. Tauri and Rust handle system access and persistence, with SQLite for library records, annotations, and study data.
-- **Knowledge and AI.** A retrieval layer finds passages within the selected scope. The AI gateway routes translation and questions to the configured provider. The desktop knowledge and review layers use chapter records and source locations to organize study material.
-- **Desktop extensions.** Manifest-defined plugins attach to host capabilities. Executable third-party panels run in a sandboxed iframe with host permission checks.
-- **Browser extension.** The Manifest V3 extension bundles the EPUB and PDF reader and uses IndexedDB for files, bookmarks, and progress in Chrome.
-
-## License
-
-Glossa is licensed under AGPL-3.0-only. Each distributed build's release notes identify where to obtain its corresponding source. Third-party components retain their own notices.
+Glossa is licensed under [AGPL-3.0-only](https://github.com/andyxai/glossa/blob/main/LICENSE). The plugin API is licensed under [MIT](https://github.com/andyxai/glossa/blob/main/packages/plugin-api/LICENSE). [Third-party notices](https://github.com/andyxai/glossa/blob/main/NOTICE)

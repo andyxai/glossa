@@ -4,6 +4,8 @@
 
 ## 1. 环境与启动
 
+在仓库根目录运行 `bash ./install.sh`，下载并校验仓库指定的桌面发布包，再安装到本机。Windows 使用 Git Bash。要安装当前检出的源码，运行 `bash ./install.sh --source`。后者会安装锁定的 npm 依赖、准备内置词典，并用下列平台工具链构建和安装。 [Tauri 平台构建依赖](https://v2.tauri.app/start/prerequisites/)
+
 桌面和 Android 的 Cargo features、界面能力、AI 来源及助手工具权限在 [platform-profiles.json](../apps/desktop/platform-profiles.json) 维护。`npm run dev`、桌面和 Android 打包、Rust 测试与发布脚本共用这份配置。新增端侧能力时先改对应 profile。Cargo 构建拒绝与目标端冲突的 feature，Android 收包会检查模型资产与 CLI 原生命令。
 
 Android 保留在线 LLM、选段和按章翻译。问答由本机 Glossa 助手执行配置中的只读工具，包括检索原文和标注，读取本机知识页与定位依据。选择不同在线服务也会沿用这套工具权限。桌面模型和 CLI 配置可随备份保存，Android 仅提供当前端支持的来源。
@@ -83,7 +85,7 @@ node scripts/glossa-convert.mjs ./scan.pdf --output ./output --formats epub,pdf,
 
 `npm run test:ui` 每次构建当前源码，不能仅复用 `tools/e2e/out/site` 里的旧页面。只调单场景时，可先运行 `python3 tools/e2e/build-site.py`，再运行 `node tools/e2e/checks/run.mjs --only=project-dialog`。工装细节见 [E2E README](../tools/e2e/README.md)。
 
-知识和学习各有专项入口 `bash scripts/acceptance-knowledge.sh` 与 `bash scripts/acceptance-learning.sh`。按涉及的业务选跑。历史分期验收方法见[迭代记录](https://github.com/andyxai/glossa/tree/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/README.md)，日常合作者走本页的公共入口。
+知识和学习各有专项入口 `bash scripts/acceptance-knowledge.sh` 与 `bash scripts/acceptance-learning.sh`。按涉及的业务选跑。历史分期验收方法见[迭代记录](history/iterations/README.md)，日常合作者走本页的公共入口。
 
 ## 3. 修改代码的落点
 
