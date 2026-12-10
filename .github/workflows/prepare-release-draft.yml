@@ -1,32 +1,24 @@
-name: Prepare Glossa v0.2.0 release draft
+name: Attach verified Glossa v0.2.0 installers
 
 on:
   push:
     branches: ['release/0.2.0-draft']
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
-  draft:
+  upload:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Create or find the unpublished release
+      - name: Attach reviewed packages to the unpublished release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          SOURCE_SHA: 6c2b96df1c91d28e147ba49a71b99db09e174db1
-        run: |
-          test "$GH_REPO" = andyxai/glossa
-          tag=v0.2.0
-          releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100")
-          url=$(jq -rs --arg tag "$tag" '[.[][] | select(.tag_name == $tag)][0].html_url // empty' <<< "$releases")
-          if [[ -z "$url" ]]; then
-            url=$(gh release create "$tag" --draft --target "$SOURCE_SHA" --title "Glossa $tag" --notes-file docs/releases/v0.2.0-draft-notes.md)
-          fi
-          echo "::notice title=Glossa v0.2.0 release::$url"
+        run: bash scripts/upload-release-assets.sh
