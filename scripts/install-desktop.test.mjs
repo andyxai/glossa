@@ -40,7 +40,14 @@ const hasBash = Boolean(bash && spawnSync(bash, ['--version'], { stdio: 'ignore'
 
 function runInstaller(
   t,
-  { os, arch, tamperManifest = false, standalone = false, verifyMockInstaller = false },
+  {
+    os,
+    arch,
+    tamperManifest = false,
+    standalone = false,
+    sourceBuild = false,
+    verifyMockInstaller = false,
+  },
 ) {
   const directory = mkdtempSync(path.join(tmpdir(), 'glossa-install-test-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
@@ -88,6 +95,15 @@ esac`,
   for (const command of ['hdiutil', 'apt-get', 'sudo']) {
     shellFile(`bin/${command}`, `printf '%s\\n' '${command}' >> installs.log\nexit 99`)
   }
+  if (sourceBuild) {
+    mkdirSync(file('scripts'))
+    shellFile(
+      'scripts/install-desktop-source.sh',
+      'build_desktop_from_source() { artifact="$work/glossa.deb"; touch "$artifact"; }',
+    )
+    shellFile('bin/sudo', 'exec "$@"')
+    shellFile('bin/apt-get', 'printf "%s\\n" "$*" >> installs.log')
+  }
 
   // Only the positive dispatch test substitutes a digest for its executable stub.
   // Manifest and tamper tests hash the bytes the downloader actually wrote.
@@ -115,7 +131,7 @@ console.log(digest + '  -')
       '-c',
       `
 export PATH="$PWD/bin:$PATH" GLOSSA_INSTALL_APP_DIR="$PWD/Applications"
-${standalone ? 'exec /bin/bash -c "$(cat ./install.sh)"' : 'exec /bin/bash ./install.sh'}
+${standalone ? 'exec /bin/bash -c "$(cat ./install.sh)"' : `exec /bin/bash ./install.sh${sourceBuild ? ' --source' : ''}`}
 `,
     ],
     {
@@ -185,3 +201,11 @@ test(
     assert.deepEqual(result.installs, ['/S|/S'])
   },
 )
+
+test('a Linux source install replaces a package with the same version', { skip: !hasBash }, (t) => {
+  const result = runInstaller(t, { os: 'Linux', arch: 'x86_64', sourceBuild: true })
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(result.downloads, [])
+  assert.equal(result.installs.length, 1)
+  assert.match(result.installs[0], /^install --no-remove -y --reinstall .*\/glossa\.deb$/)
+})
