@@ -1,14 +1,13 @@
 <p align="center">
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
-<h1 align="center">Glossa</h1>
-<p align="center"><strong>Uma IA que pesquisa nos seus livros e mostra as fontes.</strong></p>
-<p align="center">Faça perguntas sobre a biblioteca, traduza no leitor e transforme capítulos em exercícios. Use um modelo on-line, o Ollama local ou uma CLI compatível.</p>
+<h1 align="center">Glossa — Leitor de EPUB e PDF de código aberto</h1>
+<p align="center"><strong>Traduza enquanto lê e faça perguntas sobre o livro. As citações levam ao trecho original.</strong></p>
+<p align="center">Leia off-line no computador, no Android ou no Chrome. No aplicativo para computador, você pode converter PDF digitalizado em EPUB com OCR local e estudar com revisão espaçada.</p>
 <p align="center">
-  <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Baixar Glossa</strong></kbd></a>
+  <a href="#experimentar-a-demo"><strong>Experimentar a demo</strong></a>
   &nbsp; · &nbsp; <a href="#por-que-alice-segue-o-coelho-branco">Glossa em ação</a>
   &nbsp; · &nbsp; <a href="#configurar-a-ia">Configurar a IA</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">Código-fonte</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <strong lang="pt-BR">Português do Brasil</strong>
@@ -25,14 +24,30 @@ A resposta aparece ao lado do livro. No computador, abra a referência para ir a
 - **Encontre o trecho que sustenta a resposta.** Pergunte «Onde o autor explica essa ideia?». O Glossa busca trechos relevantes e pode sinalizar quando faltam referências ou quando o apoio é fraco. Abra a fonte para voltar ao texto original.
 - **Compare livros com suas anotações em mãos.** No computador, abra o assistente na biblioteca e pergunte «Como esses dois livros definem o mesmo conceito?». Ele pode pesquisar trechos indexados, destaques, anotações e páginas de conhecimento. No leitor, delimite a pergunta a um trecho ou capítulo.
 - **Traduza enquanto lê.** Selecione um trecho ou traduza um capítulo pela barra do leitor. Defina o idioma de destino e o glossário em **Idioma e tradução**. As traduções salvas podem ser reabertas no aparelho.
+- **Converta PDF digitalizado em EPUB com OCR local.** No computador, confira o texto reconhecido lado a lado com a página digitalizada e exporte para EPUB, Markdown ou PDF com texto ajustável.
 - **Transforme um capítulo em uma sessão de estudo.** No computador, organize notas com fontes e mapas conceituais, gere questões, receba comentários sobre uma explicação sua e agende revisões espaçadas com FSRS.
+
+## Experimentar a demo
+
+Com **Node.js 24 ou superior** e **Python 3**, rode estes comandos no terminal.
+
+```bash
+git clone https://github.com/andyxai/glossa.git
+cd glossa
+npm ci
+npm run demo
+```
+
+Abra <http://127.0.0.1:4173>. A demo usa livros de exemplo e respostas de IA simuladas. Você pode navegar, selecionar texto e experimentar a interface de tradução sem conta nem chave de API.
+
+Para compilar o aplicativo a partir do código-fonte, consulte o guia. Os instaladores ficarão disponíveis no GitHub Releases quando forem publicados. [Guia de desenvolvimento (em chinês)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md) · [GitHub Releases](https://github.com/andyxai/glossa/releases)
 
 ## Configurar a IA
 
 Abra **Configurações → IA e modelos**, também pelo botão ao lado do campo do assistente. Escolha como começar.
 
 1. **API de LLM on-line · computador e Android.** Adicione um provedor. Escolha uma predefinição como Anthropic ou Gemini, ou informe o tipo de API e a Base URL de um serviço compatível com OpenAI. Preencha o ID do modelo e a chave de API. Selecione o provedor adicionado como padrão do assistente e salve as configurações de IA.
-2. **Modelo local · computador.** Em **Modelo local (Ollama)**, escolha um modelo e baixe e ative, ou conecte o modelo já instalado e defina-o como padrão. Para um servidor compatível no aparelho, informe o ID do modelo e um endereço local como `http://127.0.0.1:11434/v1`. Use a opção sem chave só quando o servidor não exigir autenticação. Desative as chamadas de IA on-line para restringir o Glossa a modelos locais.
+2. **Modelo local · computador.** Em **Modelos locais**, use o Ollama para baixar um modelo ou se conectar a um modelo instalado. Para usar o Unsloth Studio, carregue o modelo no Studio e informe o nome do modelo e a chave de API do Studio no Glossa. Ative **Desativar chamadas de IA on-line** para usar apenas modelos locais.
 3. **CLI · computador.** Instale e faça login no Codex, Claude Code, Qwen Code ou Qoder no terminal. Detecte as ferramentas CLI novamente nas configurações ou selecione o executável. Selecione um trecho, escolha a CLI como fonte dessa solicitação e confira a prévia de envio. O Glossa entrega a pergunta e o trecho que você aprovou. A CLI usa a própria conta e o serviço on-line para a inferência.
 
 [![Configurações de IA no computador com fontes padrão por tarefa e a CLI do Codex detectada](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
@@ -50,18 +65,6 @@ Escrita japonesa na vertical com guias de pronúncia e uma biblioteca de exemplo
 
 **Livros de exemplo** · [Alice no País das Maravilhas](https://www.gutenberg.org/ebooks/11) · [Trem noturno da Via Láctea](https://www.aozora.gr.jp/cards/000081/card456.html) · [Dom Quixote](https://www.gutenberg.org/ebooks/2000) · [Ilustração do Coelho Branco por John Tenniel](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
-## Download e instalação
-
-Abra as [versões no GitHub](https://github.com/andyxai/glossa/releases) e escolha o instalador para seu sistema e arquitetura. Cada versão registra as plataformas testadas, e o GitHub exibe o hash SHA-256 de cada arquivo. Versões preliminares são destinadas a testes e podem ter limitações de assinatura ou atualização.
-
-| Plataforma | Instalação |
-| --- | --- |
-| macOS | Abra o DMG para Apple Silicon ou Intel e arraste o Glossa para Aplicativos. |
-| Windows | Execute o MSI ou EXE para sua arquitetura, quando disponível. |
-| Linux | Escolha o DEB, RPM ou AppImage adequado à sua distribuição e arquitetura. |
-| Android | Baixe o APK para seu dispositivo. O Android pode pedir autorização para instalar pelo aplicativo que abriu o arquivo. |
-| Chrome no computador | Extraia o ZIP e abra `chrome://extensions`. Ative o modo do desenvolvedor e use **Carregar sem compactação** para selecionar a pasta. Abra o Glossa no menu de extensões. |
-
 ## Recursos por plataforma
 
 | Recurso | Aplicativo de computador | Aplicativo Android | Extensão do Chrome |
@@ -70,18 +73,10 @@ Abra as [versões no GitHub](https://github.com/andyxai/glossa/releases) e escol
 | Ferramentas de leitura | Busca em pastas, marcadores, destaques, notas e progresso | Busca em pastas, marcadores, destaques, notas e progresso | Sumário, marcadores e progresso |
 | Dicionários off-line | WordNet e CC-CEDICT nos pacotes padrão | WordNet e CC-CEDICT nos pacotes padrão | — |
 | Tradução e perguntas sobre o livro | Serviços on-line configurados, modelos locais ou ferramentas de linha de comando compatíveis | Serviços on-line configurados | — |
+| OCR local para livros digitalizados | Revisão e exportação para EPUB, Markdown ou PDF com texto ajustável | — | — |
 | Ferramentas de estudo | Notas por capítulo, páginas de conhecimento, grafo de conceitos, exercícios, prática no estilo Feynman e revisões com FSRS | — | — |
 
 A interface está disponível em oito idiomas. Por padrão segue o idioma do dispositivo ou navegador, usa o inglês quando o idioma não está disponível e permite a escolha manual. Livros, notas e progresso ficam no dispositivo. A extensão usa o perfil atual do Chrome. A IA é opcional. Ao usar um serviço on-line, o trecho selecionado, a pergunta e os fragmentos relevantes podem ser enviados ao serviço escolhido. As ferramentas de linha de comando seguem suas próprias configurações de tratamento de dados.
-
-## Comparação com projetos semelhantes
-
-| Projeto | Foco |
-| --- | --- |
-| [calibre](https://www.calibre-ebook.com/about) | Organização da biblioteca e dos metadados, conversão de formatos e transferência para leitores digitais. |
-| [KOReader](https://koreader.rocks/doc/topics/README.md.html) | Leitura de vários formatos em telas de tinta eletrônica, com ajustes de página fixa e texto fluido. |
-| [Readest](https://readest.com/docs) | Leitura em várias plataformas, leitura lado a lado, narração, tradução, dicionários e sincronização. |
-| **Glossa** | Conferir fontes durante a leitura e transformar capítulos em notas, exercícios e revisões no computador. |
 
 ## Arquitetura
 
@@ -100,6 +95,11 @@ flowchart LR
 - **Conhecimento e IA.** O mecanismo de busca localiza trechos na seleção solicitada e o gateway direciona a solicitação ao serviço escolhido. As ferramentas de estudo usam registros de capítulos e posições no original.
 - **Plugins de computador.** Conectam-se aos recursos do aplicativo por meio de um manifesto e da interface do anfitrião. Painéis de terceiros rodam em um iframe isolado com validação de permissões.
 - **Extensão do Chrome.** Usa Manifest V3, o motor de leitura compartilhado e IndexedDB para armazenar arquivos, marcadores e progresso.
+
+## Documentação
+
+- [Índice da documentação](https://github.com/andyxai/glossa/blob/main/docs/README.md) · [Guia de contribuição (em inglês)](https://github.com/andyxai/glossa/blob/main/CONTRIBUTING.md)
+- [llms.txt](https://github.com/andyxai/glossa/blob/main/llms.txt) · [Guia para assistentes de IA](https://github.com/andyxai/glossa/blob/main/docs/AI_ASSISTANT_GUIDE.md)
 
 ## Licença
 
