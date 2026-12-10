@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+phase='initialize upload'
+trap 'status=$?; printf "::error title=Draft attachment failed::%s (line %s, exit %s)\n" "$phase" "$LINENO" "$status"' ERR
 
 tag=v0.2.0
 version=${tag#v}
@@ -10,20 +12,24 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/upload" "$work/verify"
 
 test "$GH_REPO" = andyxai/glossa
-gh run view "$run_id" --json headSha,conclusion |
-  jq -e --arg sha "$source_sha" '.headSha == $sha and .conclusion == "success"' >/dev/null
+phase="verify successful workflow $run_id"
+gh api "repos/$GH_REPO/actions/runs/$run_id" |
+  jq -e --arg sha "$source_sha" '.head_sha == $sha and .conclusion == "success"' >/dev/null
 
+phase="find the unpublished $tag release"
 releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100")
 release=$(jq -ers --arg tag "$tag" '[.[][] | select(.tag_name == $tag and .draft)][0] // error("Draft release not found")' <<< "$releases")
 
 fetch_installer() {
   local artifact=$1 extension=$2 destination=$3
   local folder="$work/$artifact"
+  phase="download $artifact"
   gh run download "$run_id" --name "$artifact" --dir "$folder"
   local -a installers
   mapfile -t installers < <(find "$folder" -type f -name "*.$extension")
   test "${#installers[@]}" -eq 1
   local installer=${installers[0]}
+  phase="verify checksum for $artifact"
   (cd "$(dirname "$installer")" && sha256sum -c SHA256SUMS)
   cp "$installer" "$destination"
 }
@@ -35,6 +41,7 @@ for platform in linux-x64 linux-arm64; do
   esac
   package="$work/upload/$filename"
   fetch_installer "glossa-$platform" deb "$package"
+  phase="verify $platform package version, architecture, and contents"
   test "$(dpkg-deb -f "$package" Version)" = "$version"
   test "$(dpkg-deb -f "$package" Architecture)" = "$architecture"
   dpkg-deb -c "$package" > "$work/contents"
@@ -45,12 +52,14 @@ done
 
 windows="$work/upload/Glossa_${version}_x64-setup.exe"
 fetch_installer glossa-windows-x64 exe "$windows"
+phase="verify Windows installer and bundled dictionaries"
 7z t "$windows" > "$work/windows-test"
 7z l "$windows" > "$work/windows-contents"
 for required in glossa.exe cedict.sqlite3 wordnet.sqlite3; do
   grep -qiF "$required" "$work/windows-contents"
 done
 
+phase="verify the Chrome extension"
 gh run download "$run_id" --name glossa-chrome --dir "$work/chrome"
 chrome="glossa-$tag-chrome.zip"
 unzip -tq "$work/chrome/$chrome"
@@ -60,6 +69,7 @@ cp "$work/chrome/$chrome" "$work/upload/$chrome"
 
 for asset in "$work/upload/"*; do
   filename=$(basename "$asset")
+  phase="upload and download $filename"
   if ! jq -e --arg filename "$filename" 'any(.assets[]; .name == $filename)' <<< "$release" >/dev/null; then
     gh release upload "$tag" "$asset"
   fi
