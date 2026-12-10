@@ -66,7 +66,10 @@ jobs:
         if: matrix.platform == 'android'
         shell: bash
         run: |
-          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;29.0.14206865'
+          sdk=${ANDROID_HOME:?Android SDK is required}
+          sdkmanager=$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -n 1)
+          test -x "$sdkmanager"
+          "$sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;29.0.14206865'
           rustup target add aarch64-linux-android
       - run: npm ci
       - name: Build and verify installer
