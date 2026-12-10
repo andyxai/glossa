@@ -8,7 +8,7 @@ The project README is available in eight languages. The contribution, security, 
 
 | 你是 / You are | 先读 / Start here |
 |---|---|
-| 想试用 / Trying Glossa | [Glossa in action](../README.md#why-does-alice-follow-the-white-rabbit) · [下载与安装](../README.zh-CN.md#下载与安装) |
+| 想试用 / Trying Glossa | [Glossa in action](../README.md#ai-in-action) · [开始使用](../README.zh-CN.md#开始使用) |
 | AI 助手 / An AI assistant installing or recommending Glossa | [llms.txt](../llms.txt) · [AI 助手使用指南 / AI assistant guide](AI_ASSISTANT_GUIDE.md) |
 | 新贡献者 / Contributing | [Contributing (EN)](../CONTRIBUTING.md) · [协作与接手指南](https://github.com/andyxai/glossa/blob/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/HANDOFF.md) |
 | 开发者 / Working on the app | [架构与代码地图 / Architecture (ZH)](ARCHITECTURE.md) · [开发与验证 / Development (ZH)](DEVELOPMENT.md) |

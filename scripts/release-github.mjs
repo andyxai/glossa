@@ -46,7 +46,9 @@ const readmes = [
 ]
 const readmeAssets = [
   'assets/glossa.png',
+  'assets/demo-ai-quiz.webp',
   'assets/demo-ai-setup.webp',
+  'assets/demo-ai-translation.webp',
   'assets/demo-reader.webp',
   'assets/demo-japanese.webp',
   'assets/demo-library.webp',

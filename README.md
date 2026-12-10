@@ -140,7 +140,7 @@ Chrome stores its library in the current browser profile.
 
 ## Documentation and source
 
-[Documentation](https://github.com/andyxai/glossa/blob/main/docs/README.md) · [Glossa 0.2.0 notes](https://github.com/andyxai/glossa/blob/main/docs/releases/v0.2.0.md) · [Contributing](https://github.com/andyxai/glossa/blob/main/CONTRIBUTING.md) · [Versioned source](https://github.com/andyxai/glossa/tree/source/0.2.0) · [llms.txt](https://github.com/andyxai/glossa/blob/main/llms.txt)
+[Documentation](https://github.com/andyxai/glossa/blob/main/docs/README.md) · [Glossa 0.2.1 notes](https://github.com/andyxai/glossa/blob/main/docs/releases/v0.2.1.md) · [Contributing](https://github.com/andyxai/glossa/blob/main/CONTRIBUTING.md) · [Versioned source](https://github.com/andyxai/glossa/tree/source/0.2.1) · [llms.txt](https://github.com/andyxai/glossa/blob/main/llms.txt)
 
 ```mermaid
 flowchart LR

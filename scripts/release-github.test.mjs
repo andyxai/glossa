@@ -30,7 +30,9 @@ const languageLabels = [
   ['README.pt-BR.md', 'pt-BR', 'Português do Brasil'],
 ]
 const demoAssets = [
+  'assets/demo-ai-quiz.webp',
   'assets/demo-ai-setup.webp',
+  'assets/demo-ai-translation.webp',
   'assets/demo-japanese.webp',
   'assets/demo-library.webp',
   'assets/demo-reader.webp',
@@ -105,13 +107,15 @@ test('each phase tags only the release notes and checksums in an independent his
   )
 })
 
-test('all eight README pages link to downloads and use native language names', (t) => {
+test('all eight README pages offer a local demo, a releases link, and native language names', (t) => {
   const { dir } = setup(t)
   for (const file of readmes) {
     const body = readFileSync(path.join(dir, file), 'utf8')
     const header = body.split('\n## ', 1)[0]
     assert.match(header, /src="assets\/glossa\.png"/)
-    assert.match(header, /href="https:\/\/github\.com\/andyxai\/glossa\/releases"/)
+    assert.match(body, /\]\(https:\/\/github\.com\/andyxai\/glossa\/releases\)/, file)
+    assert.match(body, /^npm run demo$/m, file)
+    assert.match(body, /http:\/\/127\.0\.0\.1:4173/, file)
     const nav = header.match(/<p align="center" dir="ltr">\n  ([^\n]+)\n/)
     assert.ok(nav)
     const expected = languageLabels.map(([target, locale, label]) => {
@@ -122,10 +126,12 @@ test('all eight README pages link to downloads and use native language names', (
     })
     assert.deepEqual(nav[1].split(' · '), expected)
     for (const asset of demoAssets) assert.ok(body.includes(asset), `${file}: ${asset}`)
-    const aiGuide = body.split('\n## ')[2]
+    const aiGuide = body
+      .split('\n## ')
+      .find((section) => section.includes('assets/demo-ai-setup.webp'))
+    assert.ok(aiGuide, file)
     assert.match(aiGuide, /Ollama/)
     assert.match(aiGuide, /Codex/)
-    assert.match(aiGuide, /demo-ai-setup\.webp/)
     assert.match(body, /```mermaid\nflowchart LR/)
     if (file === 'README.md') assert.doesNotMatch(body.replace(nav[1], ''), /\p{Script=Han}/u)
   }

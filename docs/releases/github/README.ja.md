@@ -9,7 +9,7 @@
   &nbsp; · &nbsp; <a href="#ローカルデモを試す">ローカルデモを試す</a>
   &nbsp; · &nbsp; <a href="#読書の流れで使える-ai">読書で使える AI</a>
   &nbsp; · &nbsp; <a href="#プラットフォーム別の機能">対応プラットフォーム</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">ソースコード</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.1">ソースコード</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <strong lang="ja">日本語</strong> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>

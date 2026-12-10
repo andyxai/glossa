@@ -65,4 +65,6 @@ npm run test:ui
 
 Describe what entry point changed, the visible behavior, data compatibility, the checks you actually ran and any platform you could not verify. Keep changes focused; if you are intentionally changing a public contract, say so explicitly and explain the migration path.
 
+Application versions are set when preparing a release. Bug fixes and compatible improvements within an existing feature use the patch number. Use the [release versioning rules](docs/releases/README.md#版本号) when choosing a version.
+
 Plugins that use only the public `plugin-api` boundary may be distributed under terms of your choice under the [AGPL section 7 exception](LICENSE-EXCEPTION). Glossa kernel modifications remain AGPL-3.0-only; third-party components and dictionary data are listed in [NOTICE](NOTICE).

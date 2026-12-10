@@ -1,6 +1,6 @@
 {
   "name": "@glossa/knowledge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -12,6 +12,6 @@
   },
   "types": "./src/index.ts",
   "dependencies": {
-    "@glossa/core": "0.2.0"
+    "@glossa/core": "0.2.1"
   }
 }
