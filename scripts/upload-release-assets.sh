@@ -34,38 +34,50 @@ fetch_installer() {
   cp "$installer" "$destination"
 }
 
-for platform in linux-x64 linux-arm64; do
-  case "$platform" in
-    linux-x64) architecture=amd64; filename="glossa-$tag-linux-x86_64-dicts-all.deb" ;;
-    linux-arm64) architecture=arm64; filename="glossa-$tag-linux-arm64-dicts-all.deb" ;;
-  esac
-  package="$work/upload/$filename"
-  fetch_installer "glossa-$platform" deb "$package"
-  phase="verify $platform package version, architecture, and contents"
-  test "$(dpkg-deb -f "$package" Version)" = "$version"
-  test "$(dpkg-deb -f "$package" Architecture)" = "$architecture"
-  dpkg-deb -c "$package" > "$work/contents"
-  for required in /usr/bin/glossa cedict.sqlite3 wordnet.sqlite3; do
-    grep -qF "$required" "$work/contents"
-  done
-done
-
-windows="$work/upload/Glossa_${version}_x64-setup.exe"
-fetch_installer glossa-windows-x64 exe "$windows"
-phase="verify Windows installer and bundled dictionaries"
-7z t "$windows" > "$work/windows-test"
-7z l "$windows" > "$work/windows-contents"
-for required in glossa.exe cedict.sqlite3 wordnet.sqlite3; do
-  grep -qiF "$required" "$work/windows-contents"
-done
-
-phase="verify the Chrome extension"
-gh run download "$run_id" --name glossa-chrome --dir "$work/chrome"
-chrome="glossa-$tag-chrome.zip"
-unzip -tq "$work/chrome/$chrome"
-unzip -p "$work/chrome/$chrome" manifest.json |
-  jq -e --arg version "$version" '.version == $version and .manifest_version == 3 and .name == "Glossa"' >/dev/null
-cp "$work/chrome/$chrome" "$work/upload/$chrome"
+case "$1" in
+  linux-x64|linux-arm64)
+    platform=$1
+    case "$platform" in
+      linux-x64) architecture=amd64; filename="glossa-$tag-linux-x86_64-dicts-all.deb" ;;
+      linux-arm64) architecture=arm64; filename="glossa-$tag-linux-arm64-dicts-all.deb" ;;
+    esac
+    package="$work/upload/$filename"
+    fetch_installer "glossa-$platform" deb "$package"
+    phase="verify $platform package version and architecture"
+    test "$(dpkg-deb -f "$package" Version)" = "$version"
+    test "$(dpkg-deb -f "$package" Architecture)" = "$architecture"
+    dpkg-deb --fsys-tarfile "$package" | tar -tf - > "$work/contents"
+    for required in /usr/bin/glossa cedict.sqlite3 wordnet.sqlite3; do
+      phase="verify $required in $platform"
+      if ! grep -qiF "$required" "$work/contents"; then
+        paths=$(awk '/bin\/|dict|sqlite/ { print }' "$work/contents" | sed -n '1,20p' | paste -sd ' ' -)
+        echo "::error title=Relevant package entries::$paths"
+        exit 1
+      fi
+    done
+    ;;
+  windows-x64)
+    windows="$work/upload/Glossa_${version}_x64-setup.exe"
+    fetch_installer glossa-windows-x64 exe "$windows"
+    phase="verify Windows installer and bundled dictionaries"
+    7z t "$windows" > "$work/windows-test"
+    7z l "$windows" > "$work/windows-contents"
+    for required in glossa.exe cedict.sqlite3 wordnet.sqlite3; do
+      phase="verify $required in Windows package"
+      grep -qiF "$required" "$work/windows-contents"
+    done
+    ;;
+  chrome)
+    phase="verify the Chrome extension"
+    gh run download "$run_id" --name glossa-chrome --dir "$work/chrome"
+    chrome="glossa-$tag-chrome.zip"
+    unzip -tq "$work/chrome/$chrome"
+    unzip -p "$work/chrome/$chrome" manifest.json |
+      jq -e --arg version "$version" '.version == $version and .manifest_version == 3 and .name == "Glossa"' >/dev/null
+    cp "$work/chrome/$chrome" "$work/upload/$chrome"
+    ;;
+  *) exit 2 ;;
+esac
 
 for asset in "$work/upload/"*; do
   filename=$(basename "$asset")
