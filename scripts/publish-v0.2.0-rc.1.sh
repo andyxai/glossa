@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+shopt -s inherit_errexit
 export LC_ALL=C
 phase='initialize release'
 trap 'status=$?; printf "::error title=Pre-release failed::%s (line %s, exit %s)\n" "$phase" "$LINENO" "$status"' ERR
@@ -111,7 +112,11 @@ fi
 
 phase='publish and verify the public pre-release'
 if jq -e '.draft' <<< "$release" >/dev/null; then
-  gh release edit "$tag" --draft=false --prerelease --latest=false
+  release_id=$(jq -er .id <<< "$release")
+  uploaded=$(gh api "repos/$GH_REPO/releases/$release_id/assets")
+  expected=$(printf '%s\n' "${assets[@]##*/}" | sort)
+  test "$(jq -r '.[].name' <<< "$uploaded" | sort)" = "$expected"
+  gh release edit "$tag" --verify-tag --draft=false --prerelease --latest=false
 fi
 published=$(gh api "repos/$GH_REPO/releases/tags/$tag")
 jq -e --arg tag "$tag" '.tag_name == $tag and .prerelease and (.draft | not) and (.assets | length == 8)' <<< "$published" >/dev/null

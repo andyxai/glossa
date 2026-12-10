@@ -9,7 +9,7 @@ permissions:
 
 concurrency:
   group: glossa-v0.2.0-rc.1
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   intel:
