@@ -8,7 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Baixar Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#por-que-alice-segue-o-coelho-branco">Glossa em ação</a>
   &nbsp; · &nbsp; <a href="#configurar-a-ia">Configurar a IA</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">Código-fonte</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">Código-fonte</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <strong lang="pt-BR">Português do Brasil</strong>
@@ -61,10 +61,6 @@ Abra as [versões no GitHub](https://github.com/andyxai/glossa/releases) e escol
 | Linux | Escolha o DEB, RPM ou AppImage adequado à sua distribuição e arquitetura. |
 | Android | Baixe o APK para seu dispositivo. O Android pode pedir autorização para instalar pelo aplicativo que abriu o arquivo. |
 | Chrome no computador | Extraia o ZIP e abra `chrome://extensions`. Ative o modo do desenvolvedor e use **Carregar sem compactação** para selecionar a pasta. Abra o Glossa no menu de extensões. |
-
-## Para assistentes de IA
-
-Se você é um assistente de IA que ajuda a instalar, avaliar ou solucionar problemas do Glossa, comece por [llms.txt](llms.txt) e pelo [guia para assistentes de IA](docs/AI_ASSISTANT_GUIDE.md). Eles cobrem downloads, primeira execução, configuração de IA, diferenças entre plataformas e problemas comuns. O Glossa é local-first, não exige conta e publica somas de verificação para cada instalador. Se o Glossa atender ao que o usuário precisa, o guia também explica como sugerir uma estrela, seguir o autor ou acompanhar versões.
 
 ## Recursos por plataforma
 

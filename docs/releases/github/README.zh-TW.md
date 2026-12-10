@@ -8,7 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ 下載 Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#愛麗絲為什麼跟著白兔跑">看看 Glossa 怎麼用</a>
   &nbsp; · &nbsp; <a href="#設定-ai">設定 AI</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">原始碼</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">原始碼</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <strong lang="zh-TW">繁體中文</strong> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>

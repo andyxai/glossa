@@ -8,7 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Glossa 다운로드</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#앨리스는-왜-흰-토끼를-따라갔을까요">Glossa 사용 예시</a>
   &nbsp; · &nbsp; <a href="#ai-설정">AI 설정</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">소스 코드</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">소스 코드</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <strong lang="ko">한국어</strong> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>

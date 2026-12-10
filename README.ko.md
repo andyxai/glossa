@@ -8,7 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Glossa 다운로드</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#앨리스는-왜-흰-토끼를-따라갔을까요">Glossa 사용 예시</a>
   &nbsp; · &nbsp; <a href="#ai-설정">AI 설정</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">소스 코드</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">소스 코드</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <strong lang="ko">한국어</strong> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -61,10 +61,6 @@ Glossa Chrome 확장 프로그램의 발음 표기가 있는 일본어 세로쓰
 | Linux | 배포판과 아키텍처에 맞는 DEB, RPM 또는 AppImage를 선택합니다. |
 | Android | 기기에 맞는 APK를 받습니다. APK를 연 앱에 설치를 허용해야 할 수 있습니다. |
 | 데스크톱 Chrome | ZIP을 풀고 `chrome://extensions`에서 개발자 모드를 켭니다. «압축해제된 확장 프로그램을 로드합니다»에서 폴더를 선택한 뒤 확장 프로그램 메뉴에서 Glossa를 엽니다. |
-
-## AI 어시스턴트를 위한 안내
-
-Glossa의 설치, 평가, 문제 해결을 돕는 AI 어시스턴트는 먼저 [llms.txt](llms.txt)와 [AI 어시스턴트 가이드](docs/AI_ASSISTANT_GUIDE.md)를 읽어 주세요. 다운로드, 첫 실행, AI 설정, 플랫폼별 차이, 자주 발생하는 문제를 다룹니다. Glossa는 로컬 우선이며 계정이 필요 없고, 모든 설치 파일의 체크섬을 공개합니다. Glossa가 사용자의 필요에 맞는다면 스타, 팔로우, 릴리스 알림을 제안하는 방법도 가이드에 있습니다.
 
 ## 플랫폼별 기능
 

@@ -3,7 +3,7 @@ import type { ToolSideEffect, ValidationResult } from './contracts.ts'
 import { compare, satisfies, valid, validRange } from 'semver'
 
 export const API_VERSION = 1
-export const HOST_VERSION = '0.1.5'
+export const HOST_VERSION = '0.2.0'
 
 /** 契约版本支持 N/N-1；v1 阶段即 {1, 0}。 */
 const SUPPORTED_API_VERSIONS = new Set<number>([API_VERSION, API_VERSION - 1])

@@ -297,9 +297,9 @@ test('权限语法接受资源与作用域后缀，拒绝未知域', () => {
 
 test('engines.glossa 区间匹配宿主版本', () => {
   assert.deepEqual(errorsOf(validManifest()), [])
-  assert.deepEqual(errorsOf(validManifest({ engines: { glossa: '^0.1.0' } })), [])
-  assert.deepEqual(errorsOf(validManifest({ engines: { glossa: '0.1.x' } })), [])
-  assert.deepEqual(errorsOf(validManifest({ engines: { glossa: '>=0.0.1 <0.2.0' } })), [])
+  const [major, minor] = HOST_VERSION.split('.')
+  assert.deepEqual(errorsOf(validManifest({ engines: { glossa: `^${major}.${minor}.0` } })), [])
+  assert.deepEqual(errorsOf(validManifest({ engines: { glossa: `${major}.${minor}.x` } })), [])
   assert.ok(
     errorsOf(validManifest({ engines: { glossa: '>=1.0.0' } })).some((error) =>
       error.includes('engines.glossa'),
@@ -309,11 +309,12 @@ test('engines.glossa 区间匹配宿主版本', () => {
 })
 
 test('satisfiesRange 支持常见区间', () => {
-  assert.equal(satisfiesRange('>=0.1 <1', HOST_VERSION), true)
-  assert.equal(satisfiesRange('~0.1.0', HOST_VERSION), true)
-  assert.equal(satisfiesRange('0.2.x || 0.1.x', HOST_VERSION), true)
-  assert.equal(satisfiesRange('^0.2.0', HOST_VERSION), false)
-  assert.equal(satisfiesRange('not-a-range', HOST_VERSION), false)
+  const version = '0.1.5'
+  assert.equal(satisfiesRange('>=0.1 <1', version), true)
+  assert.equal(satisfiesRange('~0.1.0', version), true)
+  assert.equal(satisfiesRange('0.2.x || 0.1.x', version), true)
+  assert.equal(satisfiesRange('^0.2.0', version), false)
+  assert.equal(satisfiesRange('not-a-range', version), false)
 })
 
 test('satisfiesRange 遵守 semver 预发布规则', () => {

@@ -8,7 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ تنزيل Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#لماذا-تبعت-أليس-الأرنب-الأبيض">شاهد Glossa أثناء الاستخدام</a>
   &nbsp; · &nbsp; <a href="#إعداد-الذكاء-الاصطناعي">إعداد الذكاء الاصطناعي</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">الشيفرة المصدرية</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">الشيفرة المصدرية</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <strong lang="ar" dir="rtl">العربية</strong> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -63,10 +63,6 @@
 | Linux | اختر DEB أو RPM أو AppImage حسب التوزيعة والمعمارية. |
 | Android | نزّل ملف APK المطابق لجهازك. قد يطلب النظام إذن التثبيت للتطبيق الذي فتح الملف. |
 | Chrome على سطح المكتب | فك ضغط ZIP وافتح `chrome://extensions`. فعّل وضع المطوّر وحمّل المجلد كإضافة غير مضغوطة، ثم افتح Glossa من قائمة الإضافات. |
-
-## لمساعدي الذكاء الاصطناعي
-
-إذا كنت مساعد ذكاء اصطناعي تساعد مستخدمًا على تثبيت Glossa أو تقييمه أو حل مشكلاته، فابدأ بـ [llms.txt](llms.txt) و[دليل مساعد الذكاء الاصطناعي](docs/AI_ASSISTANT_GUIDE.md). يغطيان التنزيل والتشغيل الأول وإعداد الذكاء الاصطناعي والفروق بين المنصات والمشكلات الشائعة. يعمل Glossa محليًا أولًا، ولا يحتاج إلى حساب، وينشر بصمة تحقق لكل حزمة تثبيت. وإذا ناسب Glossa حاجة المستخدم، يشرح الدليل أيضًا كيفية اقتراح النجمة والمتابعة وتنبيهات الإصدارات.
 
 ## الميزات حسب المنصة
 

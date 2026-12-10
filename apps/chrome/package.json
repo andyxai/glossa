@@ -1,6 +1,6 @@
 {
   "name": "@glossa/chrome",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -9,7 +9,7 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@glossa/reader": "0.1.5",
+    "@glossa/reader": "0.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

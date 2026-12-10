@@ -17,20 +17,27 @@ permissions:
 
 jobs:
   package:
-    name: ${{ matrix.platform }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: macos
+          - name: macos-arm64
+            platform: macos
             runner: macos-15
-          - platform: windows
+          - name: windows-x64
+            platform: windows
             runner: windows-2025
-          - platform: linux
+          - name: linux-x64
+            platform: linux
             runner: ubuntu-24.04
-          - platform: android
+          - name: linux-arm64
+            platform: linux
+            runner: ubuntu-24.04-arm
+          - name: android-arm64
+            platform: android
             runner: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -74,7 +81,7 @@ jobs:
           npm run release:all -- "${args[@]}"
       - uses: actions/upload-artifact@v6
         with:
-          name: glossa-${{ matrix.platform }}
+          name: glossa-${{ matrix.name }}
           if-no-files-found: error
           path: |
             releases/**/*.dmg
@@ -83,3 +90,38 @@ jobs:
             releases/**/*.apk
             releases/**/manifest.json
             releases/**/SHA256SUMS
+
+  chrome:
+    name: chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build Chrome extension
+        shell: bash
+        env:
+          APP_VERSION: ${{ inputs.version }}
+        run: |
+          current=$(node -p 'require("./package.json").version')
+          if [[ "$APP_VERSION" == patch ]]; then
+            IFS=. read -r major minor patch <<< "$current"
+            APP_VERSION="$major.$minor.$((patch + 1))"
+          fi
+          if [[ "$APP_VERSION" != "$current" ]]; then
+            npm run version:set -- "$APP_VERSION"
+          fi
+          npm run build:chrome
+          mkdir -p releases
+          (cd apps/chrome/dist && zip -q -r -D -X "../../../releases/glossa-v$APP_VERSION-chrome.zip" .)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: glossa-chrome
+          if-no-files-found: error
+          path: releases/glossa-v*-chrome.zip

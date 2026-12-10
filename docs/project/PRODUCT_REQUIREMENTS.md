@@ -4,8 +4,8 @@
 
 - 版本：v0.5.2
 - 日期：2026-11-09
-- 状态：需求基线（讨论稿）。标注"待拍板"的条目尚未定稿；「阶段」列是计划归属，实际交付以 [docs/iterations/](https://github.com/andyxai/glossa/blob/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/README.md) 与 [版本基线](../releases/v0.1.3.md) 为准。
-- 分期执行与当期范围见 [docs/iterations/](https://github.com/andyxai/glossa/blob/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/README.md)
+- 状态：需求基线（讨论稿）。标注"待拍板"的条目尚未定稿；「阶段」列是计划归属，实际交付以 [docs/iterations/](../history/iterations/README.md) 与 [版本基线](../releases/v0.1.3.md) 为准。
+- 分期执行与当期范围见 [docs/iterations/](../history/iterations/README.md)
 - 技术需求见 [TECHNICAL_REQUIREMENTS.md](TECHNICAL_REQUIREMENTS.md)
 - 产品设计与 UI 规格见 [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md)，可交互原型见 [prototype/index.html](prototype/index.html)
 
@@ -124,7 +124,7 @@
 ## 4. 功能需求
 
 优先级：P0 当期必须；P1 闭环必需；P2 加分。归属期以"阶段"列为准。
-阶段：一期（阅读+笔记+本地查词+备份+插件契约与宿主底座）/ 二期（书内问答+知识库编译+概念捕获+图谱档1+翻译/多源词典+外部标注导入+插件安装门槛）/ 三期（检验+掌握度+复习+图谱档2）/ 四期（同步+导出+开放接口+插件分发生态）/ 支线（TTS 等独立推进）。各期范围与出口条件见 [docs/iterations/](https://github.com/andyxai/glossa/blob/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/README.md)。
+阶段：一期（阅读+笔记+本地查词+备份+插件契约与宿主底座）/ 二期（书内问答+知识库编译+概念捕获+图谱档1+翻译/多源词典+外部标注导入+插件安装门槛）/ 三期（检验+掌握度+复习+图谱档2）/ 四期（同步+导出+开放接口+插件分发生态）/ 支线（TTS 等独立推进）。各期范围与出口条件见 [docs/iterations/](../history/iterations/README.md)。
 
 ### 4.1 输入（读）
 
@@ -392,7 +392,7 @@
 
 照片与截图项目沿用现有图片书阅读能力。同一命名序列按数字自然排序（如 `IMG_9`、`IMG_10`），也可按拍摄时间排序；时间缺失时使用文件名或文件时间作后备。导入前显示排序结果，允许调整页序。验收覆盖相机照片、连续截图、时间缺失和编号重复，生成的项目按确认的顺序翻页。
 
-**边界**：阅读项目不做项目内拖拽排序、项目级 AI 整理、项目级编译与跨设备同步；学习项目不复制书单与概念，领域只被引用。详见 [3.6 期](https://github.com/andyxai/glossa/blob/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/phase-3.6-project/README.md)、[学习项目](learning-projects/README.md)、[知识页](knowledge-page/README.md)。
+**边界**：阅读项目不做项目内拖拽排序、项目级 AI 整理、项目级编译与跨设备同步；学习项目不复制书单与概念，领域只被引用。详见 [3.6 期](../history/iterations/phase-3.6-project/README.md)、[学习项目](learning-projects/README.md)、[知识页](knowledge-page/README.md)。
 
 ---
 
@@ -573,7 +573,7 @@ v0.3 新增的多语言翻译已排入二期（引擎只用 LLM，云端 provide
 
 v0.5 回写：3.5 与 3.6 期已随 `6eaf565` 交付，单列在路线图中，不改变一至四期的出口定义；F-SD-07 的 Anki/Obsidian/Readwise/JSON 导出已提前落地，四期只剩同步、MCP/CLI、弱知识提醒与插件分发生态。
 
-每期的范围、出口条件与接缝见 [docs/iterations/](https://github.com/andyxai/glossa/blob/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/README.md)；一期详细需求与技术方案见 [phase-1-reader](https://github.com/andyxai/glossa/tree/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/phase-1-reader)。
+每期的范围、出口条件与接缝见 [docs/iterations/](../history/iterations/README.md)；一期详细需求与技术方案见 [phase-1-reader](../history/iterations/phase-1-reader/)。
 
 ### 9.1 阅读导入与重排专项
 

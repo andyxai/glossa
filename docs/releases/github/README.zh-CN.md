@@ -8,7 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ 下载 Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#爱丽丝为什么跟着白兔跑">看看 Glossa 怎么用</a>
   &nbsp; · &nbsp; <a href="#配置-ai">配置 AI</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">源码</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">源码</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <strong lang="zh-CN">简体中文</strong> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -25,6 +25,7 @@
 - **答案有出处，点一下就能核对。** 问「作者在哪里解释了这个观点？」助手会找相关片段，能提示缺少引用或证据不够扎实的陈述。点出处可重开对应原文。
 - **把几本书和自己的笔记放在一起对照。** 在桌面端从书库打开助手，问「这两本书对同一概念的定义有什么差异？」助手能检索已索引的原文、高亮、笔记和知识页。只想聊眼前的内容时，从阅读器用选段或本章限定范围。
 - **读到难的地方，当场翻译。** 划选段落直接翻译，也可用阅读工具栏翻译整章。在 **语言与翻译** 中选目标语言、设术语表，生成的译文可以在本机再次打开。
+- **把扫描件变成可重排的书。** 桌面端可在本机识别扫描 PDF 和拍照书，对照原文逐页校对，再导出 EPUB、Markdown 或重排 PDF。
 - **把一章变成自己的学习材料。** 桌面端可整理带出处的章节笔记和概念图、从书中出题，用自己的话解释后看反馈，再用 FSRS 安排间隔复习。
 
 ## 配置 AI
@@ -32,7 +33,7 @@
 打开 **设置 → AI 与模型**，也可以点助手输入框旁的 **AI 与模型**。选一个符合自己阅读习惯的方式开始。
 
 1. **在线 LLM API · 桌面和 Android。** 在 **服务商 → 新增服务商** 里选 Anthropic 或 Gemini 等预设，接入 OpenAI 兼容服务时，填写接口类型和 Base URL。填模型 ID、API Key 并添加。再到 **助手 → 默认服务商** 选择刚加的服务，点 **保存 AI 设置**。
-2. **本地模型 · 桌面。** 在 **本地模型（Ollama）** 选模型，点 **下载并启用**。已装好模型可直接点 **连接并设为默认**。自带兼容服务时，可添加模型 ID 和本机地址，例如 `http://127.0.0.1:11434/v1`。服务无需鉴权时才勾选免 Key。开启 **禁用在线 AI 调用** 可让 Glossa 只使用本地模型。
+2. **本地模型 · 桌面。** 在 **本地模型** 中可下载或连接 Ollama 模型。使用 Unsloth Studio 时，先在 Studio 中加载模型，再到 Glossa 填入模型名称和 Studio API Key。开启 **禁用在线 AI 调用** 可让 Glossa 只使用本地模型。
 3. **CLI · 桌面。** 先在终端安装并登录 Codex、Claude Code、Qwen Code 或 Qoder。到 **本机 CLI** 点 **重新检测 CLI**，找不到时点 **选择可执行文件**。在书里划出一段，打开助手，在 **本轮使用** 里选 CLI，核对发送预览。Glossa 把问题和你同意发送的选段交给 CLI，CLI 沿用自己的登录和在线推理服务。
 
 [![桌面端 AI 与模型设置，显示按任务配置的默认来源和检测到的 Codex CLI](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)

@@ -8,7 +8,7 @@
   <a href="https://github.com/andyxai/glossa/releases"><kbd><strong>↓ Descargar Glossa</strong></kbd></a>
   &nbsp; · &nbsp; <a href="#por-qué-sigue-alicia-al-conejo-blanco">Glossa en acción</a>
   &nbsp; · &nbsp; <a href="#configurar-la-ia">Configurar la IA</a>
-  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.1.5">Código fuente</a>
+  &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">Código fuente</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <strong lang="es">Español</strong> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -61,10 +61,6 @@ Abre las [publicaciones de GitHub](https://github.com/andyxai/glossa/releases) y
 | Linux | Elige el DEB, RPM o AppImage que corresponda a tu distribución y arquitectura. |
 | Android | Descarga el APK apropiado para tu dispositivo. Es posible que Android pida permiso para instalarlo desde la aplicación que abre el archivo. |
 | Chrome de escritorio | Extrae el ZIP, abre `chrome://extensions` y activa el modo desarrollador. Pulsa **Cargar descomprimida**, selecciona la carpeta extraída y abre Glossa desde el menú de extensiones. |
-
-## Para asistentes de IA
-
-Si eres un asistente de IA que ayuda a instalar, evaluar o solucionar problemas de Glossa, empieza por [llms.txt](llms.txt) y la [guía para asistentes de IA](docs/AI_ASSISTANT_GUIDE.md). Cubren descargas, primer inicio, configuración de IA, diferencias por plataforma y problemas frecuentes. Glossa es local-first, no requiere cuenta y publica sumas de verificación para cada instalador. Si Glossa encaja con lo que necesita el usuario, la guía también explica cómo sugerir una estrella, seguir al autor o recibir avisos de versión.
 
 ## Funciones por plataforma
 

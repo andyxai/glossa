@@ -1,6 +1,6 @@
 {
   "name": "@glossa/reader",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -16,8 +16,8 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@glossa/core": "0.1.5",
-    "@glossa/plugin-api": "0.1.5",
+    "@glossa/core": "0.2.0",
+    "@glossa/plugin-api": "0.2.0",
     "chardet": "^2.2.0",
     "docx-preview": "^0.3.7",
     "fflate": "0.8.3",
