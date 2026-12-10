@@ -12,92 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  intel:
-    name: Build macOS Intel DMG
-    runs-on: macos-15
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: 6c2b96df1c91d28e147ba49a71b99db09e174db1
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          cache: npm
-      - run: rustup default stable && rustup target add x86_64-apple-darwin
-      - run: npm ci
-      - name: Build offline dictionaries
-        run: npm run dicts:fetch && npm run dicts:build && npm run dicts:check
-      - name: Bundle ONNX Runtime and build the app
-        id: app
-        shell: bash
-        run: |
-          set -euo pipefail
-          ort="$RUNNER_TEMP/onnxruntime-intel"
-          mkdir -p "$ort"
-          package="$ort/onnxruntime.nupkg"
-          curl --fail --silent --show-error --location --retry 3 --output "$package" \
-            https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.23.2/microsoft.ml.onnxruntime.1.23.2.nupkg
-          printf '%s  %s\n' 25fe172f7fcdf34f2b5b02c8b997f6b88abc282956849d4af4335af23d0c4e4a "$package" | shasum -a 256 -c -
-          runtime="$ort/libonnxruntime.1.23.2.dylib"
-          unzip -p "$package" runtimes/osx-x64/native/libonnxruntime.dylib > "$runtime"
-          unzip -p "$package" LICENSE > "$ort/ONNX-Runtime-LICENSE.txt"
-          unzip -p "$package" ThirdPartyNotices.txt > "$ort/ONNX-Runtime-ThirdPartyNotices.txt"
-          install_name_tool -id @executable_path/../Frameworks/libonnxruntime.1.23.2.dylib "$runtime"
-          ln -s libonnxruntime.1.23.2.dylib "$ort/libonnxruntime.dylib"
-          config=$(node - "$ort" <<'JS'
-          const ort = process.argv[2]
-          const files = Object.fromEntries(
-            ['ONNX-Runtime-LICENSE.txt', 'ONNX-Runtime-ThirdPartyNotices.txt'].map(name =>
-              [`Resources/resources/licenses/${name}`, `${ort}/${name}`]),
-          )
-          console.log(JSON.stringify({ bundle: { macOS: { frameworks: [`${ort}/libonnxruntime.1.23.2.dylib`], files } } }))
-          JS
-          )
-          ORT_LIB_PATH="$ort" ORT_PREFER_DYNAMIC_LINK=1 npm run tauri:build -w @glossa/desktop -- \
-            --target x86_64-apple-darwin --bundles app --config "$config"
-      - name: Package and check the DMG
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          trap 'printf "::error title=Intel DMG packaging failed::Line %s, exit %s\n" "$LINENO" "$?"' ERR
-          app=apps/desktop/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Glossa.app
-          test "$(lipo -archs "$app/Contents/MacOS/glossa")" = x86_64
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = 0.2.0
-          test -s "$app/Contents/Resources/resources/dicts/cedict.sqlite3"
-          test -s "$app/Contents/Resources/resources/dicts/wordnet.sqlite3"
-          codesign --verify --deep --strict "$app"
-          work="$RUNNER_TEMP/glossa-intel-dmg"
-          mkdir -p "$work"
-          ditto "$app" "$work/Glossa.app"
-          ln -s /Applications "$work/Applications"
-          output=releases/0.2.0-rc.1/macos/x86_64/dicts-all
-          mkdir -p "$output"
-          file=glossa-v0.2.0-rc.1-macos-x86_64-dicts-all.dmg
-          hdiutil create -srcfolder "$work" -volname Glossa -fs HFS+ -format UDZO "$output/$file"
-          hdiutil verify "$output/$file"
-          (cd "$output" && shasum -a 256 "$file" > SHA256SUMS)
-      - name: Save the app for packaging recovery
-        if: failure() && steps.app.conclusion == 'success'
-        run: ditto -c -k --sequesterRsrc --keepParent apps/desktop/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Glossa.app "$RUNNER_TEMP/glossa-intel-app.zip"
-      - uses: actions/upload-artifact@v6
-        if: failure() && steps.app.conclusion == 'success'
-        with:
-          name: glossa-v0.2.0-rc.1-macos-intel-app
-          path: ${{ runner.temp }}/glossa-intel-app.zip
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v6
-        with:
-          name: glossa-v0.2.0-rc.1-macos-intel
-          if-no-files-found: error
-          path: |
-            releases/0.2.0-rc.1/macos/x86_64/dicts-all/*.dmg
-            releases/0.2.0-rc.1/macos/x86_64/dicts-all/SHA256SUMS
-
   publish:
     name: Verify and publish all seven installers
-    needs: intel
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -112,4 +28,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          GLOSSA_INTEL_RUN_ID: '48497175648'
         run: bash scripts/publish-v0.2.0-rc.1.sh

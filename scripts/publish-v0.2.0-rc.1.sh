@@ -41,7 +41,7 @@ done
 
 arm_mac=$(download_installer "$build_run" glossa-macos-arm64 dmg)
 cp "$arm_mac" "$work/assets/glossa-$tag-macos-arm64-dicts-all.dmg"
-intel_mac=$(download_installer "$GITHUB_RUN_ID" glossa-v0.2.0-rc.1-macos-intel dmg)
+intel_mac=$(download_installer "${GLOSSA_INTEL_RUN_ID:-$GITHUB_RUN_ID}" glossa-v0.2.0-rc.1-macos-intel dmg)
 cp "$intel_mac" "$work/assets/glossa-$tag-macos-x86_64-dicts-all.dmg"
 android=$(download_installer "$build_run" glossa-android-arm64 apk)
 code=$(jq -er '.versionCode | select(type == "number" and . > 0)' "$(dirname "$android")/manifest.json")
@@ -58,9 +58,10 @@ phase='prepare the pre-release draft'
 releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100")
 release=$(jq -rs --arg tag "$tag" '[.[][] | select(.tag_name == $tag)][0] // empty' <<< "$releases")
 if [[ -z "$release" ]]; then
-  gh release create "$tag" --draft --prerelease --target "$source_sha" --title "Glossa $tag" --notes-file "$notes"
-  releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100")
-  release=$(jq -ers --arg tag "$tag" '[.[][] | select(.tag_name == $tag)][0] // error("Pre-release draft not found")' <<< "$releases")
+  release=$(gh api --method POST "repos/$GH_REPO/releases" \
+    -f tag_name="$tag" -f target_commitish="$source_sha" -f name="Glossa $tag" \
+    -F "body=@$notes" -F draft=true -F prerelease=true)
+  jq -e --arg tag "$tag" '.tag_name == $tag and .draft and .prerelease' <<< "$release" >/dev/null
 fi
 jq -e '.prerelease' <<< "$release" >/dev/null
 
