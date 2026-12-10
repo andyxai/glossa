@@ -14,7 +14,7 @@ concurrency:
 jobs:
   intel:
     name: Build macOS Intel DMG
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
@@ -25,11 +25,12 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: rustup default stable
+      - run: rustup default stable && rustup target add x86_64-apple-darwin
       - run: npm ci
       - name: Build offline dictionaries
         run: npm run dicts:fetch && npm run dicts:build && npm run dicts:check
       - name: Bundle ONNX Runtime and build the app
+        id: app
         shell: bash
         run: |
           set -euo pipefail
@@ -57,7 +58,35 @@ jobs:
           ORT_LIB_PATH="$ort" ORT_PREFER_DYNAMIC_LINK=1 npm run tauri:build -w @glossa/desktop -- \
             --target x86_64-apple-darwin --bundles app --config "$config"
       - name: Package and check the DMG
-        run: npm run release -- --platform macos --macos-target x86_64-apple-darwin --release-id rc.1 --skip-build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          trap 'printf "::error title=Intel DMG packaging failed::Line %s, exit %s\n" "$LINENO" "$?"' ERR
+          app=apps/desktop/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Glossa.app
+          test "$(lipo -archs "$app/Contents/MacOS/glossa")" = x86_64
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = 0.2.0
+          test -s "$app/Contents/Resources/resources/dicts/cedict.sqlite3"
+          test -s "$app/Contents/Resources/resources/dicts/wordnet.sqlite3"
+          codesign --verify --deep --strict "$app"
+          work="$RUNNER_TEMP/glossa-intel-dmg"
+          mkdir -p "$work"
+          ditto "$app" "$work/Glossa.app"
+          ln -s /Applications "$work/Applications"
+          output=releases/0.2.0-rc.1/macos/x86_64/dicts-all
+          mkdir -p "$output"
+          file=glossa-v0.2.0-rc.1-macos-x86_64-dicts-all.dmg
+          hdiutil create -srcfolder "$work" -volname Glossa -fs HFS+ -format UDZO "$output/$file"
+          hdiutil verify "$output/$file"
+          (cd "$output" && shasum -a 256 "$file" > SHA256SUMS)
+      - name: Save the app for packaging recovery
+        if: failure() && steps.app.conclusion == 'success'
+        run: ditto -c -k --sequesterRsrc --keepParent apps/desktop/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Glossa.app "$RUNNER_TEMP/glossa-intel-app.zip"
+      - uses: actions/upload-artifact@v6
+        if: failure() && steps.app.conclusion == 'success'
+        with:
+          name: glossa-v0.2.0-rc.1-macos-intel-app
+          path: ${{ runner.temp }}/glossa-intel-app.zip
+          if-no-files-found: error
       - uses: actions/upload-artifact@v6
         with:
           name: glossa-v0.2.0-rc.1-macos-intel
