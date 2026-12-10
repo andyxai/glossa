@@ -3,6 +3,7 @@
 </p>
 <h1 align="center">Glossa — Lector EPUB y PDF de código abierto</h1>
 <p align="center"><strong>Traduce pasajes con IA y haz preguntas sobre tus libros. Las citas te llevan al texto original.</strong></p>
+<p align="center">Usa Qwen4 en local con Unsloth Studio en un PC con Windows o un Mac con hardware compatible.</p>
 <p align="center">Lee sin conexión en tu ordenador, Android o Chrome. En la aplicación de escritorio puedes convertir un PDF escaneado a EPUB con OCR local y repasar capítulos con repetición espaciada.</p>
 <p align="center">
   <a href="#probar-la-demo"><strong>Probar la demo</strong></a>
@@ -55,7 +56,7 @@ Sigue la guía para compilar la aplicación desde el código fuente. Los instala
 Abre **Configuración → IA y modelos**, también accesible desde el botón junto al cuadro del asistente. Elige una opción para empezar.
 
 1. **API de LLM en línea · escritorio y Android.** Añade un proveedor y elige un preajuste como Anthropic o Gemini, o indica el tipo de API y la Base URL de un servicio compatible con OpenAI. Introduce el ID del modelo y la clave API. Selecciona el proveedor añadido como predeterminado del asistente y guarda los ajustes de IA.
-2. **Modelo local · escritorio.** En **Modelos locales**, usa Ollama para descargar un modelo o conectarte a uno que ya tengas. Si usas Unsloth Studio, carga el modelo en Studio e introduce su nombre y la clave de API de Studio en Glossa. Activa **Desactivar llamadas de IA en línea** para usar solo modelos locales.
+2. **Modelo local · Unsloth Studio u Ollama.** En un PC con Windows x64 o un Mac con Apple Silicon, abre Unsloth Studio y carga una variante cuantizada de `Qwen4-35B-A3B` compatible con tu equipo y la memoria disponible. En Glossa, abre **Configuración → IA y modelos → Modelos locales**, pulsa **Configurar Unsloth**, introduce el ID exacto del modelo cargado y pulsa **Añadir**. Pega la clave de API de Studio en la ficha del nuevo proveedor y pulsa **Guardar la clave**. Luego pulsa **Establecer como predeterminado** y **Guardar configuración de IA**. En **Modelos locales** también puedes descargar o conectar un modelo de Ollama. Activa **Desactivar llamadas de IA en línea** para usar solo modelos locales. [Guía de Unsloth para ejecutar Qwen4 (en inglés)](https://unsloth.ai/docs/models/qwen4)
 3. **CLI · escritorio.** Instala e inicia sesión en Codex, Claude Code, Qwen Code o Qoder desde la terminal. Vuelve a detectar las herramientas CLI en la configuración o elige el ejecutable. Selecciona un pasaje, elige la CLI como fuente del turno y revisa la vista previa. Glossa le entrega la pregunta y el pasaje cuyo envío aprobaste. La CLI usa su propia cuenta y servicio en línea para la inferencia.
 
 [![Ajustes de IA en escritorio con fuentes predeterminadas por tarea y una CLI de Codex detectada](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)

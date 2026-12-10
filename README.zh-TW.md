@@ -3,6 +3,7 @@
 </p>
 <h1 align="center">Glossa（釋讀）｜支援 AI 翻譯、引用問答與本機 OCR 的開源 EPUB / PDF 閱讀器</h1>
 <p align="center">選取難句查看對照譯文，針對書中內容提問，再從引文跳回原文。桌面版也能把章節整理成附有出處的筆記與練習，或把掃描 PDF 和書頁照片轉成可重排的 EPUB。</p>
+<p align="center"><strong>Windows PC 和 Mac 都能使用本機 AI。</strong> 在 Unsloth Studio 載入 Qwen4，再用 Glossa 在本機翻譯、針對原文提問或整理重點。 <a href="#在-windows-或-macos-上連接-unsloth-studio">查看設定步驟</a></p>
 <p align="center">
   <a href="#在本機執行示範"><strong>在本機執行示範</strong></a>
   &nbsp; · &nbsp; <a href="#用-ai-翻譯提問與複習">AI 閱讀與學習</a>
@@ -72,6 +73,12 @@ npm run demo
 - **桌面版的命令列工具。** 可連接受支援且已登入的 Codex、Claude Code、Qwen Code 或 Qoder。在書中選取段落，切換助理本輪使用的來源，再檢查傳送預覽。工具沿用各自的帳戶與推論服務。
 
 [![桌面版 AI 與模型設定，顯示依任務設定的預設來源與偵測到的 Codex CLI](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
+
+### 在 Windows 或 macOS 上連接 Unsloth Studio
+
+1. 在 Windows x64 PC 或搭載 Apple Silicon 的 Mac 上開啟 Unsloth Studio，搜尋 `unsloth/Qwen4-35B-A3B-GGUF`。選擇適合硬體的量化版本，下載並載入模型，再到 Studio 的 **Settings → API** 建立本機 API 金鑰。 [Unsloth 的 Qwen4 執行指南與硬體需求](https://unsloth.ai/docs/models/qwen4)
+2. 在 Glossa 開啟 **設定 → AI 與模型 → 本機模型**，點選 **設定 Unsloth**。填入 Studio 的 `/v1/models` 傳回的模型 ID，預設位址為 `http://127.0.0.1:8888/v1`，再點選 **加入**。
+3. 在新增的服務商卡片填入 Studio 的 API 金鑰，點選 **儲存 Key → 設為預設 → 儲存 AI 設定**。若曾為個別任務指定來源，到 **任務預設來源** 將該任務改用 Unsloth。開啟一本書，就能選取文字翻譯或針對原文提問。
 
 ## 用本機 OCR 把掃描 PDF 轉成 EPUB
 

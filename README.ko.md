@@ -3,6 +3,7 @@
 </p>
 <h1 align="center">Glossa — 오픈 소스 EPUB·PDF 전자책 리더</h1>
 <p align="center">외국어 책을 읽으며 구절이나 장 전체를 AI로 번역하고, 책에 대해 질문한 뒤 답변의 인용을 눌러 원문을 확인하세요. 데스크톱에서는 로컬 OCR로 스캔한 PDF나 책 사진을 화면에 맞게 글이 재배치되는 EPUB으로 변환할 수 있습니다.</p>
+<p align="center"><strong>Windows PC와 macOS(Apple Silicon)에서 로컬 AI를 사용하세요.</strong> Unsloth Studio에 Qwen4-35B-A3B 같은 지원 모델을 로드해 Glossa에서 책을 번역하고 질문할 수 있습니다. <a href="#unsloth-studio로-로컬-모델-사용하기">설정 방법</a></p>
 <p align="center">
   <a href="#로컬-데모-실행"><strong>로컬 데모 실행</strong></a>
   &nbsp; · &nbsp; <a href="#책을-읽으면서-쓰는-ai">독서에 쓰는 AI</a>
@@ -55,12 +56,18 @@ Chrome 확장 프로그램은 `npm run build:chrome`으로 빌드한 뒤 `chrome
 **설정 → AI 및 모델**을 엽니다. 어시스턴트 입력창 옆의 **AI 및 모델**에서도 열 수 있습니다. 데스크톱에서는 질문, 번역, 요점 정리에 사용할 모델이나 CLI를 작업별로 지정할 수 있습니다. Android에서는 설정한 온라인 모델로 번역하고 책에 대해 질문할 수 있습니다.
 
 1. **온라인 LLM API · 데스크톱 및 Android.** 제공업체 추가에서 Anthropic이나 Gemini 프리셋을 고르거나 OpenAI 호환 서비스의 API 유형과 Base URL을 입력합니다. 모델 ID와 API 키를 입력해 추가한 뒤, 어시스턴트의 기본 제공업체로 선택하고 AI 설정을 저장합니다.
-2. **로컬 모델 · 데스크톱.** Ollama 모델을 내려받거나 설치된 모델에 연결합니다. Unsloth Studio를 사용할 경우 Studio에서 모델을 로드한 뒤 Glossa에 모델 이름과 API 키를 입력합니다. 온라인 AI 호출을 끄면 Glossa는 로컬 모델만 사용합니다.
+2. **로컬 모델 · 데스크톱.** Ollama 모델을 내려받거나 설치된 모델에 연결합니다. Studio 모델을 연결하려면 [Unsloth Studio 설정 방법](#unsloth-studio로-로컬-모델-사용하기)을 참고하세요. 온라인 AI 호출을 끄면 Glossa는 로컬 모델만 사용합니다.
 3. **CLI · 데스크톱.** 터미널에서 Codex, Claude Code, Qwen Code 또는 Qoder를 설치하고 로그인합니다. CLI 설정에서 다시 검색하거나 실행 파일을 직접 선택합니다. 책에서 구절을 선택하고 어시스턴트에서 이번에 사용할 CLI를 고른 뒤 전송 미리보기를 확인합니다. Glossa는 질문과 전송을 승인한 구절을 전달하고, CLI는 자신의 계정과 온라인 서비스로 추론합니다.
 
 [![작업별 기본 AI 소스와 감지된 Codex CLI가 표시되는 데스크톱 설정](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
 
 **책에서 사용해 보세요.** 어시스턴트로 질문하고, 텍스트를 선택해 번역하거나 요점을 정리하고, 읽기 도구 모음에서 장을 번역할 수 있습니다. 데스크톱에서 책 전체나 서재를 검색하려면 기본 AI 서비스를 사용하세요. 특정 온라인 모델이나 CLI로 선택한 구절을 다루려면 이번 요청의 소스를 바꾸세요. 기본 제공업체로 서재에 질문하고 Ollama로 번역하고 Codex로 요점을 정리하도록 작업별 기본값을 지정할 수 있습니다.
+
+### Unsloth Studio로 로컬 모델 사용하기
+
+1. Windows PC나 Apple Silicon 탑재 Mac에서 Unsloth Studio를 실행해 모델을 내려받아 로드합니다. 예를 들어 Qwen4-35B-A3B를 사용하려면 기기의 메모리와 GPU에 맞는 양자화 버전을 고르세요. [Unsloth Qwen4 가이드](https://unsloth.ai/docs/models/qwen4)
+2. Glossa의 **설정 → AI 및 모델 → 로컬 모델 → Unsloth Studio**에서 **Unsloth 구성**을 엽니다. Studio가 제공하는 모델 ID를 **모델**에 입력하고 **추가**를 누릅니다.
+3. 추가된 제공업체의 설정에 Studio에서 발급한 API 키를 붙여넣고 **API 키 저장**을 누릅니다. 이어서 **기본값으로 설정**과 **AI 설정 저장**을 누릅니다. [Studio API 키 설정](https://unsloth.ai/docs/basics/api)
 
 ## 여러 언어의 책을 원래 조판대로 읽기
 

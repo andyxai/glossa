@@ -4,9 +4,11 @@
 
 # Glossa · Open-source EPUB and PDF reader with AI translation
 
-Translate EPUB and PDF in the reader, ask your books questions with clickable citations, and turn chapters into practice. Glossa keeps your library on your device. On desktop, you can use local AI, convert scans with OCR, and extend the reader with plugins.
+Translate EPUB and PDF in the reader, ask your books questions with clickable citations, and turn chapters into practice. Glossa keeps your library on your device. The desktop app can also convert scans with OCR and supports plugins.
 
-[**See AI in action**](#ai-in-action) · [Try the browser demo locally](#try-glossa-locally) · [Multilingual reading](#multilingual-reading) · [Plugin design](#plugin-first-design)
+**Run AI locally on a Windows PC or Mac.** Load a model such as Qwen4-35B-A3B in Unsloth Studio and use it in Glossa for in-book translation, questions, and summaries.
+
+[**See AI in action**](#ai-in-action) · [Run Qwen4 locally](#run-qwen4-locally-with-unsloth-studio) · [Try the browser demo locally](#try-glossa-locally) · [Multilingual reading](#multilingual-reading) · [Plugin design](#plugin-first-design)
 
 <p align="center" dir="ltr">
   <strong lang="en">English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -63,7 +65,15 @@ Installers will appear in [GitHub Releases](https://github.com/andyxai/glossa/re
 
 ## Set up AI on desktop or Android
 
-Open **Settings → AI & models**. Choose an online provider such as Anthropic, Gemini, or an OpenAI-compatible endpoint. Enter the model ID and API key, then set your default provider. On desktop, you can also connect Ollama or a model already loaded in Unsloth Studio under **Local models**.
+### Run Qwen4 locally with Unsloth Studio
+
+On a Windows x64 PC or an Apple Silicon Mac, pick a Qwen4-35B-A3B quantization that fits your hardware.
+
+1. In Unsloth Studio, search for `unsloth/Qwen4-35B-A3B-GGUF` in the model hub. Download and load the model, then create a local API key under **Settings → API**. [Unsloth’s Qwen4 setup guide](https://unsloth.ai/docs/models/qwen4) · [Unsloth’s local API guide](https://unsloth.ai/docs/basics/api)
+2. In Glossa, open **Settings → AI & models → Local models → Configure Unsloth**. Enter the model ID reported by Unsloth’s `/v1/models` endpoint. Glossa prefills `http://127.0.0.1:8888/v1`. Use the port shown in Studio if it differs, then click **Add**.
+3. In the new provider card, paste the Studio API key and click **Save key**. Choose **Set as default**, then **Save AI settings**. If you already set a source for a specific task, select Unsloth in **Default sources by task**. Open an EPUB and translate a passage or ask a question. To restrict Glossa’s AI requests to local models, enable **Disable online AI calls**.
+
+Glossa can also connect to Ollama under **Local models**. For online AI on desktop or Android, add a provider such as Anthropic, Gemini, or an OpenAI-compatible endpoint under **Settings → AI & models**.
 
 On desktop, you can set different sources for book Q&A, passage translation, and key-point extraction. For example, use an online model for cited Q&A, local Ollama for passage translation, and Codex for key points. Supported CLI tools include Codex, Claude Code, Qwen Code, and Qoder. For a CLI question about selected text, Glossa shows the excerpt and question for approval before sending. Keep the default AI service selected for desktop Q&A across a book or library. [AI setup guide](https://github.com/andyxai/glossa/blob/main/docs/AI_ASSISTANT_GUIDE.md#5-set-up-ai)
 
@@ -102,6 +112,7 @@ On desktop, open **Convert and save as…** in the library and choose the OCR wo
 | --- | --- | --- | --- |
 | Read offline | EPUB, PDF, TXT, Markdown, HTML, DOCX, and other supported ebooks and comics | EPUB, PDF, and other supported local formats | EPUB and PDF |
 | Reading tools | Bookmarks, highlights, notes, and offline dictionaries when installed | Bookmarks, highlights, notes, and offline dictionaries when installed | Table of contents, bookmarks, and reading progress |
+| AI sources | Local models via Unsloth Studio or Ollama, online providers, and supported CLI tools | Online providers | — |
 | Translation and cited Q&A | Passage, chapter, and full-book translation, plus cited Q&A | Passage and chapter translation, plus cited Q&A with an online provider | — |
 | OCR, study, and third-party plugins | Local OCR with page review, chapter practice, FSRS review, and desktop plugins | — | — |
 
