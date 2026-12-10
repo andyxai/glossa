@@ -5,7 +5,8 @@
 <p align="center">외국어 책을 읽으며 구절이나 장 전체를 AI로 번역하고, 책에 대해 질문한 뒤 답변의 인용을 눌러 원문을 확인하세요. 데스크톱에서는 로컬 OCR로 스캔한 PDF나 책 사진을 화면에 맞게 글이 재배치되는 EPUB으로 변환할 수 있습니다.</p>
 <p align="center"><strong>Windows PC와 macOS(Apple Silicon)에서 로컬 AI를 사용하세요.</strong> Unsloth Studio에 Qwen4-35B-A3B 같은 지원 모델을 로드해 Glossa에서 책을 번역하고 질문할 수 있습니다. <a href="#unsloth-studio로-로컬-모델-사용하기">설정 방법</a></p>
 <p align="center">
-  <a href="#로컬-데모-실행"><strong>로컬 데모 실행</strong></a>
+  <a href="#glossa-설치"><strong>한 줄로 설치</strong></a>
+  &nbsp; · &nbsp; <a href="#로컬-데모-실행">로컬 데모 실행</a>
   &nbsp; · &nbsp; <a href="#책을-읽으면서-쓰는-ai">독서에 쓰는 AI</a>
   &nbsp; · &nbsp; <a href="#플랫폼별-기능">지원 플랫폼</a>
   &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">소스 코드</a>
@@ -36,6 +37,20 @@
 
 데스크톱에서 로컬 OCR로 스캔한 PDF나 책 사진의 글자를 인식하고, 원본과 대조해 교정한 뒤 EPUB, Markdown 또는 리플로우 PDF로 내보낼 수 있습니다. 처음 OCR을 실행할 때 모델과 실행에 필요한 구성 요소를 내려받을 수 있습니다. 리플로우 PDF 내보내기에는 Calibre가 필요합니다.
 
+## Glossa 설치
+
+저장소를 복제할 필요 없이 설치할 수 있습니다. macOS와 Linux에서는 터미널을, Windows에서는 Git Bash를 열고 아래 한 줄을 실행하세요.
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+스크립트는 고정 버전 `v0.2.0-rc.1`의 설치 파일을 내려받아 SHA-256 체크섬을 검증한 후 설치합니다. Node.js와 Rust는 필요 없습니다. Apple Silicon 또는 Intel Mac(`~/Applications/Glossa.app`), Windows x64(현재 사용자용 NSIS 설치 프로그램), Debian 또는 Ubuntu의 x64 및 ARM64(APT로 설치하며 `sudo`가 필요할 수 있음)를 지원합니다.
+
+이 릴리스 후보의 macOS 패키지는 Apple 공증을 받지 않았으며, Windows 설치 파일에는 서명이 없습니다. Android APK와 Chrome ZIP은 직접 내려받을 수 있습니다. [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [모든 릴리스](https://github.com/andyxai/glossa/releases)
+
+이미 저장소를 복제했다면 루트 디렉터리에서 `bash ./install.sh`를 실행해 같은 릴리스를 설치할 수 있습니다. 현재 체크아웃한 소스에서 데스크톱 앱을 빌드하고 설치하려면 `bash ./install.sh --source`를 실행하세요. 소스에서 빌드하려면 Node.js 24 이상, 안정 버전의 Rust, 플랫폼별 Tauri 빌드 환경이 필요합니다.
+
 ## 로컬 데모 실행
 
 Node.js 24 이상과 Python 3을 준비한 뒤 터미널에서 실행하세요.
@@ -49,7 +64,7 @@ npm run demo
 
 브라우저에서 <http://127.0.0.1:4173>을 열면 샘플 도서에서 텍스트를 선택하고 번역과 도우미의 화면을 살펴볼 수 있습니다. 미리 보기는 모의 백엔드를 사용하며 계정이나 API 키가 필요하지 않습니다.
 
-Chrome 확장 프로그램은 `npm run build:chrome`으로 빌드한 뒤 `chrome://extensions`에서 개발자 모드를 켜고 `apps/chrome/dist` 폴더를 로드합니다. 데스크톱과 Android 앱을 빌드하려면 [개발 가이드(중국어 간체)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)를 참고하세요. 설치 파일은 공개 이후 [GitHub Releases](https://github.com/andyxai/glossa/releases)에서 받을 수 있습니다.
+Chrome 확장 프로그램은 `npm run build:chrome`으로 빌드한 뒤 `chrome://extensions`에서 개발자 모드를 켜고 `apps/chrome/dist` 폴더를 로드합니다. 데스크톱과 Android 앱을 빌드하려면 [개발 가이드(중국어 간체)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)를 참고하세요.
 
 ## AI 설정
 

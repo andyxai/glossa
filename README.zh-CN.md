@@ -5,7 +5,8 @@
 <p align="center">划选难句看对照译文，问书中内容并跳回原文。桌面端还能把章节整理成带出处的笔记和练习，或把扫描 PDF 和拍照书转成可重排的 EPUB。</p>
 <p align="center"><strong>Windows PC 和 Mac 都能用本地 AI。</strong> 在 Unsloth Studio 加载 Qwen4，再用 Glossa 在本机翻译、就原文提问、总结要点。 <a href="#在-windows-或-macos-上接入-unsloth-studio">查看配置步骤</a></p>
 <p align="center">
-  <a href="#在本地运行演示"><strong>在本地运行演示</strong></a>
+  <a href="#一键安装桌面版"><strong>一键安装桌面版</strong></a>
+  &nbsp; · &nbsp; <a href="#在本地运行演示">在本地运行演示</a>
   &nbsp; · &nbsp; <a href="#用-ai-翻译问书和复习">AI 阅读与学习</a>
   &nbsp; · &nbsp; <a href="#多语言阅读与翻译">多语言阅读</a>
   &nbsp; · &nbsp; <a href="#桌面插件与扩展能力">桌面插件</a>
@@ -44,6 +45,26 @@
 
 ## 开始使用
 
+### 一键安装桌面版
+
+在终端粘贴下面一行即可安装，无需克隆仓库。Windows 上请用 Git Bash。
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+如果已经克隆仓库，也可在根目录运行 `bash ./install.sh`。
+
+脚本下载固定版本 `v0.2.0-rc.1` 的对应安装包，校验 SHA-256 后安装，无需 Node.js 或 Rust。
+
+| 系统 | 安装方式 |
+| --- | --- |
+| Apple Silicon 或 Intel Mac | 安装到 `~/Applications/Glossa.app` |
+| Windows x64 | NSIS 为当前用户安装 |
+| Debian 或 Ubuntu（x64 或 ARM64） | 通过 APT 安装，可能需要 `sudo` |
+
+这是候选版，macOS 安装包未经 Apple 公证，Windows 安装包未签名。Android APK 和 Chrome ZIP 可手动下载。 [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [所有版本](https://github.com/andyxai/glossa/releases)
+
 ### 在本地运行演示
 
 安装 **Node.js 24 或更高版本**和 **Python 3**，在终端运行以下命令。
@@ -59,10 +80,10 @@ npm run demo
 
 ### 从源码构建
 
+在仓库根目录运行 `bash ./install.sh --source`，可从当前检出的源码构建并安装桌面版。需要 Node.js 24+、稳定版 Rust，以及对应平台的 Tauri 构建依赖。
+
 - **桌面与 Android。** 安装平台依赖后，运行 `npm run dev` 启动桌面端，或用 `npm run build` 打包。macOS、Windows、Linux 和 Android 的环境与构建步骤见[开发指南](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)。
 - **Chrome。** 运行 `npm run build:chrome`，在 `chrome://extensions` 打开开发者模式，选择「加载已解压的扩展程序」，选中 `apps/chrome/dist`。
-
-安装包发布后可在 [GitHub Releases](https://github.com/andyxai/glossa/releases) 查看各平台的安装包和校验信息。
 
 ## 配置 AI
 

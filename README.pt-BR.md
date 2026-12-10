@@ -6,7 +6,8 @@
 <p align="center">Use o Qwen4 localmente com o Unsloth Studio em um PC com Windows ou em um Mac com hardware compatível.</p>
 <p align="center">Leia off-line no computador, no Android ou no Chrome. No aplicativo para computador, você pode converter PDF digitalizado em EPUB com OCR local e estudar com revisão espaçada.</p>
 <p align="center">
-  <a href="#experimentar-a-demo"><strong>Experimentar a demo</strong></a>
+  <a href="#instalar-o-glossa"><strong>Instalar o Glossa</strong></a>
+  &nbsp; · &nbsp; <a href="#experimentar-a-demo">Experimentar a demo</a>
   &nbsp; · &nbsp; <a href="#por-que-alice-segue-o-coelho-branco">Glossa em ação</a>
   &nbsp; · &nbsp; <a href="#configurar-a-ia">Configurar a IA</a>
 </p>
@@ -36,6 +37,20 @@ Um capítulo de *Alice no País das Maravilhas* na interface de computador da de
 
 Exemplo de questionário com a interface em chinês simplificado. Ao enviar uma resposta, você pode ler a explicação e abrir o trecho correspondente.
 
+## Instalar o Glossa
+
+Instale o aplicativo para computador com um comando no terminal, sem precisar clonar o repositório. No Windows, use o Git Bash.
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+O script baixa o instalador da versão fixa `v0.2.0-rc.1`, verifica a soma SHA-256 e instala o aplicativo sem precisar de Node.js ou Rust. Funciona no macOS com Apple Silicon ou Intel (`~/Applications/Glossa.app`), no Windows x64 (NSIS para o usuário atual) e no Debian ou Ubuntu com x64 ou ARM64 (o APT pode pedir permissões via `sudo`).
+
+Esta versão candidata tem pacotes do macOS sem notarização e um instalador do Windows não assinado. O APK do Android e o ZIP do Chrome podem ser baixados manualmente. [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [Todas as versões](https://github.com/andyxai/glossa/releases)
+
+Se você já clonou o repositório, pode instalar a versão publicada com `bash ./install.sh` na raiz do projeto. Para compilar e instalar o código da sua cópia local, execute `bash ./install.sh --source` no mesmo diretório. Você precisa do Node.js 24+, do Rust estável e das dependências do Tauri para o seu sistema. [Guia de desenvolvimento (em chinês)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)
+
 ## Experimentar a demo
 
 Com **Node.js 24 ou superior** e **Python 3**, rode estes comandos no terminal.
@@ -48,8 +63,6 @@ npm run demo
 ```
 
 Abra <http://127.0.0.1:4173>. A prévia usa livros de exemplo e um backend simulado. Explore a navegação, a seleção de texto e os controles de tradução sem conta nem chave de API.
-
-Para compilar o aplicativo a partir do código-fonte, consulte o guia. Os instaladores ficarão disponíveis no GitHub Releases quando forem publicados. [Guia de desenvolvimento (em chinês)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md) · [GitHub Releases](https://github.com/andyxai/glossa/releases)
 
 ## Configurar a IA
 

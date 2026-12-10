@@ -5,7 +5,8 @@
 <p align="center">洋書を読みながら段落や章を AI で翻訳し、本について質問したら回答の引用から原文に戻れます。デスクトップ版では、スキャンした PDF や本の写真をローカル OCR で文字認識し、リフロー型 EPUB に変換できます。</p>
 <p align="center"><strong>Windows PC と macOS（Apple Silicon）でローカル AI。</strong> Unsloth Studio で Qwen4-35B-A3B などの対応モデルを読み込み、Glossa の翻訳や本についての質問に使えます。<a href="#unsloth-studio-でローカルモデルを使う">設定手順</a></p>
 <p align="center">
-  <a href="#ローカルデモを試す"><strong>ローカルデモを試す</strong></a>
+  <a href="#glossa-をインストールする"><strong>1 行でインストール</strong></a>
+  &nbsp; · &nbsp; <a href="#ローカルデモを試す">ローカルデモを試す</a>
   &nbsp; · &nbsp; <a href="#読書の流れで使える-ai">読書で使える AI</a>
   &nbsp; · &nbsp; <a href="#プラットフォーム別の機能">対応プラットフォーム</a>
   &nbsp; · &nbsp; <a href="https://github.com/andyxai/glossa/tree/source/0.2.0">ソースコード</a>
@@ -36,6 +37,20 @@
 
 デスクトップ版では、スキャンした PDF や本の写真をローカル OCR で文字認識し、原稿と照らし合わせて修正してから EPUB、Markdown、リフロー型 PDF に書き出せます。初回は OCR モデルなどのダウンロードが必要になる場合があります。リフロー型 PDF の出力には Calibre を使います。
 
+## Glossa をインストールする
+
+リポジトリをクローンせずにインストールできます。macOS と Linux ではターミナル、Windows では Git Bash で次の 1 行を実行してください。
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+スクリプトは固定バージョン `v0.2.0-rc.1` の対応するインストーラーをダウンロードし、SHA-256 を検証してからインストールします。Node.js と Rust は不要です。対応環境は、Apple Silicon または Intel の macOS（`~/Applications/Glossa.app` に配置）、Windows x64（NSIS で現在のユーザーにインストール）、Debian または Ubuntu の x64 と ARM64（APT を使用し、`sudo` が必要な場合があります）です。
+
+このリリース候補の macOS パッケージは Apple の公証を受けておらず、Windows インストーラーは未署名です。Android 用 APK と Chrome 用 ZIP は手動でダウンロードできます。 [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [リリース一覧](https://github.com/andyxai/glossa/releases)
+
+すでにリポジトリをクローンしている場合は、そのルートで `bash ./install.sh` を実行して同じリリースをインストールできます。現在のチェックアウトからデスクトップ版をビルドしてインストールするには、`bash ./install.sh --source` を実行します。ソースからのビルドには Node.js 24 以上、安定版の Rust、各 OS 向けの Tauri ビルド環境が必要です。
+
 ## ローカルデモを試す
 
 Node.js 24 以上と Python 3 を用意して、ターミナルで次のコマンドを実行します。
@@ -49,7 +64,7 @@ npm run demo
 
 ブラウザで <http://127.0.0.1:4173> を開くと、サンプル書籍で文字選択や翻訳・アシスタントの操作画面を試せます。プレビューは模擬バックエンドを使用し、アカウントや API キーは不要です。
 
-Chrome 拡張機能は `npm run build:chrome` でビルドし、`chrome://extensions` のデベロッパー モードで `apps/chrome/dist` を読み込みます。デスクトップ版と Android 版のビルド手順は[開発ガイド（簡体字中国語）](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)を参照してください。インストーラーは公開後に [GitHub Releases](https://github.com/andyxai/glossa/releases) から入手できます。
+Chrome 拡張機能は `npm run build:chrome` でビルドし、`chrome://extensions` のデベロッパー モードで `apps/chrome/dist` を読み込みます。デスクトップ版と Android 版のビルド手順は[開発ガイド（簡体字中国語）](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)を参照してください。
 
 ## AI を設定
 

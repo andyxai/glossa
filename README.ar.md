@@ -6,7 +6,8 @@
 <p align="center" dir="rtl">شغّل Qwen4 محليًا باستخدام Unsloth Studio على كمبيوتر Windows أو جهاز Mac بعتاد متوافق.</p>
 <p align="center" dir="rtl">اقرأ دون اتصال على سطح المكتب أو Android أو Chrome. يتيح تطبيق سطح المكتب تحويل ملفات PDF الممسوحة ضوئيًا إلى EPUB بالتعرّف الضوئي المحلي على النصوص، ومراجعة الفصول بالتكرار المتباعد.</p>
 <p align="center" dir="rtl">
-  <a href="#تجربة-العرض-التوضيحي"><strong>جرّب العرض التوضيحي</strong></a>
+  <a href="#تثبيت-glossa"><strong>ثبّت Glossa</strong></a>
+  &nbsp; · &nbsp; <a href="#تجربة-العرض-التوضيحي">جرّب العرض التوضيحي</a>
   &nbsp; · &nbsp; <a href="#لماذا-تبعت-أليس-الأرنب-الأبيض">شاهد Glossa أثناء الاستخدام</a>
   &nbsp; · &nbsp; <a href="#إعداد-الذكاء-الاصطناعي">إعداد الذكاء الاصطناعي</a>
 </p>
@@ -38,6 +39,20 @@
 
 مثال لاختبار فصل بواجهة الصينية المبسطة. بعد إرسال الإجابة يمكنك قراءة الشرح والانتقال إلى المقطع الذي يستند إليه.
 
+## تثبيت Glossa
+
+ثبّت تطبيق سطح المكتب بأمر واحد في الطرفية دون الحاجة إلى استنساخ المستودع. استخدم Git Bash على Windows.
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+ينزّل السكربت حزمة التثبيت المناسبة من الإصدار المحدد `v0.2.0-rc.1`، ويتحقق من بصمة SHA-256 قبل التثبيت. لا يتطلب Node.js أو Rust. يعمل على أجهزة Mac بمعالجات Apple Silicon أو Intel (إلى `~/Applications/Glossa.app`)، وعلى Windows x64 (يستخدم NSIS للتثبيت للمستخدم الحالي)، وعلى Debian وUbuntu بمعمارية x64 أو ARM64 (قد يطلب APT صلاحيات `sudo`).
+
+في هذا الإصدار المرشح، حزم macOS غير موثّقة لدى Apple وحزمة Windows غير موقّعة. يمكنك تنزيل ملف APK لنظام Android وملف ZIP لمتصفح Chrome يدويًا. [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [جميع الإصدارات](https://github.com/andyxai/glossa/releases)
+
+إذا كنت قد استنسخت المستودع بالفعل، يمكنك تثبيت الإصدار المنشور بتشغيل `bash ./install.sh` من المجلد الجذر للمستودع. لبناء الشيفرة الموجودة في نسختك المحلية وتثبيتها، شغّل `bash ./install.sh --source` من المجلد نفسه. يتطلب البناء Node.js 24 أو أحدث، وإصدارًا مستقرًا من Rust، ومتطلبات بناء Tauri لنظامك. [دليل التطوير (بالصينية)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)
+
 ## تجربة العرض التوضيحي
 
 بعد تثبيت **Node.js 24 أو أحدث** و**Python 3**، شغّل الأوامر التالية في الطرفية.
@@ -50,8 +65,6 @@ npm run demo
 ```
 
 افتح <http://127.0.0.1:4173>. تستخدم المعاينة كتبًا نموذجية وخلفية برمجية مُحاكاة. يمكنك التنقّل في الكتاب وتحديد النص وتصفّح واجهة الترجمة دون حساب أو مفتاح API.
-
-لبناء التطبيق من الشيفرة المصدرية، راجع دليل التطوير. ستظهر حزم التثبيت في صفحة الإصدارات عند نشرها. [دليل التطوير (بالصينية)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md) · [إصدارات GitHub](https://github.com/andyxai/glossa/releases)
 
 ## إعداد الذكاء الاصطناعي
 

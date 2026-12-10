@@ -6,7 +6,8 @@
 <p align="center">Usa Qwen4 en local con Unsloth Studio en un PC con Windows o un Mac con hardware compatible.</p>
 <p align="center">Lee sin conexión en tu ordenador, Android o Chrome. En la aplicación de escritorio puedes convertir un PDF escaneado a EPUB con OCR local y repasar capítulos con repetición espaciada.</p>
 <p align="center">
-  <a href="#probar-la-demo"><strong>Probar la demo</strong></a>
+  <a href="#instalar-glossa"><strong>Instalar Glossa</strong></a>
+  &nbsp; · &nbsp; <a href="#probar-la-demo">Probar la demo</a>
   &nbsp; · &nbsp; <a href="#por-qué-sigue-alicia-al-conejo-blanco">Glossa en acción</a>
   &nbsp; · &nbsp; <a href="#configurar-la-ia">Configurar la IA</a>
 </p>
@@ -36,6 +37,20 @@ Un capítulo de *Alicia en el país de las maravillas* en la interfaz de escrito
 
 Ejemplo de cuestionario con la interfaz en chino simplificado. Al enviar una respuesta, puedes leer la explicación y abrir el pasaje que la respalda.
 
+## Instalar Glossa
+
+Instala la aplicación de escritorio con un comando en la terminal, sin clonar el repositorio. En Windows, usa Git Bash.
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+El script descarga el instalador correspondiente a la versión fija `v0.2.0-rc.1`, verifica su suma SHA-256 y lo instala sin necesidad de Node.js ni Rust. Funciona en macOS con Apple Silicon o Intel (`~/Applications/Glossa.app`), Windows x64 (NSIS para el usuario actual) y Debian o Ubuntu en x64 o ARM64 (APT puede pedir permisos con `sudo`).
+
+Esta versión candidata incluye paquetes de macOS sin notarizar y un instalador de Windows sin firmar. El APK de Android y el ZIP de Chrome se pueden descargar manualmente. [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [Todas las versiones](https://github.com/andyxai/glossa/releases)
+
+Si ya clonaste el repositorio, puedes instalar la versión publicada con `bash ./install.sh` desde su carpeta raíz. Para compilar e instalar el código de tu copia local, ejecuta allí `bash ./install.sh --source`. Necesitas Node.js 24+, Rust estable y las dependencias de Tauri para tu sistema. [Guía de desarrollo (en chino)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)
+
 ## Probar la demo
 
 Con **Node.js 24 o posterior** y **Python 3**, ejecuta estos comandos en la terminal.
@@ -48,8 +63,6 @@ npm run demo
 ```
 
 Abre <http://127.0.0.1:4173>. La vista previa usa libros de muestra y un backend simulado. Explora la navegación, la selección de texto y los controles de traducción sin cuenta ni clave de API.
-
-Sigue la guía para compilar la aplicación desde el código fuente. Los instaladores aparecerán en GitHub Releases cuando se publiquen. [Guía de desarrollo (en chino)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md) · [GitHub Releases](https://github.com/andyxai/glossa/releases)
 
 ## Configurar la IA
 

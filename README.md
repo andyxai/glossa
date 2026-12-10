@@ -8,7 +8,7 @@ Translate EPUB and PDF in the reader, ask your books questions with clickable ci
 
 **Run AI locally on a Windows PC or Mac.** Load a model such as Qwen4-35B-A3B in Unsloth Studio and use it in Glossa for in-book translation, questions, and summaries.
 
-[**See AI in action**](#ai-in-action) · [Run Qwen4 locally](#run-qwen4-locally-with-unsloth-studio) · [Try the browser demo locally](#try-glossa-locally) · [Multilingual reading](#multilingual-reading) · [Plugin design](#plugin-first-design)
+[**Install Glossa**](#install-glossa) · [See AI in action](#ai-in-action) · [Run Qwen4 locally](#run-qwen4-locally-with-unsloth-studio) · [Try the browser demo locally](#try-glossa-locally) · [Multilingual reading](#multilingual-reading) · [Plugin design](#plugin-first-design)
 
 <p align="center" dir="ltr">
   <strong lang="en">English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
@@ -40,6 +40,26 @@ On desktop, select a passage to summarize its key points, or compile a chapter i
 
 A sample chapter quiz in the Simplified Chinese interface. Once you submit an answer, you can read the explanation and open the source passage.
 
+## Install Glossa
+
+Paste this single command into a terminal to install Glossa directly. On Windows, use Git Bash.
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+If you already have a clone, run `bash ./install.sh` from its root instead.
+
+The script downloads the matching installer from the pinned public release `v0.2.0-rc.1`, verifies its SHA-256 checksum, and installs it without Node.js or Rust.
+
+| System | Installation |
+| --- | --- |
+| macOS (Apple Silicon or Intel) | `~/Applications/Glossa.app` |
+| Windows x64 | NSIS installs for the current user |
+| Debian or Ubuntu (x64 or ARM64) | `apt` installs the package and may prompt for `sudo` access |
+
+This release candidate has unnotarized macOS packages and an unsigned Windows installer. Its Android APK and Chrome ZIP are available for manual download. [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [GitHub Releases](https://github.com/andyxai/glossa/releases)
+
 ## Try Glossa locally
 
 Run the browser demo with **Node.js 24+** and **Python 3**.
@@ -55,13 +75,13 @@ Open <http://127.0.0.1:4173>. Browse the sample books, select a passage, and exp
 
 ### Build from source
 
+To build and install the desktop app from your current checkout, run `bash ./install.sh --source`. This requires Node.js 24+, stable Rust, and the Tauri prerequisites for your platform.
+
 - **macOS, Windows, or Linux.** Install the Tauri prerequisites for your OS, then run `npm run dev` in the same checkout.
 - **Android.** Set up the Android toolchain and build the app using the development guide.
 - **Chrome.** Run `npm run build:chrome` after `npm ci`. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select `apps/chrome/dist`.
 
 [Desktop and Android build guide (Simplified Chinese)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)
-
-Installers will appear in [GitHub Releases](https://github.com/andyxai/glossa/releases) when published.
 
 ## Set up AI on desktop or Android
 

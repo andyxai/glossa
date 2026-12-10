@@ -5,7 +5,8 @@
 <p align="center">選取難句查看對照譯文，針對書中內容提問，再從引文跳回原文。桌面版也能把章節整理成附有出處的筆記與練習，或把掃描 PDF 和書頁照片轉成可重排的 EPUB。</p>
 <p align="center"><strong>Windows PC 和 Mac 都能使用本機 AI。</strong> 在 Unsloth Studio 載入 Qwen4，再用 Glossa 在本機翻譯、針對原文提問或整理重點。 <a href="#在-windows-或-macos-上連接-unsloth-studio">查看設定步驟</a></p>
 <p align="center">
-  <a href="#在本機執行示範"><strong>在本機執行示範</strong></a>
+  <a href="#一鍵安裝桌面版"><strong>一鍵安裝桌面版</strong></a>
+  &nbsp; · &nbsp; <a href="#在本機執行示範">在本機執行示範</a>
   &nbsp; · &nbsp; <a href="#用-ai-翻譯提問與複習">AI 閱讀與學習</a>
   &nbsp; · &nbsp; <a href="#多語言閱讀與翻譯">多語言閱讀</a>
   &nbsp; · &nbsp; <a href="#桌面外掛程式與擴充功能">桌面外掛程式</a>
@@ -44,6 +45,26 @@
 
 ## 開始使用
 
+### 一鍵安裝桌面版
+
+在終端機貼上下方這一行即可安裝，無須複製儲存庫。Windows 請使用 Git Bash。
+
+```bash
+glossa_install=$(curl -fsSL https://raw.githubusercontent.com/andyxai/glossa/main/install.sh) && bash -c "$glossa_install"
+```
+
+如果已複製儲存庫，也可在根目錄執行 `bash ./install.sh`。
+
+指令碼會下載固定版本 `v0.2.0-rc.1` 的對應安裝檔，驗證 SHA-256 後安裝，無須 Node.js 或 Rust。
+
+| 系統 | 安裝方式 |
+| --- | --- |
+| Apple Silicon 或 Intel Mac | 安裝至 `~/Applications/Glossa.app` |
+| Windows x64 | 由 NSIS 為目前使用者安裝 |
+| Debian 或 Ubuntu（x64 或 ARM64） | 透過 APT 安裝，可能需要 `sudo` |
+
+這是候選版本，macOS 安裝檔未經 Apple 公證，Windows 安裝檔未簽署。Android APK 和 Chrome ZIP 可手動下載。 [Glossa v0.2.0-rc.1](https://github.com/andyxai/glossa/releases/tag/v0.2.0-rc.1) · [所有版本](https://github.com/andyxai/glossa/releases)
+
 ### 在本機執行示範
 
 安裝 **Node.js 24 或更新版本**與 **Python 3**，在終端機執行以下指令。
@@ -59,10 +80,10 @@ npm run demo
 
 ### 從原始碼建置
 
+在儲存庫根目錄執行 `bash ./install.sh --source`，可從目前簽出的原始碼建置並安裝桌面版。需要 Node.js 24+、穩定版 Rust，以及所用平台的 Tauri 建置相依套件。
+
 - **桌面版與 Android。** 安裝平台所需的工具後，執行 `npm run dev` 啟動桌面版，或用 `npm run build` 建置套件。macOS、Windows、Linux 與 Android 的環境與步驟見[開發指南（簡體中文）](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md)。
 - **Chrome。** 執行 `npm run build:chrome`。在 `chrome://extensions` 啟用開發人員模式，按「載入未封裝項目」並選取 `apps/chrome/dist`。
-
-安裝檔發行後可在 [GitHub Releases](https://github.com/andyxai/glossa/releases) 查看各平台的安裝檔與校驗資訊。
 
 ## 設定 AI
 
