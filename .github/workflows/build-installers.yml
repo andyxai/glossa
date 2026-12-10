@@ -1,6 +1,8 @@
 name: Build installers
 
 on:
+  push:
+    branches: ['source/*']
   workflow_dispatch:
     inputs:
       version:
@@ -74,8 +76,9 @@ jobs:
           ANDROID_VERSION_CODE: ${{ inputs.android_version_code }}
           TARGET_PLATFORM: ${{ matrix.platform }}
         run: |
-          args=("$APP_VERSION" --platforms "$TARGET_PLATFORM" --release-id "local.ci.$GITHUB_RUN_NUMBER")
-          if [[ "$TARGET_PLATFORM" == android ]]; then
+          version=${APP_VERSION:-$(node -p 'require("./package.json").version')}
+          args=("$version" --platforms "$TARGET_PLATFORM" --release-id "local.ci.$GITHUB_RUN_NUMBER")
+          if [[ "$TARGET_PLATFORM" == android && -n "$ANDROID_VERSION_CODE" ]]; then
             args+=(--android-version-code "$ANDROID_VERSION_CODE")
           fi
           npm run release:all -- "${args[@]}"
@@ -110,6 +113,7 @@ jobs:
           APP_VERSION: ${{ inputs.version }}
         run: |
           current=$(node -p 'require("./package.json").version')
+          APP_VERSION=${APP_VERSION:-$current}
           if [[ "$APP_VERSION" == patch ]]; then
             IFS=. read -r major minor patch <<< "$current"
             APP_VERSION="$major.$minor.$((patch + 1))"

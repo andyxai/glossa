@@ -83,7 +83,7 @@ node scripts/glossa-convert.mjs ./scan.pdf --output ./output --formats epub,pdf,
 
 `npm run test:ui` 每次构建当前源码，不能仅复用 `tools/e2e/out/site` 里的旧页面。只调单场景时，可先运行 `python3 tools/e2e/build-site.py`，再运行 `node tools/e2e/checks/run.mjs --only=project-dialog`。工装细节见 [E2E README](../tools/e2e/README.md)。
 
-知识和学习各有专项入口 `bash scripts/acceptance-knowledge.sh` 与 `bash scripts/acceptance-learning.sh`。按涉及的业务选跑。历史分期验收方法见[迭代记录](history/iterations/README.md)，日常合作者走本页的公共入口。
+知识和学习各有专项入口 `bash scripts/acceptance-knowledge.sh` 与 `bash scripts/acceptance-learning.sh`。按涉及的业务选跑。历史分期验收方法见[迭代记录](https://github.com/andyxai/glossa/tree/a6e3c5c144e617f1434d7637221e9d30da6bc726/docs/history/iterations/README.md)，日常合作者走本页的公共入口。
 
 ## 3. 修改代码的落点
 
