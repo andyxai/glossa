@@ -2,7 +2,7 @@
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa — Lector EPUB y PDF de código abierto</h1>
-<p align="center"><strong>Traduce mientras lees y haz preguntas sobre el libro. Las citas te llevan al pasaje original.</strong></p>
+<p align="center"><strong>Traduce pasajes con IA y haz preguntas sobre tus libros. Las citas te llevan al texto original.</strong></p>
 <p align="center">Lee sin conexión en tu ordenador, Android o Chrome. En la aplicación de escritorio puedes convertir un PDF escaneado a EPUB con OCR local y repasar capítulos con repetición espaciada.</p>
 <p align="center">
   <a href="#probar-la-demo"><strong>Probar la demo</strong></a>
@@ -22,10 +22,18 @@ La respuesta aparece junto al libro. En la app de escritorio, abre la cita para 
 ### Qué hace Glossa con tus libros
 
 - **Encuentra el pasaje que respalda la respuesta.** Pregunta «¿Dónde explica el autor esta idea?». Glossa busca fragmentos relevantes y puede avisarte cuando faltan citas o el respaldo es débil. Abre la fuente para volver al texto.
-- **Compara libros con tus notas a mano.** En el escritorio, abre el asistente desde la biblioteca y pregunta «¿Cómo definen estos dos libros el mismo concepto?». Puede buscar en pasajes indexados, subrayados, notas y páginas de conocimiento. En el lector, delimita la consulta a un pasaje o un capítulo.
-- **Traduce en la página que estás leyendo.** Selecciona un fragmento o traduce un capítulo desde la barra del lector. Elige el idioma de destino y el glosario en **Idioma y traducción**. Las traducciones guardadas se pueden volver a abrir en el dispositivo.
+- **Compara libros con tus notas a mano.** En el escritorio, abre el asistente desde la biblioteca y pregunta «¿Cómo definen estos dos libros el mismo concepto?». Puede buscar en pasajes indexados, subrayados, notas y páginas de conocimiento. En el lector, haz una pregunta sobre un pasaje, un capítulo o el libro abierto.
+- **Traduce en la página que estás leyendo.** Selecciona un fragmento o traduce un capítulo desde la barra del lector. Puedes consultar el original, volver a abrir traducciones guardadas en el dispositivo y usar un glosario compartido para mantener los términos coherentes.
 - **Convierte un PDF escaneado a EPUB con OCR local.** En el escritorio, compara el texto reconocido con la página original y expórtalo como EPUB, Markdown o PDF con texto reajustable.
 - **Convierte un capítulo en una sesión de estudio.** En el escritorio, organiza notas enlazadas a fuentes y mapas conceptuales, genera preguntas, recibe comentarios sobre tu propia explicación y planifica repasos espaciados con FSRS.
+
+[![Glossa muestra un capítulo de Alicia en el país de las maravillas en inglés con traducción al tailandés debajo de los párrafos](assets/demo-ai-translation.webp)](assets/demo-ai-translation.webp)
+
+Un capítulo de *Alicia en el país de las maravillas* en la interfaz de escritorio de la demo del navegador. La traducción al tailandés es simulada.
+
+[![Cuestionario de un capítulo en Glossa para escritorio con la explicación de la respuesta y un enlace al pasaje original](assets/demo-ai-quiz.webp)](assets/demo-ai-quiz.webp)
+
+Ejemplo de cuestionario con la interfaz en chino simplificado. Al enviar una respuesta, puedes leer la explicación y abrir el pasaje que la respalda.
 
 ## Probar la demo
 
@@ -38,7 +46,7 @@ npm ci
 npm run demo
 ```
 
-Abre <http://127.0.0.1:4173>. La demo usa libros de muestra y respuestas de IA simuladas. Prueba la navegación, la selección de texto y la interfaz de traducción sin cuenta ni clave de API.
+Abre <http://127.0.0.1:4173>. La vista previa usa libros de muestra y un backend simulado. Explora la navegación, la selección de texto y los controles de traducción sin cuenta ni clave de API.
 
 Sigue la guía para compilar la aplicación desde el código fuente. Los instaladores aparecerán en GitHub Releases cuando se publiquen. [Guía de desarrollo (en chino)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md) · [GitHub Releases](https://github.com/andyxai/glossa/releases)
 
@@ -56,12 +64,16 @@ Abre **Configuración → IA y modelos**, también accesible desde el botón jun
 
 ## Leer en otros idiomas
 
+Puedes mantener la interfaz en español, traducir un EPUB en tailandés al español y elegir otro idioma de destino para otro libro. En **Idioma y traducción**, elige un idioma de destino por defecto o uno para el libro abierto. El idioma de las respuestas del asistente se configura por separado.
+
+El selector de traducción incluye tailandés, francés y ruso, además de los idiomas de la interfaz. La calidad y la disponibilidad de una traducción dependen del modelo configurado. En las aplicaciones nativas puedes consultar sin conexión WordNet para el inglés y CC-CEDICT para chino–inglés cuando sus datos están instalados.
+
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="EPUB japonés en escritura vertical con guías de pronunciación en la extensión de Glossa para Chrome"></a>
   <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="Biblioteca de Glossa para Chrome con tres EPUB en inglés, japonés y español"></a>
 </p>
 
-Escritura vertical japonesa con guías de pronunciación y una biblioteca de muestra con tres idiomas en Glossa para Chrome.
+En los EPUB compatibles, el lector respeta la orientación del original, como la escritura vertical japonesa o el árabe de derecha a izquierda. Las capturas de Glossa para Chrome muestran un libro japonés con guías de pronunciación y una biblioteca en tres idiomas.
 
 **Libros de muestra** · [Alicia en el país de las maravillas](https://www.gutenberg.org/ebooks/11) · [Tren nocturno de la Vía Láctea](https://www.aozora.gr.jp/cards/000081/card456.html) · [Don Quijote](https://www.gutenberg.org/ebooks/2000) · [Ilustración del Conejo Blanco de John Tenniel](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
@@ -78,6 +90,12 @@ Escritura vertical japonesa con guías de pronunciación y una biblioteca de mue
 
 La interfaz está disponible en ocho idiomas. Por defecto sigue el idioma del dispositivo o del navegador, usa el inglés cuando hace falta y permite elegir el idioma manualmente. Los libros, notas y el progreso se guardan en el dispositivo. La extensión usa el perfil actual de Chrome. La IA es opcional. Al usar un servicio en línea se pueden enviar el texto seleccionado, la pregunta y los fragmentos pertinentes. Las herramientas de línea de comandos del escritorio siguen sus propios ajustes de tratamiento de datos.
 
+## Diseño basado en complementos
+
+Glossa registra capacidades integradas como la lectura por formato, la consulta de palabras y el OCR en puntos de extensión definidos por el anfitrión. En el escritorio, los complementos de terceros pueden aportar temas y paneles de configuración o implementar consultas de diccionario, generación de preguntas y exportación de anotaciones.
+
+Un manifiesto declara qué aporta cada complemento y qué permisos necesita. El código de terceros se ejecuta en un iframe aislado. El anfitrión valida las solicitudes a las funciones que expone. [Arquitectura de complementos (en chino)](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_ARCHITECTURE.md) · [Guía para desarrollar complementos (en chino)](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_DEVELOPER_GUIDE.md)
+
 ## Arquitectura
 
 ```mermaid
@@ -93,7 +111,6 @@ flowchart LR
 - **Motor de lectura.** Elige el gestor de formato y conserva ubicaciones de origen para marcadores, subrayados y citas. EPUB y PDF se muestran con Foliate JS y PDF.js.
 - **Aplicaciones nativas.** React compone la interfaz. Tauri y Rust se encargan del acceso al sistema, y SQLite guarda los registros de la biblioteca, las anotaciones y el estudio.
 - **Conocimiento e IA.** La recuperación busca pasajes dentro del ámbito seleccionado. Una pasarela dirige las solicitudes al servicio elegido. El escritorio usa los registros de capítulo y las ubicaciones de origen para preparar material de estudio.
-- **Complementos de escritorio.** Acceden a las funciones del anfitrión mediante un manifiesto. Los paneles de terceros se ejecutan en un iframe aislado con comprobaciones de permisos.
 - **Extensión de Chrome.** Usa Manifest V3, el motor de lectura compartido e IndexedDB para guardar archivos, marcadores y progreso.
 
 ## Documentación

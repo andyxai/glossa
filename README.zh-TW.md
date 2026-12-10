@@ -1,19 +1,45 @@
 <p align="center">
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
-<h1 align="center">Glossa（釋讀）｜開源 EPUB / PDF 閱讀器，支援選取翻譯與本機 OCR</h1>
-<p align="center">讀外文書時，選取單字或段落直接翻譯。針對書中內容提問，點選引文跳回原文。桌面版也能把掃描 PDF 或書頁照片轉成可重排的 EPUB。</p>
+<h1 align="center">Glossa（釋讀）｜支援 AI 翻譯、引用問答與本機 OCR 的開源 EPUB / PDF 閱讀器</h1>
+<p align="center">選取難句查看對照譯文，針對書中內容提問，再從引文跳回原文。桌面版也能把章節整理成附有出處的筆記與練習，或把掃描 PDF 和書頁照片轉成可重排的 EPUB。</p>
 <p align="center">
   <a href="#在本機執行示範"><strong>在本機執行示範</strong></a>
-  &nbsp; · &nbsp; <a href="#從原始碼建置">從原始碼建置</a>
+  &nbsp; · &nbsp; <a href="#用-ai-翻譯提問與複習">AI 閱讀與學習</a>
+  &nbsp; · &nbsp; <a href="#多語言閱讀與翻譯">多語言閱讀</a>
+  &nbsp; · &nbsp; <a href="#桌面外掛程式與擴充功能">桌面外掛程式</a>
 </p>
 <p align="center" dir="ltr">
   <a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <strong lang="zh-TW">繁體中文</strong> · <a href="README.ja.md" lang="ja">日本語</a> · <a href="README.ko.md" lang="ko">한국어</a> · <a href="README.ar.md" lang="ar" dir="rtl">العربية</a> · <a href="README.es.md" lang="es">Español</a> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a>
 </p>
 
+## 用 AI 翻譯、提問與複習
+
+### 在 EPUB 和 PDF 中直接翻譯
+
+遇到難句，可選取文字查看對照譯文，也能從閱讀工具列翻譯整章。桌面版還可選擇 **翻譯全書…**。在 **語言與翻譯** 設定目標語言和術語表，儲存的譯文可在本機重新開啟。
+
+[![Glossa 閱讀器逐段顯示《愛麗絲夢遊仙境》的英文原文與泰語譯文](assets/demo-ai-translation.webp)](assets/demo-ai-translation.webp)
+
+《愛麗絲夢遊仙境》的整章翻譯示範。英文原文下方逐段顯示泰語譯文，譯文由示範環境模擬。
+
+### 針對書中內容提問，點選引文核對原文
+
+在《愛麗絲夢遊仙境》裡試著問「愛麗絲為什麼跟著白兔跑？請指出原文。」助理會搜尋相關段落，回答附有引文時可以點選並跳回書中。桌面版也能對照多本書中已建立索引的原文、標記和筆記，或把範圍縮小到目前的段落或章節。
+
 [![Glossa 桌面版顯示《愛麗絲夢遊仙境》的開頭、示範回答與可點選的原文引文](assets/demo-reader.webp)](assets/demo-reader.webp)
 
-圖中是《愛麗絲夢遊仙境》的示範問答。點選引文可回到第一章提到白兔懷錶的段落。
+點選示範回答的引文，可回到第一章提到白兔懷錶的段落。
+
+### 整理重點、練習解說，再做間隔複習
+
+- **整理重點。** 在桌面版選取一段原文並整理重點，逐一查看依據，再把有用的內容儲存成筆記或概念卡。也可以依章節整理知識頁與概念圖。
+- **練習回想。** 根據書中內容產生練習題，或透過費曼練習，試著用自己的話說明一個概念，再查看回饋。
+- **安排複習。** 把想記住的內容加入複習，由 FSRS 依熟悉程度安排下次複習。
+
+[![Glossa 桌面版章節自我測驗，作答後顯示解析和原文連結](assets/demo-ai-quiz.webp)](assets/demo-ai-quiz.webp)
+
+章節自我測驗範例。作答後可查看解析，並開啟題目所依據的原文。畫面為簡體中文介面。
 
 ## 開始使用
 
@@ -28,7 +54,7 @@ npm ci
 npm run demo
 ```
 
-在瀏覽器開啟 <http://127.0.0.1:4173>，用範例書籍試用目錄、文字選取和翻譯。示範使用模擬的 AI 回應，無須帳號或 API 金鑰。按 `Ctrl+C` 停止伺服器。
+在瀏覽器開啟 <http://127.0.0.1:4173>，用範例書籍體驗目錄、選取文字和翻譯介面。預覽使用模擬後端，無須帳號或 API 金鑰。按 `Ctrl+C` 停止伺服器。
 
 ### 從原始碼建置
 
@@ -39,7 +65,7 @@ npm run demo
 
 ## 設定 AI
 
-閱讀和批註可以離線使用。需要翻譯或問答時，開啟 **設定 → AI 與模型** 選擇來源。
+閱讀和批註可以離線使用。需要翻譯或問答時，開啟 **設定 → AI 與模型** 選擇來源。桌面版可分別設定問答、段落翻譯和重點整理的預設來源，例如用線上模型問答、用本機 Ollama 翻譯段落、用 Codex 整理重點。
 
 - **桌面版和 Android 的線上服務。** 新增 Anthropic、Gemini 或 OpenAI 相容服務，填入模型與 API 金鑰，再設為預設服務。請求可能包含問題、選取的文字及搜尋到的相關原文或筆記。
 - **桌面版的本機模型。** 連接 Ollama 或 Unsloth Studio。若要只使用本機模型，可在設定中停用線上 AI 呼叫。
@@ -47,25 +73,17 @@ npm run demo
 
 [![桌面版 AI 與模型設定，顯示依任務設定的預設來源與偵測到的 Codex CLI](assets/demo-ai-setup.webp)](assets/demo-ai-setup.webp)
 
-## 在 EPUB 和 PDF 中選取文字翻譯
-
-遇到難句，可直接在閱讀器選取文字翻譯，也能從工具列翻譯整章。在 **語言與翻譯** 設定目標語言和術語表。儲存的譯文可在本機重新開啟。
-
-## 針對書中內容提問，點選引文核對原文
-
-在書中開啟助理，試著問「作者在哪一章解釋了這個概念？」助理會搜尋相關段落，回答附有引文時可以點選並跳回書中。桌面版也能跨書搜尋已建立索引的原文、標記和筆記，或把範圍縮小到目前的段落或章節。
-
 ## 用本機 OCR 把掃描 PDF 轉成 EPUB
 
 在桌面版書庫為掃描 PDF 選擇 **轉換並另存… → 辨識圖文並校對（OCR）**。書頁照片也可從圖片書匯入畫面直接辨識。校對時可逐頁查看原圖並修正辨識文字，再匯出可重排 EPUB、Markdown 或重排 PDF。
 
 辨識在本機執行，第一次使用可能需要連線下載模型和安裝依賴套件。匯出重排 PDF 需要 Calibre。要批次轉換或指定頁面範圍，可從原始碼建置 `glossa-convert`。 [指令建置與使用方式（簡體中文）](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md#扫描书命令行)
 
-## 把章節筆記變成間隔複習
+## 多語言閱讀與翻譯
 
-桌面版可從章節整理附有出處的筆記和概念圖，並產生練習題。試著用自己的話解釋一個概念，查看回饋，再用 FSRS 安排後續複習。
-
-## 在 Chrome 閱讀日文 EPUB
+- **介面和書籍可以使用不同語言。** 介面支援繁體中文、簡體中文、英語、日語、韓語、阿拉伯語、西班牙語和巴西葡萄牙語，可以跟隨裝置或手動選擇。AI 回答語言和個別書籍的翻譯目標可分別設定。
+- **依原有版面閱讀外文書。** 可保留日文 EPUB 的直排與假名注音，阿拉伯語介面和受支援的原文或譯文可由右至左顯示。書頁排版依檔案與閱讀器的支援情形而定。
+- **用 AI 輔助閱讀泰語等外文書。** 可以保留繁體中文介面，把泰語原文譯成中文，也可以為英文書選擇泰語譯文。實際翻譯效果取決於所選模型。離線辭典提供英文 WordNet 和中英 CC-CEDICT。其他語言可使用支援該語言的 AI 或相容的查詞工具。
 
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="Glossa Chrome 擴充功能中的日文 EPUB 直排與注音"></a>
@@ -76,6 +94,12 @@ Glossa Chrome 擴充功能中的日文直排與注音，以及三種語言的示
 
 **示範書目** · [愛麗絲夢遊仙境](https://www.gutenberg.org/ebooks/11) · [銀河鐵道之夜](https://www.aozora.gr.jp/cards/000081/card456.html) · [唐吉訶德](https://www.gutenberg.org/ebooks/2000) · [約翰・坦尼爾繪製的白兔插圖](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
+## 桌面外掛程式與擴充功能
+
+「一切皆可透過外掛組合」是 Glossa 的設計方向。可替換的閱讀與學習功能透過具版本的擴充介面接入主程式。閱讀格式、文字排版、OCR 和複習排程由主程式內建。
+
+桌面版可安裝第三方外掛，擴充查詞、出題和匯出，也可加入佈景主題、命令、供助理呼叫的工具及設定面板。可執行的第三方外掛在沙箱 iframe 中執行，主程式會核對外掛宣告與權限，並透過受限介面提供已授權的功能。 [外掛架構（簡體中文）](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_ARCHITECTURE.md) · [外掛開發指南（簡體中文）](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_DEVELOPER_GUIDE.md)
+
 ## 各平台功能
 
 | 功能 | 桌面版 | Android 版 | Chrome 擴充功能 |
@@ -83,11 +107,12 @@ Glossa Chrome 擴充功能中的日文直排與注音，以及三種語言的示
 | 匯入與離線閱讀 | EPUB、PDF、TXT、Markdown、HTML、DOCX 及支援的電子書和漫畫格式 | EPUB、PDF 及其他支援的本機格式 | EPUB、PDF |
 | 閱讀工具 | 掃描資料夾、書籤、標記、筆記和進度 | 掃描資料夾、書籤、標記、筆記和進度 | 目錄、書籤和進度 |
 | 離線辭典 | 安裝辭典資料後可使用 WordNet 和 CC-CEDICT | 安裝辭典資料後可使用 WordNet 和 CC-CEDICT | — |
-| 翻譯與書籍問答 | 已設定的線上服務、受支援的本機模型或命令列工具 | 已設定的線上服務 | — |
+| 翻譯與書籍問答 | 段落、章節與全書翻譯，附引文的問答 | 線上段落與章節翻譯，附引文的問答 | — |
 | 掃描書 OCR 與匯出 | EPUB、Markdown、重排 PDF | — | — |
 | 學習工具 | 章節筆記、知識頁、概念圖、練習、費曼式回想和 FSRS 複習 | — | — |
+| 第三方外掛程式 | 佈景主題、查詞、出題、匯出等 | — | — |
 
-書籍、筆記與閱讀進度均儲存在本機。Chrome 擴充功能在目前的瀏覽器設定檔中有獨立書庫。介面支援八種語言，可跟隨系統或手動切換。
+書籍、筆記與閱讀進度均儲存在本機。Chrome 擴充功能在目前的瀏覽器設定檔中有獨立書庫。
 
 ## 功能架構
 

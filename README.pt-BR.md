@@ -2,7 +2,7 @@
   <img src="assets/glossa.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Glossa — Leitor de EPUB e PDF de código aberto</h1>
-<p align="center"><strong>Traduza enquanto lê e faça perguntas sobre o livro. As citações levam ao trecho original.</strong></p>
+<p align="center"><strong>Traduza trechos com IA e faça perguntas sobre seus livros. As citações levam ao texto original.</strong></p>
 <p align="center">Leia off-line no computador, no Android ou no Chrome. No aplicativo para computador, você pode converter PDF digitalizado em EPUB com OCR local e estudar com revisão espaçada.</p>
 <p align="center">
   <a href="#experimentar-a-demo"><strong>Experimentar a demo</strong></a>
@@ -22,10 +22,18 @@ A resposta aparece ao lado do livro. No computador, abra a referência para ir a
 ### O que o Glossa faz com seus livros
 
 - **Encontre o trecho que sustenta a resposta.** Pergunte «Onde o autor explica essa ideia?». O Glossa busca trechos relevantes e pode sinalizar quando faltam referências ou quando o apoio é fraco. Abra a fonte para voltar ao texto original.
-- **Compare livros com suas anotações em mãos.** No computador, abra o assistente na biblioteca e pergunte «Como esses dois livros definem o mesmo conceito?». Ele pode pesquisar trechos indexados, destaques, anotações e páginas de conhecimento. No leitor, delimite a pergunta a um trecho ou capítulo.
-- **Traduza enquanto lê.** Selecione um trecho ou traduza um capítulo pela barra do leitor. Defina o idioma de destino e o glossário em **Idioma e tradução**. As traduções salvas podem ser reabertas no aparelho.
+- **Compare livros com suas anotações em mãos.** No computador, abra o assistente na biblioteca e pergunte «Como esses dois livros definem o mesmo conceito?». Ele pode pesquisar trechos indexados, destaques, anotações e páginas de conhecimento. No leitor, pergunte sobre um trecho, um capítulo ou o livro aberto.
+- **Traduza enquanto lê.** Selecione um trecho ou traduza um capítulo pela barra do leitor. Você pode conferir o original, reabrir traduções salvas no aparelho e usar um glossário compartilhado para manter a mesma tradução dos termos.
 - **Converta PDF digitalizado em EPUB com OCR local.** No computador, confira o texto reconhecido lado a lado com a página digitalizada e exporte para EPUB, Markdown ou PDF com texto ajustável.
 - **Transforme um capítulo em uma sessão de estudo.** No computador, organize notas com fontes e mapas conceituais, gere questões, receba comentários sobre uma explicação sua e agende revisões espaçadas com FSRS.
+
+[![O Glossa mostra um capítulo de Alice no País das Maravilhas em inglês com a tradução para tailandês abaixo dos parágrafos](assets/demo-ai-translation.webp)](assets/demo-ai-translation.webp)
+
+Um capítulo de *Alice no País das Maravilhas* na interface de computador da demo do navegador. A tradução para tailandês é simulada.
+
+[![Questionário de capítulo no Glossa para desktop, com a explicação da resposta e um link para o trecho original](assets/demo-ai-quiz.webp)](assets/demo-ai-quiz.webp)
+
+Exemplo de questionário com a interface em chinês simplificado. Ao enviar uma resposta, você pode ler a explicação e abrir o trecho correspondente.
 
 ## Experimentar a demo
 
@@ -38,7 +46,7 @@ npm ci
 npm run demo
 ```
 
-Abra <http://127.0.0.1:4173>. A demo usa livros de exemplo e respostas de IA simuladas. Você pode navegar, selecionar texto e experimentar a interface de tradução sem conta nem chave de API.
+Abra <http://127.0.0.1:4173>. A prévia usa livros de exemplo e um backend simulado. Explore a navegação, a seleção de texto e os controles de tradução sem conta nem chave de API.
 
 Para compilar o aplicativo a partir do código-fonte, consulte o guia. Os instaladores ficarão disponíveis no GitHub Releases quando forem publicados. [Guia de desenvolvimento (em chinês)](https://github.com/andyxai/glossa/blob/main/docs/DEVELOPMENT.md) · [GitHub Releases](https://github.com/andyxai/glossa/releases)
 
@@ -56,12 +64,16 @@ Abra **Configurações → IA e modelos**, também pelo botão ao lado do campo 
 
 ## Leitura em outros idiomas
 
+Você pode manter a interface em português do Brasil, traduzir um EPUB em tailandês para português e escolher outro idioma de destino em outro livro. Em **Idioma e tradução**, defina um idioma padrão ou um idioma para o livro aberto. O idioma das respostas do assistente tem uma configuração própria.
+
+O seletor de tradução inclui tailandês, francês e russo, além dos idiomas da interface. A qualidade e a disponibilidade da tradução dependem do modelo configurado. Nos aplicativos nativos, o WordNet permite consultar termos em inglês e o CC-CEDICT oferece consultas de chinês para inglês, ambos off-line quando os dados estão instalados.
+
 <p align="center" dir="ltr">
   <a href="assets/demo-japanese.webp"><img src="assets/demo-japanese.webp" width="49%" alt="EPUB japonês com escrita vertical e guias de pronúncia no Glossa para Chrome"></a>
   <a href="assets/demo-library.webp"><img src="assets/demo-library.webp" width="49%" alt="Biblioteca da extensão Glossa para Chrome com três EPUBs em inglês, japonês e espanhol"></a>
 </p>
 
-Escrita japonesa na vertical com guias de pronúncia e uma biblioteca de exemplo com três idiomas no Glossa para Chrome.
+Nos EPUBs compatíveis, o leitor mantém a direção do texto original, como a escrita japonesa na vertical ou o árabe da direita para a esquerda. As imagens do Glossa para Chrome mostram um livro em japonês com guias de pronúncia e uma biblioteca em três idiomas.
 
 **Livros de exemplo** · [Alice no País das Maravilhas](https://www.gutenberg.org/ebooks/11) · [Trem noturno da Via Láctea](https://www.aozora.gr.jp/cards/000081/card456.html) · [Dom Quixote](https://www.gutenberg.org/ebooks/2000) · [Ilustração do Coelho Branco por John Tenniel](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg)
 
@@ -78,6 +90,12 @@ Escrita japonesa na vertical com guias de pronúncia e uma biblioteca de exemplo
 
 A interface está disponível em oito idiomas. Por padrão segue o idioma do dispositivo ou navegador, usa o inglês quando o idioma não está disponível e permite a escolha manual. Livros, notas e progresso ficam no dispositivo. A extensão usa o perfil atual do Chrome. A IA é opcional. Ao usar um serviço on-line, o trecho selecionado, a pergunta e os fragmentos relevantes podem ser enviados ao serviço escolhido. As ferramentas de linha de comando seguem suas próprias configurações de tratamento de dados.
 
+## Arquitetura baseada em plugins
+
+Recursos integrados como leitura por formato, consulta de palavras e OCR são registrados em pontos de extensão do Glossa. No computador, plugins de terceiros podem acrescentar temas e painéis de configuração ou oferecer consultas a dicionários, geração de exercícios e exportação de anotações.
+
+O manifesto declara os recursos e as permissões de cada plugin. O código de terceiros roda em um iframe isolado. O aplicativo hospedeiro valida as chamadas às funções que disponibiliza. [Arquitetura de plugins (em chinês)](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_ARCHITECTURE.md) · [Guia de desenvolvimento de plugins (em chinês)](https://github.com/andyxai/glossa/blob/main/docs/PLUGIN_DEVELOPER_GUIDE.md)
+
 ## Arquitetura
 
 ```mermaid
@@ -93,7 +111,6 @@ flowchart LR
 - **Motor de leitura.** Seleciona o processador do formato e registra posições no original para marcadores, destaques e citações. Usa Foliate JS e PDF.js para exibir EPUB e PDF.
 - **Aplicativos nativos.** O React compõe a interface. Tauri e Rust cuidam do acesso ao sistema, e o SQLite guarda dados da biblioteca, anotações e estudos.
 - **Conhecimento e IA.** O mecanismo de busca localiza trechos na seleção solicitada e o gateway direciona a solicitação ao serviço escolhido. As ferramentas de estudo usam registros de capítulos e posições no original.
-- **Plugins de computador.** Conectam-se aos recursos do aplicativo por meio de um manifesto e da interface do anfitrião. Painéis de terceiros rodam em um iframe isolado com validação de permissões.
 - **Extensão do Chrome.** Usa Manifest V3, o motor de leitura compartilhado e IndexedDB para armazenar arquivos, marcadores e progresso.
 
 ## Documentação
